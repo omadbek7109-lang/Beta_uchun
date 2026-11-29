@@ -8345,3 +8345,73 @@ html.calm .fest-box.st-ready, html.calm .fest-boss-body, html.calm .sq-gift { an
   .ny-theme .arena-level { padding-right: 84px; }
   .ny-theme.ny-theme .arena-level.arena-level::after { width: 90px; height: 60px; }
 }
+
+/* ---------------------------------------------------------------- v5 · Reyting page (owner's mockup, 29 Nov)
+ * "Your place" card: frosted glass with a neon edge, snow on top, gold laurels around the rank; podium: laurel wreaths
+ * around the top-3 avatars, snow on the steps, a lantern with gifts on the left and the snowman with gifts on the right;
+ * list rows: frosted glass. Still pictures only (no new animation). */
+.ny-theme .lb-me { overflow: visible; margin-top: 10px; }
+:root:not([data-theme='light']).ny-theme .lb-me {
+  background: linear-gradient(160deg, rgba(88, 52, 190, 0.62), rgba(34, 18, 96, 0.78)) !important;
+  border: 1.5px solid rgba(190, 150, 255, 0.85) !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22), 0 0 26px rgba(139, 92, 246, 0.55), inset 0 0 22px rgba(190, 210, 255, 0.16) !important;
+}
+.ny-theme .lb-me::before {
+  content: ''; position: absolute; left: 8px; right: 8px; top: -12px; height: 24px; z-index: 3; pointer-events: none;
+  background: var(--ny5-cap) 0 0 / 96px 100% repeat-x; border-radius: 14px 14px 9px 9px;
+  filter: drop-shadow(0 2px 2px rgba(8, 14, 50, 0.35));
+}
+.ny-theme .lb-me::after {
+  content: ''; position: absolute; right: 8px; top: -6px; width: 14px; height: 14px; opacity: 0.7; z-index: 4; pointer-events: none;
+  background: var(--ny-flake) center / contain no-repeat;
+}
+/* gold laurels either side of the rank */
+.ny-theme .lb-me-rank { position: relative; display: inline-block; padding: 0 22px; }
+.ny-theme .lb-me-rank::before,
+.ny-theme .lb-me-rank::after {
+  content: ''; position: absolute; top: 50%; width: 18px; height: 40px; margin-top: -21px; pointer-events: none;
+  background: url('boards/ny5/laurel.svg') center / contain no-repeat; filter: drop-shadow(0 0 6px rgba(255, 200, 80, 0.45));
+}
+.ny-theme .lb-me-rank::before { left: 0; }
+.ny-theme .lb-me-rank::after { right: 0; transform: scaleX(-1); }
+
+/* podium: wreaths, snowy steps, lantern + snowman */
+.ny-theme .lb-podium { position: relative; padding-top: 34px; }
+.ny-theme .lb-pod .avatar { z-index: 1; }
+.ny-theme .lb-pod::before {
+  content: ''; position: absolute; left: 50%; top: -28px; width: 92px; height: 92px; margin-left: -46px; z-index: 0; pointer-events: none;
+  background: url('boards/ny5/wreath-silver.svg') center / contain no-repeat; filter: drop-shadow(0 0 8px rgba(220, 230, 255, 0.35));
+}
+.ny-theme .lb-pod-1::before { width: 116px; height: 116px; margin-left: -58px; top: -34px; background-image: url('boards/ny5/wreath-gold.svg'); filter: drop-shadow(0 0 10px rgba(255, 200, 80, 0.55)); }
+.ny-theme .lb-pod-3::before { background-image: url('boards/ny5/wreath-bronze.svg'); filter: drop-shadow(0 0 8px rgba(230, 150, 90, 0.4)); }
+.ny-theme .lb-pod-1 .lb-pod-crown { top: -60px; z-index: 2; }
+.ny-theme .lb-pod-step { position: relative; }
+.ny-theme .lb-pod-step::before {
+  content: ''; position: absolute; left: -3px; right: -3px; top: -10px; height: 20px; pointer-events: none;
+  background: var(--ny5-cap) 0 0 / 80px 100% repeat-x; border-radius: 12px 12px 8px 8px;
+  filter: drop-shadow(0 2px 2px rgba(8, 14, 50, 0.3));
+}
+.ny-theme .lb-pod-n { position: relative; z-index: 1; margin-top: 6px; }
+.ny-theme .lb-podium::before,
+.ny-theme .lb-podium::after { content: ''; position: absolute; bottom: -4px; z-index: 2; pointer-events: none; }
+.ny-theme .lb-podium::before {
+  left: -14px; width: 72px; height: 60px;
+  background: url('boards/ny5/lantern.svg') 0 100% / 32px auto no-repeat, url('boards/ny5/gifts.svg') 100% 100% / 44px auto no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+.ny-theme .lb-podium::after {
+  right: -16px; width: 52px; height: 64px;
+  background: url('boards/ny5/snowman.svg') 100% 100% / contain no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* list rows: frosted glass */
+:root:not([data-theme='light']).ny-theme .lb-card {
+  background: linear-gradient(180deg, rgba(56, 40, 130, 0.52), rgba(26, 16, 70, 0.66));
+  border-color: rgba(200, 215, 255, 0.24);
+  box-shadow: inset 0 0 14px rgba(170, 200, 255, 0.08);
+}
+@media (max-width: 380px) {
+  .ny-theme .lb-podium::before { width: 64px; height: 54px; background-size: 28px auto, 40px auto; }
+  .ny-theme .lb-podium::after { width: 46px; height: 56px; }
+}
