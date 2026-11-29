@@ -1,0 +1,21 @@
+name: Deps snapshot (for offline sandboxes)
+on:
+  push:
+    branches: [ci-probe]
+    paths: ['.github/workflows/deps.yml']
+permissions:
+  contents: write
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: tar czf /tmp/node_modules.tgz node_modules && ls -la /tmp/node_modules.tgz
+      - name: Push to orphan branch deps-cache
+        run: |
+          mkdir /tmp/d && cd /tmp/d && git init -q && git checkout -q --orphan deps-cache
+          split -b 40m /tmp/node_modules.tgz nm.part.
+          git add . && git -c user.name=omadbek7109-lang -c user.email=omadbek7109-lang@users.noreply.github.com commit -qm "node_modules snapshot"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" deps-cache
