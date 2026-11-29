@@ -2,8 +2,8 @@ name: Build beta (docs/)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['src/**', 'public/**', 'scripts/**', 'package.json']
+    branches: [main, ci-probe]
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json', '.github/workflows/build.yml']
 permissions:
   contents: write
 concurrency: { group: build-docs, cancel-in-progress: false }
