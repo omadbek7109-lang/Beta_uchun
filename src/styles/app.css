@@ -8219,3 +8219,129 @@ html.calm .fest-box.st-ready, html.calm .fest-boss-body, html.calm .sq-gift { an
 .pass-ad-left { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; background: rgba(255, 215, 106, 0.16); border: 1px solid rgba(255, 215, 106, 0.5); color: #ffe08a; white-space: nowrap; }
 .pass-ad-go { background: linear-gradient(145deg, #8b5cf6, #6d28d9); border-color: rgba(255, 255, 255, 0.3); }
 @media (max-width: 380px) { .pass-banner { min-height: 118px; padding: 10px 12px 10px 8px; gap: 10px; } }
+
+/* ================================================================ New Year Design System v5 (html.ny-theme) — BETA
+ * The owner's mockup (29 Nov): the new winter picture behind the app (fireworks, moon, aurora), soft snow caps along the
+ * top of every card, warm fairy lights on the search button and the tab bar, a wooden search button with gold coins,
+ * a red scarf and a pine sprig, gift boxes on the Level card, a snowman with a lantern on the Pass banner and a snow
+ * globe as the Festival button. All decoration is still pictures (SVG files) — nothing new animates, so no extra heat.
+ * Everything is scoped to html.ny-theme (Settings → festive, 1 Dec – 10 Jan), so switching it off restores v4/plain. */
+
+/* --- the new winter picture; its lights moved to where they are in this picture */
+.ny-theme .ny-sky { background: url('boards/ny-bg5.webp') center / 100% 100% no-repeat, #0d0a2e; }
+.ny-theme .ny-sky::after {
+  background: linear-gradient(180deg, rgba(28, 12, 74, 0.22) 0%, rgba(24, 10, 64, 0.2) 24%, rgba(18, 8, 50, 0.48) 52%, rgba(13, 6, 38, 0.72) 100%);
+}
+.ny-moon { background: radial-gradient(circle at 89.8% 14.5%, rgba(220, 235, 255, 0.5), transparent 11%); }
+.ny-warm { background: radial-gradient(circle at 9% 79.5%, rgba(255, 190, 90, 0.75), transparent 13%), radial-gradient(circle at 16.5% 51.5%, rgba(255, 190, 90, 0.5), transparent 5%), radial-gradient(circle at 44% 51.8%, rgba(255, 190, 90, 0.45), transparent 4%), radial-gradient(circle at 87% 50.5%, rgba(255, 190, 90, 0.45), transparent 4%), radial-gradient(circle at 54% 52.5%, rgba(255, 190, 90, 0.4), transparent 2.5%); }
+.ny-smoke b:nth-child(1), .ny-smoke b:nth-child(3) { left: 7.5%; top: 37%; }
+.ny-smoke b:nth-child(2) { left: 37%; top: 44%; }
+
+/* --- shared pieces */
+.ny-theme { --ny5-cap: url('boards/ny5/cap-mid.svg'); --ny5-garland: url('boards/ny5/garland.svg'); }
+.ny-theme :is(.arena-stat, .arena-level, .ps-home, .promo) { position: relative; }
+/* a soft snow cap resting on the top edge */
+.ny-theme :is(.arena-stat, .arena-level, .promo)::before,
+.ny-theme .ps-home::after {
+  content: ''; position: absolute; left: 6px; right: 6px; top: -12px; height: 24px; z-index: 3; pointer-events: none;
+  background: var(--ny5-cap) 0 0 / 96px 100% repeat-x; border-radius: 14px 14px 9px 9px;
+  filter: drop-shadow(0 2px 2px rgba(8, 14, 50, 0.35));
+}
+.ny-theme .promo::before { left: 10px; right: 10px; top: -11px; }
+.ny-theme .arena-stat::before { left: 4px; right: 4px; }
+:root[data-theme='light'].ny-theme :is(.arena-stat, .arena-level, .promo)::before,
+:root[data-theme='light'].ny-theme .ps-home::after { filter: drop-shadow(0 2px 2px rgba(80, 90, 140, 0.35)); }
+
+/* --- the search button: dark wood, fairy lights, gold coins, a red scarf and a pine sprig */
+.ny-theme .arena-find {
+  margin: 14px 4px 8px; padding: 22px 16px 20px 14px; border-radius: 26px; gap: 12px;
+  background:
+    repeating-linear-gradient(176deg, rgba(255, 220, 170, 0.035) 0 2px, transparent 2px 9px),
+    radial-gradient(120% 140% at 20% 0%, rgba(255, 190, 110, 0.16), transparent 55%),
+    linear-gradient(180deg, #5a3a26 0%, #3e2617 55%, #2a170d 100%);
+  border: 1.5px solid rgba(255, 205, 140, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 225, 180, 0.25), inset 0 -10px 20px rgba(0, 0, 0, 0.35), 0 0 26px rgba(255, 170, 70, 0.22), 0 14px 30px rgba(20, 8, 4, 0.55);
+}
+/* the orbit ring becomes snow + a string of lights along the top */
+.ny-theme .arena-find::before {
+  inset: -12px 6px auto; height: 40px; border: 0; border-radius: 16px 16px 0 0; transform: none; z-index: 3;
+  background: var(--ny5-cap) 0 0 / 96px 24px repeat-x, var(--ny5-garland) 10px 18px / 54px 19px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(8, 4, 2, 0.4));
+}
+/* gold coins instead of the lightning bolt (the icon keeps its place, invisible) */
+.ny-theme .arena-find-ico { opacity: 0; width: 66px; height: 50px; }
+.ny-theme.ny-theme .arena-find.arena-find::after {
+  top: 50%; left: 10px; right: auto; width: 74px; height: 56px; margin-top: -24px; opacity: 1; z-index: 1;
+  background: url('boards/ny5/coins.svg') center / contain no-repeat; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(255, 190, 70, 0.35));
+}
+.ny-theme .arena-find-title { color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+.ny-theme .arena-find-sub { color: rgba(255, 238, 215, 0.88); }
+.ny-theme .arena-find .arena-round-go {
+  position: relative; z-index: 2; border-radius: 14px; color: #ffd76a;
+  background: linear-gradient(180deg, rgba(60, 34, 14, 0.9), rgba(34, 18, 6, 0.95));
+  border: 2px solid #f2c24a; box-shadow: 0 0 12px rgba(255, 196, 70, 0.55), inset 0 1px 0 rgba(255, 230, 160, 0.3);
+}
+.ny-theme .arena-find .arena-round-go svg { color: #ffd76a; fill: none; stroke: currentColor; }
+/* red scarf over the top-right corner, pine sprig in the bottom-left */
+.ny-theme .arena-find-text::after {
+  content: ''; position: absolute; right: -10px; top: -16px; width: 66px; height: 66px; z-index: 4; pointer-events: none;
+  background: url('boards/ny5/scarf.svg') center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+}
+.ny-theme .arena-find-sub::after {
+  content: ''; position: absolute; left: -12px; bottom: -14px; width: 74px; height: 46px; z-index: 4; pointer-events: none;
+  background: url('boards/ny5/pine.svg') center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* --- stat tiles: frost glass, a snowflake in each corner */
+:root:not([data-theme='light']).ny-theme .arena-stat {
+  background: linear-gradient(180deg, rgba(70, 56, 150, 0.5), rgba(30, 20, 80, 0.62)) !important;
+  border: 1px solid rgba(200, 215, 255, 0.35) !important;
+  box-shadow: inset 0 0 18px rgba(170, 200, 255, 0.14), 0 10px 24px rgba(6, 2, 22, 0.5) !important;
+}
+.ny-theme .arena-stat:nth-child(2)::after { display: block; }
+
+/* --- Level card: gift boxes in the corner */
+.ny-theme .arena-level { padding-right: 96px; overflow: visible; }
+.ny-theme.ny-theme .arena-level.arena-level::after {
+  top: auto; right: -6px; bottom: -8px; width: 104px; height: 70px; opacity: 1; z-index: 2;
+  background: url('boards/ny5/gifts.svg') center / contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* --- Pass banner: a snowman with a lantern by the arrow */
+.ny-theme .promo-slide:first-child .pass-banner::before {
+  content: ''; position: absolute; right: 4px; bottom: 0; width: 80px; height: 96px; z-index: 1; pointer-events: none;
+  background: url('boards/ny5/snowman.svg') center bottom / contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+.ny-theme .pass-banner .pass-ad-copy { position: relative; z-index: 2; }
+.ny-theme .pass-banner .pass-ad-go { position: relative; z-index: 3; background: linear-gradient(145deg, #e0323f, #8e0b1b); border-color: rgba(255, 220, 220, 0.5); }
+.ny-theme .pass-ad-art::after {
+  content: ''; position: absolute; left: -4px; bottom: -6px; width: 70px; height: 46px; z-index: 2; pointer-events: none;
+  background: url('boards/ny5/gifts.svg') center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+/* the thin snow line at the banner's bottom is replaced by the cap on top */
+.ny-theme .promo-slide::after { display: none; }
+
+/* --- tab bar: snow and lights along the top, a snow globe for Festival */
+.ny-theme .bottom-nav { overflow: visible; }
+.ny-theme .bottom-nav::before {
+  content: ''; position: absolute; left: 10px; right: 10px; top: -12px; height: 40px; z-index: 3; pointer-events: none;
+  background: var(--ny5-cap) 0 0 / 96px 24px repeat-x, var(--ny5-garland) 6px 18px / 54px 19px repeat-x;
+  border-radius: 16px 16px 0 0; filter: drop-shadow(0 2px 2px rgba(8, 14, 50, 0.35));
+}
+.ny-theme .bn-town-ico {
+  position: relative; z-index: 4; width: 66px; height: 66px; margin-top: -40px; border-radius: 0; color: transparent;
+  background: url('boards/ny5/globe.svg') center / contain no-repeat; box-shadow: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 12px rgba(170, 140, 255, 0.45));
+}
+.ny-theme .bn-town-ico svg { display: none; }
+.ny-theme .bn-town span:last-child { color: #ffd76a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+:root[data-theme='light'].ny-theme .bn-town span:last-child { color: #b7791f; text-shadow: none; }
+
+/* small screens: smaller pictures so the text keeps its room */
+@media (max-width: 380px) {
+  .ny-theme .arena-find-ico { width: 54px; }
+  .ny-theme.ny-theme .arena-find.arena-find::after { width: 62px; height: 48px; margin-top: -20px; }
+  .ny-theme .promo-slide:first-child .pass-banner::before { width: 58px; height: 70px; }
+  .ny-theme .arena-level { padding-right: 84px; }
+  .ny-theme.ny-theme .arena-level.arena-level::after { width: 90px; height: 60px; }
+}
