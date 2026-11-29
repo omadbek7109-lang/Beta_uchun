@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { everyActive } from '../services/telegram.ts';
-import { LuChevronLeft, LuChevronRight, LuCrown, LuSearch, LuTrendingUp, LuTrophy } from 'react-icons/lu';
+import { LuChevronLeft, LuChevronRight, LuCrown, LuGamepad2, LuSearch, LuTrendingUp, LuTrophy } from 'react-icons/lu';
 import { levelOf } from '../services/levels.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { EmptyState, ErrorState, Spinner } from '../components/States.tsx';
 import { Delta, winRate } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
+import { LeagueBadge } from '../components/LeagueBadge.tsx';
 import { Link, navigate, useRoute } from '../router.tsx';
 import { Tournaments } from './Tournaments.tsx';
 import { isOnline } from '../services/demoData.ts';
@@ -255,6 +256,7 @@ function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total
         </span>
         <span className="lb-me-chip lb-me-chip-lv">{t('level.name', { n: lv.level })}</span>
         {topPct !== null && <span className="lb-me-chip lb-me-chip-pct">{t('lb.topPct', { n: topPct })}</span>}
+        <LeagueBadge rating={p.rating} size={34} />
       </div>
       <div className="lb-me-foot">
         <LuTrendingUp aria-hidden="true" />
@@ -277,7 +279,7 @@ function LbRow({ p, meId }: { p: RankedPlayer; meId?: string }) {
           {mine && <span className="badge badge-you">{t('common.you')}</span>}
         </span>
         <span className="lb-card-sub">
-          {t('level.short', { n: levelOf(p.rating).level })} · {winRate(p.wins, p.losses, p.draws)}% {t('lb.winsShort')}
+          {t('level.short', { n: levelOf(p.rating).level })} · {winRate(p.wins, p.losses, p.draws)}% {t('lb.winsShort')} · <LuGamepad2 className="lb-games-ico" aria-hidden="true" /> {num(p.wins + p.losses + p.draws)}
         </span>
       </span>
       <span className="lb-card-end">

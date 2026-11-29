@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LuCheck, LuLoader, LuPlus, LuShoppingBag, LuSparkles } from 'react-icons/lu';
+import { LuCheck, LuChevronRight, LuCoins, LuCrown, LuLayoutGrid, LuLoader, LuPlus, LuShoppingBag, LuSparkles, LuSquare, LuTreePine, LuZap } from 'react-icons/lu';
+import type { IconType } from 'react-icons';
+
+// v5: an icon on every category tab
+const CAT_ICONS: Record<string, IconType> = { newyear: LuTreePine, stones: LuCoins, boards: LuLayoutGrid, animations: LuSparkles, frames: LuSquare };
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useAuthDialog } from '../components/AuthDialog.tsx';
 import { Modal } from '../components/Modal.tsx';
@@ -107,10 +111,27 @@ export function Shop() {
       <div className="chip-tabs" role="tablist" aria-label={t('shop.categories')}>
         {(data?.categories ?? []).map((c) => (
           <button key={c.id} role="tab" aria-selected={cat === c.id} className={`chip-tab ${cat === c.id ? 'chip-tab-on' : ''}`} onClick={() => setCat(c.id)}>
-            {lang === 'uz' ? c.name_uz : c.name_en}
+            {(() => {
+              const Ico = CAT_ICONS[c.id];
+              return Ico ? <Ico className="chip-tab-ico" aria-hidden="true" /> : null;
+            })()}
+            {(lang === 'uz' ? c.name_uz : c.name_en).replace(/^🎄\s*/, '')}
           </button>
         ))}
       </div>
+
+      <button type="button" className="shop-premium" onClick={() => navigate('/pass')}>
+        <span className="shop-premium-text">
+          <span className="shop-premium-title">
+            <LuCrown className="pf2-gold" aria-hidden="true" /> {t('shop.premium.title')}
+          </span>
+          <span className="shop-premium-sub">{t('shop.premium.sub')}</span>
+        </span>
+        <span className="shop-premium-art" aria-hidden="true" />
+        <span className="shop-premium-go">
+          {t('shop.premium.go')} <LuChevronRight aria-hidden="true" />
+        </span>
+      </button>
 
       {error && !data ? (
         <ErrorState onRetry={load} />
@@ -155,6 +176,21 @@ export function Shop() {
         ))
       )}
       {cat === 'newyear' && data && <NyFrames />}
+      {data && data.items.some((i) => i.discount_percent > 0 && !i.owned) && (
+        <section className="shop-group shop-offers" aria-label={t('shop.offers')}>
+          <h2 className="shop-group-title shop-offers-title">
+            <LuZap aria-hidden="true" /> {t('shop.offers')}
+          </h2>
+          <div className="shop-grid">
+            {data.items
+              .filter((i) => i.discount_percent > 0 && !i.owned)
+              .slice(0, 4)
+              .map((i) => (
+                <ItemCard key={i.slug} item={i} equipped={false} onOpen={() => setOpenSlug(i.slug)} />
+              ))}
+          </div>
+        </section>
+      )}
       {open && (
         <ItemModal
           item={open}
