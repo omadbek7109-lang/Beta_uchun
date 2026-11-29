@@ -8219,6 +8219,7 @@ html.calm .fest-box.st-ready, html.calm .fest-boss-body, html.calm .sq-gift { an
 .pass-ad-left { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; background: rgba(255, 215, 106, 0.16); border: 1px solid rgba(255, 215, 106, 0.5); color: #ffe08a; white-space: nowrap; }
 .pass-ad-go { background: linear-gradient(145deg, #8b5cf6, #6d28d9); border-color: rgba(255, 255, 255, 0.3); }
 @media (max-width: 380px) { .pass-banner { min-height: 118px; padding: 10px 12px 10px 8px; gap: 10px; } }
+
 /* ================================================================ New Year Design System v5 (html.ny-theme) — BETA
  * The owner's mockup (29 Nov): the new winter picture behind the app (fireworks, moon, aurora), soft snow caps along the
  * top of every card, warm fairy lights on the search button and the tab bar, a wooden search button with gold coins,
