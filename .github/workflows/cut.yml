@@ -1,0 +1,21 @@
+name: Cut sprite sheet (remove background)
+on:
+  push:
+    branches: [ci-probe]
+    paths: ['tools/cut/**', '.github/workflows/cut.yml']
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install "rembg[cpu]" pillow
+      - run: python tools/cut/cut.py
+      - name: Push to branch assets-cut
+        run: |
+          cd out && git init -q && git checkout -q --orphan assets-cut
+          git add . && git -c user.name=omadbek7109-lang -c user.email=omadbek7109-lang@users.noreply.github.com commit -qm "cut stickers"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" assets-cut
