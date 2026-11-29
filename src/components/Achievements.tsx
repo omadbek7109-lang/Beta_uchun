@@ -89,6 +89,9 @@ export function AchievementStrip({ player, matches, history, own }: { player: Pl
   );
 }
 
+// medal pictures for the profile card, in order
+const MEDAL_ART = ['trophy', 'shield-laurel', 'crown', 'coin-star'];
+
 /** Profile v5 card: "Achievements (n/total)", the unlocked ones first and the next one to aim for (locked). */
 export function ProfileAchievements({ player, matches, history, own }: { player: Player; matches: MatchSummary[]; history: RatingPoint[]; own: boolean }) {
   const { t } = useI18n();
@@ -115,9 +118,11 @@ export function ProfileAchievements({ player, matches, history, own }: { player:
         )}
       </div>
       <ul className="pf2-ach-row">
-        {shown.map((b) => (
+        {shown.map((b, i) => (
           <li key={b.key} className={`pf2-medal ${b.on ? 'is-on' : 'is-off'}`} title={b.desc}>
-            <span className="pf2-medal-disc">{b.on ? <b.icon /> : <LuLock />}</span>
+            <span className="pf2-medal-disc" style={{ backgroundImage: `url('boards/v6/${MEDAL_ART[i % MEDAL_ART.length]}.webp')` }}>
+              {!b.on && <LuLock className="pf2-medal-lock" />}
+            </span>
             <span className="pf2-medal-name">{b.name}</span>
           </li>
         ))}

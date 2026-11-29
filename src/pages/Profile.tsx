@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
 import { BadgeArt, NameEmoji, PassFrame, ProfileBg, TitleTag, useWorn } from '../components/PassArt.tsx';
-import { LuCamera, LuChartColumn, LuCheck, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuImage, LuLayers, LuLoader, LuPencil, LuSearch, LuSettings, LuShare2, LuTrophy, LuUserPlus, LuUsers, LuX, LuMinus, LuFootprints } from 'react-icons/lu';
+import { LuCamera, LuChartColumn, LuCheck, LuChevronDown, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuImage, LuLayers, LuLoader, LuPencil, LuSearch, LuSettings, LuShare2, LuTrophy, LuUserPlus, LuUsers, LuX, LuFootprints } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar, LevelBadge, isPhoto } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
@@ -151,10 +151,11 @@ function ProfileView({ view }: { view: View }) {
 
       <section className={`card pf2-hero ${worn.background ? 'has-pbg' : ''}`}>
         <ProfileBg id={worn.background} />
+        <span className="pf2-cabin" aria-hidden="true" />
         <div className="pf2-top">
           <div className="pf2-avatar">
-            <PassFrame id={worn.frame} size={worn.frame ? 82 : 92}>
-              <Avatar name={p.username} seed={p.avatar} size={worn.frame ? 82 : 92} online={online} ring={rank === 1 ? 'gold' : undefined} userId={p.id} />
+            <PassFrame id={worn.frame} size={worn.frame ? 78 : 84}>
+              <Avatar name={p.username} seed={p.avatar} size={worn.frame ? 78 : 84} online={online} ring={rank === 1 ? 'gold' : undefined} userId={p.id} />
             </PassFrame>
           </div>
           <div className="pf2-id">
@@ -192,7 +193,7 @@ function ProfileView({ view }: { view: View }) {
         </div>
         <div className="pf2-strip">
           <div className="pf2-strip-cell">
-            <LuTrophy className="pf2-strip-ico pf2-gold" />
+            <img className="pf2-strip-ico" src="boards/v6/trophy.webp" alt="" width={24} height={24} />
             <span className="pf2-strip-main">
               <span className="pf2-strip-val">{num(p.rating)}</span>
               <span className="pf2-strip-lbl">
@@ -228,13 +229,13 @@ function ProfileView({ view }: { view: View }) {
         <div className="pf2-card-head">
           <LuChartColumn className="pf2-card-ico pf2-violet" />
           <h2 className="pf2-card-title">{t('pf.statsTitle')}</h2>
-          <div className="pf2-period" role="tablist" aria-label={t('pf.period')}>
-            {(['week', 'all'] as Period[]).map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={period === k} className={period === k ? 'is-on' : ''} onClick={() => setPeriod(k)}>
-                {t(k === 'week' ? 'pf.period.week' : 'pf.period.all')}
-              </button>
-            ))}
-          </div>
+          <label className="pf2-select">
+            <select value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('pf.period')}>
+              <option value="week">{t('pf.period.week')}</option>
+              <option value="all">{t('pf.period.all')}</option>
+            </select>
+            <LuChevronDown aria-hidden="true" />
+          </label>
         </div>
         <div className="pf2-stats-body">
           <div className="pf2-donut" style={{ ['--pct' as string]: `${games ? rate : 0}` }} role="img" aria-label={`${rate}% ${t('pf.winShort')}`}>
@@ -245,11 +246,9 @@ function ProfileView({ view }: { view: View }) {
             <li><LuGamepad2 className="pf2-si" /> <span>{t('pf.totalGames')}</span> <b>{num(games)}</b></li>
             <li><LuCheck className="pf2-si pf2-win" /> <span>{t('common.wins')}</span> <b>{num(st.wins)}</b></li>
             <li><LuX className="pf2-si pf2-loss" /> <span>{t('common.losses')}</span> <b>{num(st.losses)}</b></li>
-            <li><LuMinus className="pf2-si" /> <span>{t('common.draws')}</span> <b>{num(st.draws)}</b></li>
             <li><LuFootprints className="pf2-si" /> <span>{t('pf.avgMoves')}</span> <b>{avgMoves ?? '—'}</b></li>
           </ul>
         </div>
-        {period === 'week' && games === 0 && <p className="muted small pf2-note">{t('pf.noWeek')}</p>}
       </section>
 
       <ProfileAchievements player={p} matches={matches} history={history} own={own} />

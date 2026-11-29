@@ -34,7 +34,7 @@ export function LeagueBadge({ rating, topPct, size = 40, compact = false }: { ra
   const league = leagueOf(rating);
   return (
     <span className={`league-badge league-${league.key} ${compact ? 'league-compact' : ''}`}>
-      <LeagueShield league={league} size={size} />
+      <img className={`league-shield league-img-${league.key}`} src="boards/v6/shield-laurel.webp" alt="" width={size} height={Math.round(size * 1.1)} />
       <span className="league-text">
         <span className="league-name">{t(`league.${league.key}` as TKey)}</span>
         {topPct != null && <span className="league-top">{t('league.top', { n: topPct })}</span>}
