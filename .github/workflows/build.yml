@@ -1,0 +1,24 @@
+name: Build beta (docs/)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'scripts/**', 'package.json']
+permissions:
+  contents: write
+concurrency: { group: build-docs, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun test src
+      - run: bun run scripts/build-pages.ts
+      - name: Commit docs/
+        run: |
+          git config user.name "omadbek7109-lang"
+          git config user.email "omadbek7109-lang@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || (git commit -m "Build docs/ (CI)" && git push)
