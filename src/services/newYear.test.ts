@@ -8,8 +8,8 @@ import { stoneMat } from './stoneMaterials.ts';
 import { demoCatalog, demoEquip } from './demoShop.ts';
 
 describe('New Year collection (beta)', () => {
-  test('3 boards, 2 stone sets, 2 move effects and 8 frames, all free and in their own tab', () => {
-    expect(NY_ITEMS.filter((i) => i.slot === 'board').length).toBe(3);
+  test('6 boards, 2 stone sets, 2 move effects and 8 frames, all free and in their own tab', () => {
+    expect(NY_ITEMS.filter((i) => i.slot === 'board').length).toBe(6);
     expect(NY_ITEMS.filter((i) => i.slot === 'piece').length).toBe(2);
     expect(NY_ITEMS.filter((i) => i.slot === 'effect').length).toBe(2);
     expect(NY_FRAMES.length).toBe(8);

@@ -7,8 +7,8 @@
  * removed in between. Off with html.calm (animations setting / low battery) and prefers-reduced-motion; frozen by
  * html.app-paused. Small previews (.mini-skin) get none.
  */
-export type Ambient = 'frost' | 'ice' | 'aurora';
-export const AMBIENTS: readonly Ambient[] = ['frost', 'ice', 'aurora'];
+export type Ambient = 'frost' | 'ice' | 'aurora' | 'castle' | 'gift' | 'crystal';
+export const AMBIENTS: readonly Ambient[] = ['frost', 'ice', 'aurora', 'castle', 'gift', 'crystal'];
 
 /** a point of the frame picture (fractions 0–1 of its width / height) → % of the wrapper */
 const p = (x: number, y: number) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`;
@@ -62,6 +62,33 @@ const SPECS: Record<Ambient, Spec> = {
     ],
     lightsAnim: 'ny-flicker 3.8s ease-in-out infinite',
     extra: 'aurora',
+  },
+  // the 30 Nov boards (points are fractions of their frame pictures, see tools/ny_art/board3.py)
+  // castle: the two tower windows and two lanterns flicker, the snowflake emblem and the violet jewel glow
+  castle: {
+    snow: [0.55, 0.85],
+    lights: [
+      glow(0.087, 0.1535, WARM, 6), glow(0.9147, 0.1535, WARM, 6), glow(0.1164, 0.6694, WARM, 7), glow(0.8853, 0.6694, WARM, 7),
+      glow(0.5004, 0.1021, 'rgba(150,210,255,.6)', 8), glow(0.5004, 0.8442, 'rgba(190,120,255,.65)', 6),
+    ],
+    lightsAnim: 'ny-flicker 3.4s ease-in-out infinite',
+  },
+  // gift: two lanterns flicker, the snowflake badge, the side gems and the gift box glow
+  gift: {
+    snow: [0.5, 0.8],
+    lights: [
+      glow(0.0751, 0.1742, WARM, 7), glow(0.9266, 0.1742, WARM, 7), glow(0.5004, 0.0756, 'rgba(150,210,255,.6)', 7),
+      glow(0.062, 0.4454, 'rgba(255,205,110,.55)', 5), glow(0.9397, 0.4454, 'rgba(255,205,110,.55)', 5), glow(0.5004, 0.885, 'rgba(255,90,90,.45)', 7),
+    ],
+    lightsAnim: 'ny-flicker 3.6s ease-in-out infinite',
+  },
+  // crystal: the four crystals and the blue inner line breathe
+  crystal: {
+    snow: [0.5, 0.75],
+    lights: [glow(0.4985, 0.01, ICE, 8), glow(0.012, 0.4985, ICE, 7), glow(0.983, 0.4985, ICE, 7), glow(0.4985, 0.956, ICE, 8)],
+    lightsAnim: 'ny-pulse 3s ease-in-out infinite',
+    extra: 'ice',
+    inner: [9.74, 10.39, 11.88, 10.19], // top right bottom left = the opening (fi)
   },
 };
 

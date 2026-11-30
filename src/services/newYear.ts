@@ -1,6 +1,6 @@
 /**
  * DAMEO BETA — New Year collection (DAMEO Pass season 2 concepts), FREE for testing.
- * Three boards and two stone sets built from the owner's concept art (tools/ny_art/): the boards' frames, square
+ * Six boards and two stone sets built from the owner's concept art (tools/ny_art/): the boards' frames, square
  * textures and the stones' faces live in public/boards/ny-* and public/stones/ny-*. Each board also has an ambient
  * layer (falling snow, lanterns, aurora — see boardAmbient.ts) and each stone set its own motion material
  * (stoneMaterials.ts: frost / festive). Beta only: the items exist in the on-device test shop, not on any server.
@@ -93,6 +93,79 @@ export const NY_ITEMS: ShopItem[] = [
       fr: 'ny-aurora-frame',
       fi: [0.1164, 0.1268, 0.886, 0.8923],
       amb: 'aurora',
+    },
+  },
+  // 30 Nov: three more boards from the owner's art (tools/ny_art/board3.py)
+  {
+    ...base,
+    slug: 'ny-castle-board',
+    slot: 'board',
+    name_uz: "Qor Qal'asi",
+    name_en: 'Snow Castle',
+    desc_uz: "Qor bosgan minorali qal'a ramkasi: binafsha bayroqlar, muz kristallari, oltin qor parchasi. Minora derazalari va fonarlar lipillab yonadi.",
+    desc_en: 'A snowy castle frame with towers, violet banners, ice crystals and a golden snowflake. Tower windows and lanterns flicker.',
+    rarity: 'legendary',
+    image_url: 'boards/ny-castle.webp',
+    style: {
+      light: '#b5d5fb',
+      dark: '#0f3bac',
+      edge: '#3b2a7a',
+      edge2: '#e0a52c',
+      hl: '#ffd772',
+      coord: '#e2ecff',
+      lt: 'ny-castle-l',
+      dt: 'ny-castle-d',
+      fr: 'ny-castle-frame',
+      fi: [0.1685, 0.2041, 0.8324, 0.8041],
+      amb: 'castle',
+    },
+  },
+  {
+    ...base,
+    slug: 'ny-gift-board',
+    slot: 'board',
+    name_uz: "Sovg'ali Taxta",
+    name_en: 'Gift Board',
+    desc_uz: "Muz ramka, oltin hoshiya, ikki fonar, archa shoxchalari va pastda qizil sovg'a qutisi. Fonarlar lipillaydi.",
+    desc_en: 'Ice frame with a gold rim, two lanterns, holly and a red gift box below. The lanterns flicker.',
+    rarity: 'epic',
+    image_url: 'boards/ny-gift.webp',
+    style: {
+      light: '#bdd2fa',
+      dark: '#0b4fb5',
+      edge: '#2f4fa8',
+      edge2: '#e6a93a',
+      hl: '#ffcf6b',
+      coord: '#e2ecff',
+      lt: 'ny-gift-l',
+      dt: 'ny-gift-d',
+      fr: 'ny-gift-frame',
+      fi: [0.1424, 0.1471, 0.8594, 0.8077],
+      amb: 'gift',
+    },
+  },
+  {
+    ...base,
+    slug: 'ny-crystal-board',
+    slot: 'board',
+    name_uz: 'Muz Kristali',
+    name_en: 'Ice Crystal',
+    desc_uz: "Shaffof muz-shisha ramka, oltin chiziqlar va to'rt tomonda porlab turgan kristallar. Ichki chiziq muzdek nafas oladi.",
+    desc_en: 'A clear ice-glass frame with gold lines and glowing crystals on four sides. The inner line breathes like ice.',
+    rarity: 'rare',
+    image_url: 'boards/ny-crystal.webp',
+    style: {
+      light: '#9cb6e5',
+      dark: '#132c60',
+      edge: '#4a5670',
+      edge2: '#c9d1df',
+      hl: '#7cc8ff',
+      coord: '#d9ecff',
+      lt: 'ny-crystal-l',
+      dt: 'ny-crystal-d',
+      fr: 'ny-crystal-frame',
+      fi: [0.1019, 0.0974, 0.8961, 0.8812],
+      amb: 'crystal',
     },
   },
   {
