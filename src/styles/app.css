@@ -8816,3 +8816,55 @@ img.league-shield { object-fit: contain; }
 /* the falling snow: one sparse, quieter layer */
 .ny-fall { background: url('boards/ny-snow-far.webp') 0 0 / 34% 9% repeat !important; }
 @keyframes ny-fall2 { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 8%, 90% { opacity: 0.35; } 100% { opacity: 0; transform: translate3d(0, 50%, 0); } }
+
+/* ================================================================ Play compact (beta, 1 Dec) — owner: "too big, shorten"
+ * Mode tiles ~100px tall with a one-line hint, the quick-match card tighter: short header, time cards as low pills,
+ * the three rules as one compact row (also on small phones). */
+.mode-list { gap: 10px !important; }
+.mode-tab { min-height: 0 !important; height: 104px; padding: 12px 12px 10px !important; gap: 4px !important; justify-content: flex-start !important; }
+.mode-tab .mode-icon { font-size: 1.45rem !important; }
+.mode-tab .mode-title { font-size: 1rem !important; line-height: 1.12; }
+.mode-tab .mode-desc { font-size: 0.72rem !important; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.mode-tab .mode-tab-text { margin-bottom: 0 !important; padding-right: 0 !important; }
+.mode-tab:not(.mode-tab-quick) .mode-title { max-width: 72%; }
+.mode-art { width: 38% !important; height: 54% !important; right: 2px !important; bottom: 2px !important; opacity: 0.95; }
+.mode-tab-quick .mode-art { left: auto !important; right: 4px !important; transform: none !important; width: 46% !important; height: 36% !important; }
+.mode-tab-quick .mode-desc { max-width: 60%; }
+.mode-tab-bot .mode-art { width: 30% !important; }
+.mode-zap { width: 24px !important; height: 24px !important; right: 8px !important; top: 8px !important; font-size: 0.8rem; }
+
+.play-panel { padding: 12px 14px 14px !important; }
+.qp-head { padding-bottom: 8px !important; gap: 8px !important; }
+.qp-head-ico { font-size: 1.5rem !important; }
+.qp-title { font-size: 1.08rem !important; }
+.qp-sub { font-size: 0.74rem !important; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.qp-online { padding: 3px 8px !important; font-size: 0.72rem !important; }
+.qp-time { gap: 8px !important; margin-top: 10px !important; }
+.qp-time-title { font-size: 0.9rem !important; }
+.qp-tc .tc-option { padding: 8px 4px !important; border-radius: 14px !important; display: flex !important; flex-direction: row !important; align-items: baseline !important; justify-content: center; gap: 5px !important; min-height: 0 !important; }
+.qp-tc .tc-option > svg { display: none; }
+.qp-tc .tc-option strong { font-size: 1.45rem !important; line-height: 1; }
+.qp-tc .tc-option > span:last-child { font-size: 0.74rem; }
+.qp-tick { width: 20px !important; height: 20px !important; top: -7px !important; right: -5px !important; font-size: 0.7rem; border-width: 1.5px !important; }
+.qp-rules { margin-top: 10px !important; padding: 7px 4px !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0 !important; }
+.qp-rules li { padding: 0 5px !important; font-size: 0.66rem !important; gap: 5px !important; }
+.qp-rules li + li { border-left: 1px solid rgba(170, 140, 255, 0.2) !important; }
+.qp-rules svg { font-size: 1rem !important; }
+.qp-rules b { font-size: 0.72rem; }
+.qp-searchers { padding: 12px 14px !important; }
+.qp-searchers-head h3 { font-size: 0.95rem !important; }
+.qp-searchers-row { margin-top: 8px !important; padding: 8px 10px !important; font-size: 0.8rem !important; }
+.play-head { margin-bottom: 4px; }
+.play-head .h1 { font-size: 1.6rem; }
+/* compact, round 2: one-line hints that stop before the picture, short rules (values only), tighter chip/stage */
+.mode-tab .mode-desc { display: block !important; white-space: nowrap; text-overflow: ellipsis; max-width: 64%; }
+.mode-tab-quick .mode-desc { max-width: 100%; }
+.mode-tab:not(.mode-tab-quick) .mode-title { max-width: 66%; }
+.mode-tab-quick .mode-art { height: 30% !important; width: 40% !important; }
+.play-panel .pp { gap: 8px !important; }
+.play-panel .pp-chip { margin: 8px 0 0 !important; padding: 4px 10px !important; font-size: 0.74rem !important; }
+.play-panel .match-stage { min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+.qp-rules li > span { font-size: 0 !important; }
+.qp-rules li > span b { font-size: 0.72rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qp-rules li { justify-content: center; }
+.play-panel { min-height: 0 !important; }
