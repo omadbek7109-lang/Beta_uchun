@@ -1,11 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
 import { BadgeArt, NameEmoji, PassFrame, ProfileBg, TitleTag, useWorn } from '../components/PassArt.tsx';
-import { LuCamera, LuChartColumn, LuCheck, LuChevronDown, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuImage, LuLayers, LuLoader, LuPencil, LuSearch, LuSettings, LuShare2, LuTrophy, LuUserPlus, LuUsers, LuX, LuFootprints } from 'react-icons/lu';
+import { LuCamera, LuChartColumn, LuCheck, LuChevronDown, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuImage, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuTrophy, LuUsers, LuX, LuFootprints } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar, LevelBadge, isPhoto } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
-import { FramePicker } from '../components/FramePicker.tsx';
 import { RatingChart } from '../components/RatingChart.tsx';
 import { EmptyState, ErrorState, Spinner } from '../components/States.tsx';
 import { useToast } from '../components/Toast.tsx';
@@ -24,7 +23,6 @@ import { levelOf } from '../services/levels.ts';
 import { prepareAvatar, uploadAvatar } from '../services/profiles.ts';
 import { botUsername, haptic, openTelegramUrl, tg } from '../services/telegram.ts';
 import { loadPublicProfile } from '../services/profiles.ts';
-import { demoRelations, liveRelations, type Relations } from '../services/friends.ts';
 import { SbError } from '../services/supabase.ts';
 import type { MatchSummary, Player, RatingPoint } from '../types/models.ts';
 
@@ -130,7 +128,11 @@ function ProfileView({ view }: { view: View }) {
     }
   };
   const toStats = () => document.getElementById('pf2-stats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const toCollection = () => document.getElementById('pf2-collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const [showColl, setShowColl] = useState(false);
+  const toCollection = () => {
+    setShowColl(true);
+    window.setTimeout(() => document.getElementById('pf2-collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
 
   const tiles: Array<{ key: string; icon: typeof LuTrophy; label: string; go: () => void }> = own
     ? [
@@ -259,6 +261,9 @@ function ProfileView({ view }: { view: View }) {
         </div>
       </section>
 
+      {/* the own profile shows only the hero, the tiles and the stats (the tiles open the rest); other players keep these */}
+      {!own && (
+        <>
       <ProfileAchievements player={p} matches={matches} history={history} own={own} />
 
       <section className="card pf2-card pf2-recent" aria-label={t('profile.recentMatches')}>
@@ -318,16 +323,14 @@ function ProfileView({ view }: { view: View }) {
           <p className="muted small">{t('rating.explain')}</p>
         </details>
       </section>
+        </>
+      )}
 
-      {own && <FramePicker />}
-
-      {mode === 'live' && !p.demo && (
+      {mode === 'live' && !p.demo && (!own || showColl) && (
         <div id="pf2-collection">
           <BoardCollection userId={p.id} own={own} />
         </div>
       )}
-
-      {own && <ProfileFriends />}
 
       {own && <EditProfile open={editing} onClose={() => setEditing(false)} player={p} />}
     </div>
@@ -452,35 +455,5 @@ function EditProfile({ open, onClose, player }: { open: boolean; onClose: () => 
         </div>
       </form>
     </Modal>
-  );
-}
-
-/** Friends live inside the profile now (the bottom bar has the shop instead): counts + the three sections. */
-function ProfileFriends() {
-  const { t } = useI18n();
-  const { mode, signedIn, local } = useAuth();
-  const [rel, setRel] = useState<Relations | null>(null);
-  useEffect(() => {
-    if (mode === 'demo') setRel(demoRelations({ friends: local?.friends ?? [], outgoing: local?.outgoing ?? [], handledIncoming: local?.handledIncoming ?? [] }));
-    else if (signedIn) liveRelations().then(setRel, () => setRel(null));
-  }, [mode, signedIn, local?.friends, local?.outgoing, local?.handledIncoming]);
-  const items: Array<{ tab: string; key: TKey; icon: typeof LuUsers; n?: number; alert?: boolean }> = [
-    { tab: 'friends', key: 'friends.tabFriends', icon: LuUsers, n: rel?.friends.length },
-    { tab: 'requests', key: 'friends.tabRequests', icon: LuUserPlus, n: rel?.incoming.length, alert: true },
-    { tab: 'find', key: 'friends.tabFind', icon: LuSearch },
-  ];
-  return (
-    <section className="card pf-friends" aria-label={t('nav.friends')}>
-      <SectionHead title={t('nav.friends')} sub={t('friends.sub')} />
-      <div className="pf-friends-row">
-        {items.map((i) => (
-          <Link key={i.tab} to={`/friends?tab=${i.tab}`} className="pf-friends-btn">
-            <i.icon />
-            <span>{t(i.key)}</span>
-            {i.n ? <span className={`tab-count ${i.alert ? 'tab-count-alert' : ''}`}>{i.n}</span> : null}
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }

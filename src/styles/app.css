@@ -8772,3 +8772,47 @@ img.league-shield { object-fit: contain; }
   padding: 22px 16px; border-radius: 18px; background: rgba(28, 14, 76, 0.86); border: 1px solid rgba(170, 140, 255, 0.4);
 }
 :root[data-theme='light'].ny-theme :is(.ach-card, .admin-row) { background: rgba(255, 255, 255, 0.9); }
+
+/* ================================================================ Profile v8 + less snow (beta, 30 Nov evening)
+ * Owner: "remove the extras, a bit less snow, bottom buttons like the mockup". The own profile is hero + tiles + stats
+ * (Profile.tsx); every snow cap in the app is about half as thick; on the profile only the hero keeps one; the tab bar
+ * gets a thin snow lip (no garland) and a gold "Festival" pill under the snow globe. */
+.ny-theme :is(.arena-stat, .arena-level, .promo)::before,
+.ny-theme .ps-home::after,
+.ny-theme .lb-me::before,
+.ny-theme :is(.pf2-hero, .pf2-card)::after,
+.ny-theme .play-layout .mode-tab::after,
+.ny-theme :is(.play-panel, .qp-searchers)::after,
+.ny-theme :is(.shop-premium, .shop-card, .ny-hero)::after {
+  height: 13px !important; top: -6px !important; background-size: 56px 100% !important;
+}
+.ny-theme .lb-pod-step::before { height: 10px !important; top: -4px !important; background-size: 48px 100% !important; }
+.ny-theme .arena-find::before { background: var(--ny5-cap) 0 0 / 56px 13px repeat-x, var(--ny5-garland) 10px 9px / 54px 19px repeat-x !important; top: -6px !important; }
+.ny-theme .pf2-card::after { display: none !important; }
+.ny-theme .pf2-card { margin-top: 0; }
+.ny-theme .pf2-hero { margin-top: 6px; }
+/* tab bar */
+.ny-theme .bottom-nav::before {
+  top: -5px !important; height: 11px !important; left: 16px !important; right: 16px !important;
+  background: var(--ny5-cap) 0 0 / 56px 100% repeat-x !important; opacity: 0.85;
+}
+.ny-theme .bn-town { justify-content: flex-end; padding-bottom: 7px; gap: 0; }
+.ny-theme .bn-town-ico { width: 60px; height: 60px; margin-top: -34px; }
+.ny-theme .bn-town span:last-child {
+  position: relative; z-index: 5; margin-top: -6px; padding: 2px 11px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
+  color: #3b2300 !important; text-shadow: none !important;
+  background: linear-gradient(180deg, #ffe596, #f2b928 60%, #c98a0c); border: 1px solid rgba(255, 240, 190, 0.8);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.ny-theme .bn-town.bn-active .bn-town-ico { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 14px rgba(255, 215, 106, 0.7)); }
+/* items: a little more air, the active one a soft pill with a glowing underline (as in the mockup) */
+@media (max-width: 1000px) {
+  .bottom-nav.has-town { padding-left: 6px; padding-right: 6px; }
+  .bottom-nav .bn-item { border-radius: 16px; margin: 6px 2px 8px; gap: 2px; }
+  .bottom-nav .bn-active::before { bottom: -5px !important; width: 30px !important; }
+}
+/* the Santa ring on the avatar no longer covers the first letters of the name */
+.ny-theme .pf2-id { padding-left: 22px; }
+/* the falling snow: one sparse, quieter layer */
+.ny-fall { background: url('boards/ny-snow-far.webp') 0 0 / 34% 9% repeat !important; }
+@keyframes ny-fall2 { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 8%, 90% { opacity: 0.35; } 100% { opacity: 0; transform: translate3d(0, 50%, 0); } }
