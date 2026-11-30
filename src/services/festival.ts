@@ -214,6 +214,9 @@ export function claimBot(s: FestState, id: HolidayBot): { ok: true; s: FestState
 }
 /** what a holiday bot says (i18n keys: fest.say.<bot>.<event>.<n>) */
 export type SayEvent = 'start' | 'iTake' | 'youTake' | 'king' | 'iWin' | 'youWin' | 'draw';
+/** recorded voices (ElevenLabs), cut into public/fest/voice/<bot>/<event>-<n>.mp3; a bot plays them once its set is in */
+export const VOICE_READY: Record<string, boolean> = { qorbobo: false, qorqiz: false, muzdev: false };
+export const voiceUrl = (bot: string, ev: SayEvent, n: number) => `fest/voice/${bot}/${ev}-${n}.mp3`;
 export const SAY_COUNT: Record<SayEvent, number> = { start: 3, iTake: 3, youTake: 3, king: 2, iWin: 2, youWin: 2, draw: 1 };
 
 /* ------------------------------------------------------------------ 5. twelve winter challenges */

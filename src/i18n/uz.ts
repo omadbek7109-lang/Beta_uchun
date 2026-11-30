@@ -1466,6 +1466,16 @@ export const uz = {
   "shop.premium.sub": "Maxsus toshlar, doska va animatsiyalar — DAMEO Pass Premium'da",
   "shop.premium.go": "Ko'rish",
   "shop.offers": "Maxsus takliflar",
+  'settings.autoCool': "Qizib ketsa yengillashtirish",
+  'settings.autoCoolHint': "Telefon qizib, ilova sekinlashsa, qor, mushak va shishali effektlar 5 daqiqaga o'chadi. Keyin o'zi qaytadi.",
+  'heat.title': "Qizish testi",
+  'heat.hint': "8 soniya davomida ilova tezligini o'lchaydi.",
+  'heat.run': "Tekshirish",
+  'heat.running': "O'lchanmoqda… telefonni qo'yib turing.",
+  'heat.v.good': "Zo'r: {fps} kadr/soniya. Telefon bemalol tortyapti.",
+  'heat.v.ok': "Yaxshi: {fps} kadr/soniya. Hammasi joyida.",
+  'heat.v.hot': "Sekin: {fps} kadr/soniya. Yengil ko'rinish yoqildi, telefon qizimaydi.",
+  'heat.coolOn': "❄ Hozir yengil ko'rinish yoqilgan",
 } as const;
 
 export type TKey = keyof typeof uz;

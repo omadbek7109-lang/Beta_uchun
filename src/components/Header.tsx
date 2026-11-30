@@ -171,14 +171,17 @@ export function Header() {
   );
 }
 
+const BAR_FEST = NAV.filter((n) => n.to !== '/leaderboard');
+
 export function BottomNav() {
   const t = useI18n().t;
   const { path } = useRoute();
   const menuOpen = useMainMenuOpen();
   return (
     <nav className={`bottom-nav ${festiveSeason() ? 'has-town' : ''}`} aria-label={t('a11y.mainNav')}>
-      {NAV.map((n, i) => {
-        // seasonal: the Winter Festival sits in the middle of the bar as a raised button (December; beta: now)
+      {(festiveSeason() ? BAR_FEST : NAV).map((n, i) => {
+        // seasonal: the Winter Festival sits in the middle of the bar as a raised button (December; beta: now).
+        // Bar order then: Arena · O'yinlar · Festival · Do'kon · Profil (Reyting is in the ☰ menu and on the Arena cards)
         const town =
           i === 2 && festiveSeason() ? (
             <Link key="fest" to="/festival" className={`bn-town ${path.startsWith('/festival') && !menuOpen ? 'bn-active' : ''}`} aria-current={path.startsWith('/festival') ? 'page' : undefined}>

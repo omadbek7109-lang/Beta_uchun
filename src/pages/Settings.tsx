@@ -9,6 +9,7 @@ import { useSettings } from '../settings/SettingsProvider.tsx';
 import { useTheme } from '../theme/ThemeProvider.tsx';
 import { myHideGames, setHideGames } from '../services/live.ts';
 import { playSound } from '../services/sound.ts';
+import { heatCool, onHeatChange, runHeatTest, type HeatResult } from '../services/heatGuard.ts';
 import { Link } from '../router.tsx';
 
 export function Settings() {
@@ -92,6 +93,14 @@ export function Settings() {
           </div>
           <input type="checkbox" className="switch" checked={settings.festive} onChange={(e) => update({ festive: e.target.checked })} />
         </label>
+        <label className="setting">
+          <div>
+            <strong>{t('settings.autoCool')}</strong>
+            <p className="muted small">{t('settings.autoCoolHint')}</p>
+          </div>
+          <input type="checkbox" className="switch" checked={settings.autoCool} onChange={(e) => update({ autoCool: e.target.checked })} />
+        </label>
+        <HeatTest />
       </section>
 
       <section className="card settings-section">
@@ -191,6 +200,36 @@ export function Settings() {
           </button>
         </div>
       </Modal>
+    </div>
+  );
+}
+
+/** "Qizish testi": 8 s of measuring with the full look; a slow result switches the light look on */
+function HeatTest() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<HeatResult | null>(null);
+  const [cool, setCoolState] = useState(heatCool());
+  useEffect(() => onHeatChange(setCoolState), []);
+  const run = async () => {
+    setBusy(true);
+    setRes(null);
+    try {
+      setRes(await runHeatTest());
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="setting heat-test">
+      <div>
+        <strong>{t('heat.title')}</strong>
+        <p className="muted small">{busy ? t('heat.running') : res ? t(`heat.v.${res.verdict}`, { fps: res.fps }) : t('heat.hint')}</p>
+        {cool && !busy && <p className="small heat-cool">{t('heat.coolOn')}</p>}
+      </div>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={run} disabled={busy}>
+        {busy ? '…' : t('heat.run')}
+      </button>
     </div>
   );
 }

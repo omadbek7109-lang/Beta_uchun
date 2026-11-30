@@ -8868,3 +8868,13 @@ img.league-shield { object-fit: contain; }
 .qp-rules li > span b { font-size: 0.72rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qp-rules li { justify-content: center; }
 .play-panel { min-height: 0 !important; }
+
+/* ================================================================ Heat guard (beta): html.cool — the light look a hot
+ * phone falls back to (services/heatGuard.ts): no falling snow, aurora, shooting stars, smoke, fairy lights, glass blur
+ * (cool also turns html.calm on, which stops the decorative loops); the picture itself stays. */
+html.cool :is(.ny-fall, .ny-aur, .ny-shoot, .ny-smoke, .ny-fairy, .ny-fw) { display: none !important; }
+html.cool * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.cool .card, html.cool .bottom-nav, html.cool .header { background-color: rgba(22, 14, 58, 0.94); }
+.heat-test { align-items: center; }
+.heat-cool { color: #7dd3fc; margin: 4px 0 0; font-weight: 700; }
+@media (max-width: 1000px) { .bottom-nav.has-town { grid-template-columns: repeat(5, 1fr) !important; } }

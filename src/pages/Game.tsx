@@ -22,7 +22,7 @@ import { AchievementUnlocked } from '../components/Achievements.tsx';
 import { achievementsForMatch, type StreakCode } from '../services/achievements.ts';
 import { haptic, tg, everyActive } from '../services/telegram.ts';
 import { offerDraw, offerRematch, setMatchVisibility, chatErrorKey } from '../services/live.ts';
-import { moveSound, playSound } from '../services/sound.ts';
+import { moveSound, playSound, playVoice, stopVoice } from '../services/sound.ts';
 import { MatchChat } from '../components/MatchChat.tsx';
 import { SbError } from '../services/supabase.ts';
 import type { ConnectionState } from '../services/supabase.ts';
@@ -34,7 +34,7 @@ import { useWorn } from '../components/PassArt.tsx';
 import { VictoryFx } from '../components/VictoryFx.tsx';
 import { getPass } from '../services/pass/index.ts';
 import { levelOf } from '../services/pass/core.ts';
-import { GIFT_COINS, HOLIDAY_BOTS, SAY_COUNT, festArt, giftSquares, isHolidayBot, recordFestGame, type SayEvent } from '../services/festival.ts';
+import { GIFT_COINS, HOLIDAY_BOTS, SAY_COUNT, VOICE_READY, voiceUrl, festArt, giftSquares, isHolidayBot, recordFestGame, type SayEvent } from '../services/festival.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
 
 /* ------------------------------------------------------------------ */
@@ -114,7 +114,9 @@ function LocalGame() {
   const speak = useCallback(
     (ev: SayEvent) => {
       if (!hb) return;
-      setSay({ ev, n: Math.floor(Math.random() * SAY_COUNT[ev]) + 1, k: Date.now() });
+      const n = Math.floor(Math.random() * SAY_COUNT[ev]) + 1;
+      setSay({ ev, n, k: Date.now() });
+      if (VOICE_READY[hb.id]) playVoice(voiceUrl(hb.id, ev, n));
     },
     [hb],
   );
@@ -125,6 +127,7 @@ function LocalGame() {
     speak('start');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameNo]);
+  useEffect(() => () => stopVoice(), []);
   useEffect(() => {
     if (!say) return;
     const id = setTimeout(() => setSay(null), 3800);
