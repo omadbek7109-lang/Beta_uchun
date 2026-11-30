@@ -152,33 +152,41 @@ function ProfileView({ view }: { view: View }) {
       <section className={`card pf2-hero ${worn.background ? 'has-pbg' : ''}`}>
         <ProfileBg id={worn.background} />
         <span className="pf2-cabin" aria-hidden="true" />
+        <span className="pf2-frost" aria-hidden="true" />
         <div className="pf2-top">
-          <div className="pf2-avatar">
+          <div className={`pf2-avatar ${worn.frame ? 'has-frame' : ''}`}>
             <PassFrame id={worn.frame} size={worn.frame ? 78 : 84}>
               <Avatar name={p.username} seed={p.avatar} size={worn.frame ? 78 : 84} online={online} ring={rank === 1 ? 'gold' : undefined} userId={p.id} />
             </PassFrame>
           </div>
+          {/* mockup: three compact rows — name (+ emoji, badge) · ID + level · online + title */}
           <div className="pf2-id">
             <h1 className="pf2-name">
               <span className="pf2-name-text">{p.username}</span>
-              <NameEmoji worn={worn} size={22} />
+              <NameEmoji worn={worn} size={20} />
+              {worn.badge && (
+                <span className="pf2-name-badge">
+                  <BadgeArt id={worn.badge} size={20} />
+                </span>
+              )}
               {p.demo && !own && <span className="badge badge-demo">{t('demo.badge')}</span>}
             </h1>
-            {(worn.title || worn.badge) && (
-              <div className="profile-pass">
-                {worn.title && <TitleTag id={worn.title} lang={lang} />}
-                {worn.badge && <BadgeArt id={worn.badge} size={26} />}
-              </div>
-            )}
             <div className="pf2-chips">
               <button type="button" className="pf2-chip pf2-idchip" onClick={copyId} aria-label={t('pf.copyId')}>
                 ID: {shortId} <LuCopy />
               </button>
               <LevelBadge rating={p.rating} label={(n) => t('level.short', { n })} />
             </div>
-            <span className={`pf2-chip pf2-online ${online ? 'is-on' : ''}`}>
-              <span className={`dot ${online ? 'dot-on' : 'dot-off'}`} /> {online ? t('common.online') : `${t('common.offline')} · ${relative(p.lastSeen)}`}
-            </span>
+            <div className="pf2-chips pf2-chips2">
+              <span className={`pf2-chip pf2-online ${online ? 'is-on' : ''}`}>
+                <span className={`dot ${online ? 'dot-on' : 'dot-off'}`} /> {online ? t('common.online') : `${t('common.offline')} · ${relative(p.lastSeen)}`}
+              </span>
+              {worn.title && (
+                <span className="pf2-title">
+                  <TitleTag id={worn.title} lang={lang} />
+                </span>
+              )}
+            </div>
           </div>
           <div className="pf2-actions">
             <button type="button" className="pf2-icon-btn" onClick={share} aria-label={t('pf.share')}>

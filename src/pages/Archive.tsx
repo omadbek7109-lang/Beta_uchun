@@ -6,12 +6,13 @@ import { SignInPrompt } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { Link } from '../router.tsx';
 import { myGames, type ArchiveGame } from '../services/live.ts';
+import { backendConfigured } from '../services/config.ts';
 import { modeLabel } from './Live.tsx';
 
 /** My finished games (newest first) → replay in the Watch view. */
 export function Archive() {
   const { t, dateTime } = useI18n();
-  const { me, signedIn } = useAuth();
+  const { me, signedIn, matches } = useAuth();
   const [rows, setRows] = useState<ArchiveGame[] | null>(null);
   const [more, setMore] = useState(true);
   const [error, setError] = useState(false);
@@ -26,10 +27,39 @@ export function Archive() {
     }
   };
   useEffect(() => {
-    if (signedIn) void load(true);
+    if (signedIn && backendConfigured) void load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn]);
   if (!signedIn) return <div className="page"><SignInPrompt text={t('archive.needAccount')} /></div>;
+  // beta without a backend: this device's own games (no replays) instead of an error
+  if (!backendConfigured)
+    return (
+      <div className="page">
+        <h1 className="h1">
+          <LuArchive /> {t('archive.title')}
+        </h1>
+        {matches.length === 0 ? (
+          <EmptyState title={t('archive.empty')} />
+        ) : (
+          <ul className="admin-list">
+            {matches.map((m) => (
+              <li key={m.id}>
+                <div className="admin-row">
+                  <span className={`res-dot res-${m.result}`} aria-hidden="true" />
+                  <span className="admin-row-main">
+                    <strong>{m.opponent}</strong>
+                    <span className="muted small">
+                      {t(m.result === 'draw' ? 'result.drawn' : m.result === 'win' ? 'result.victory' : 'result.defeat')} · {m.moves} {t('live.moves')} · {dateTime(m.ts)}
+                    </span>
+                  </span>
+                  {m.rated && m.delta !== 0 && <span className={`ledger-amt ${m.delta > 0 ? 'delta-up' : 'delta-down'}`}>{m.delta > 0 ? `+${m.delta}` : m.delta}</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
   return (
     <div className="page">
       <h1 className="h1">

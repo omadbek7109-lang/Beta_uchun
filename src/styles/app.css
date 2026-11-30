@@ -8703,3 +8703,72 @@ img.league-shield { object-fit: contain; }
 .ny-theme .pf2-top { z-index: 4; grid-template-columns: 88px minmax(0, 1fr) auto; column-gap: 10px; }
 .ny-theme .pf2-id { padding-left: 16px; }
 .ny-theme .pf2-avatar { margin-left: 2px; }
+
+/* ================================================================ Profile v7 (beta, 30 Nov) — closer to the owner's mockup
+ * compact hero: three rows (name · ID + level · online + title), the cabin sits low on the right just above the stats
+ * strip, an icy rim around the hero card; with a DAMEO Pass frame on, only a small Santa hat is added (no second ring). */
+.pf2-hero { padding: 12px 12px 10px; }
+.pf2-top { grid-template-columns: 88px minmax(0, 1fr); align-items: start; min-height: 92px; }
+.pf2-actions { position: absolute; top: 0; right: 0; z-index: 2; }
+.pf2-name { padding-right: 68px; }
+.pf2-id { gap: 6px; padding-top: 0; }
+.pf2-name { font-size: 1.14rem; gap: 4px; }
+.pf2-name .pa-name-emoji { margin-left: 2px; }
+.pf2-name-badge { display: inline-flex; flex: none; }
+.pf2-chips { flex-wrap: nowrap; min-width: 0; }
+.pf2-chips2 { flex-wrap: wrap; row-gap: 4px; }
+.pf2-chips .level-badge { flex: none; }
+.pf2-idchip { min-width: 0; overflow: hidden; }
+.pf2-title { display: inline-flex; min-width: 0; }
+.pf2-title .pt { height: 22px; padding: 0 8px; font-size: 0.66rem; white-space: nowrap; }
+.pf2-cabin { top: auto; bottom: 64px; right: 4px; width: 108px; height: 50px; opacity: 0.95; }
+.pf2-strip { margin-top: 8px; padding: 6px 2px; }
+.pf2-strip-val { font-size: 1rem; }
+.pf2-strip-ico { width: 22px; height: 22px; font-size: 1.25rem; }
+.pf2-icon-btn { width: 30px; height: 30px; border-radius: 10px; font-size: 0.92rem; }
+.pf2-frost { display: none; }
+
+/* New Year: icy rim + frost in the corners (mockup), small hat when a Pass frame is worn */
+:root:not([data-theme='light']).ny-theme .pf2-hero {
+  border: 2px solid rgba(214, 230, 255, 0.85);
+  box-shadow: 0 0 0 1px rgba(140, 180, 255, 0.35), 0 0 20px rgba(150, 190, 255, 0.45), 0 0 26px rgba(139, 92, 246, 0.45), inset 0 0 16px rgba(190, 215, 255, 0.3), inset 0 0 2px rgba(255, 255, 255, 0.8);
+}
+.ny-theme .pf2-frost {
+  display: block; position: absolute; inset: -2px; z-index: 0; pointer-events: none; border-radius: 22px;
+  background:
+    radial-gradient(60px 26px at 0% 100%, rgba(235, 244, 255, 0.85), rgba(200, 220, 255, 0.35) 55%, transparent 72%),
+    radial-gradient(60px 26px at 100% 100%, rgba(235, 244, 255, 0.85), rgba(200, 220, 255, 0.35) 55%, transparent 72%),
+    radial-gradient(22px 60px at 0% 40%, rgba(220, 235, 255, 0.35), transparent 70%),
+    radial-gradient(22px 60px at 100% 40%, rgba(220, 235, 255, 0.35), transparent 70%);
+}
+:root[data-theme='light'].ny-theme .pf2-frost { opacity: 0.6; }
+.ny-theme .pf2-avatar.has-frame::after {
+  left: auto; right: -14px; top: -20px; width: 52px; height: 43px; transform: rotate(16deg);
+  background: var(--ny-hat) center / contain no-repeat;
+}
+.ny-theme .pf2-id { padding-left: 10px; }
+.ny-theme .pf2-top { grid-template-columns: 88px minmax(0, 1fr); }
+@media (max-width: 370px) {
+  .pf2-cabin { width: 96px; height: 44px; }
+  .pf2-name { font-size: 1.02rem; }
+}
+
+/* ================================================================ Sub-pages over the winter picture (beta, 30 Nov)
+ * Pages opened from a button (achievements, inventory, friends, history, settings, …) get a darker veil over the
+ * background (html[data-sub], set in App.tsx), shadowed headings and solid glass cards, so the text reads clearly. */
+.ny-theme[data-sub] .ny-sky::after {
+  background: linear-gradient(180deg, rgba(24, 10, 66, 0.72) 0%, rgba(20, 9, 56, 0.8) 35%, rgba(14, 6, 40, 0.9) 100%);
+}
+:root[data-theme='light'].ny-theme[data-sub] .ny-sky::after { background: linear-gradient(180deg, rgba(244, 241, 252, 0.82), rgba(244, 241, 252, 0.92)); }
+:root:not([data-theme='light']).ny-theme .page :is(h1.h1, h2.h2, .page-head h1) { text-shadow: 0 2px 10px rgba(6, 2, 24, 0.85), 0 0 2px rgba(6, 2, 24, 0.6); }
+:root:not([data-theme='light']).ny-theme :is(.ach-card, .admin-row) {
+  background: linear-gradient(180deg, rgba(54, 32, 128, 0.86), rgba(28, 14, 76, 0.92)); border: 1px solid rgba(170, 140, 255, 0.42);
+  box-shadow: 0 4px 14px rgba(6, 2, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); color: #f1ecff;
+}
+:root:not([data-theme='light']).ny-theme .ach-card-on { border-color: rgba(255, 213, 79, 0.55); background: linear-gradient(135deg, rgba(92, 62, 22, 0.9), rgba(44, 22, 96, 0.92)); }
+:root:not([data-theme='light']).ny-theme .ach-card-ico { background: rgba(255, 255, 255, 0.09); color: #c4b5fd; }
+:root:not([data-theme='light']).ny-theme :is(.ach-card, .admin-row) .muted { color: rgba(222, 212, 255, 0.78); }
+:root:not([data-theme='light']).ny-theme .page > :is(.state, .empty-state) {
+  padding: 22px 16px; border-radius: 18px; background: rgba(28, 14, 76, 0.86); border: 1px solid rgba(170, 140, 255, 0.4);
+}
+:root[data-theme='light'].ny-theme :is(.ach-card, .admin-row) { background: rgba(255, 255, 255, 0.9); }

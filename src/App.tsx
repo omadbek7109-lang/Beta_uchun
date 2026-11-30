@@ -42,6 +42,9 @@ function NotFound() {
   );
 }
 
+/** bottom-bar tabs (and the game) keep the lighter veil; every other page is a "sub-page" */
+const MAIN_TABS = new Set(['', 'play', 'game', 'leaderboard', 'festival', 'shop', 'profile', 'town']);
+
 export function App() {
   const route = useRoute();
   // New Year sky: its animations run only in bursts (html.ny-live) — 25 s after opening a page, 15 s when the app
@@ -68,6 +71,10 @@ export function App() {
   const { ready, tgError } = useAuth();
   const { t } = useI18n();
   const top = route.segments[0] ?? '';
+  // pages opened from a button (not a bottom-bar tab) get a darker veil over the New Year picture (CSS: html[data-sub])
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-sub', !MAIN_TABS.has(top));
+  }, [top]);
 
   useEffect(() => {
     document.title = `DAMEO — ${t('brand.tagline')}`;
