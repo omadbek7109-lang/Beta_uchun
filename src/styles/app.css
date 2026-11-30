@@ -8877,3 +8877,12 @@ html.cool * { backdrop-filter: none !important; -webkit-backdrop-filter: none !i
 html.cool .card, html.cool .bottom-nav, html.cool .header { background-color: rgba(22, 14, 58, 0.94); }
 .heat-test { align-items: center; }
 .heat-cool { color: #7dd3fc; margin: 4px 0 0; font-weight: 700; }
+
+/* Promo slide frame: same violet ring as the Flect banner, so the ad edges sit inside a clean border */
+.promo-slide > a {
+  border: 1.5px solid rgba(178, 120, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(255, 170, 60, 0.18), 0 10px 26px rgba(98, 40, 200, 0.28);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.promo-slide > .pass-banner { border-color: rgba(178, 120, 255, 0.75); }
