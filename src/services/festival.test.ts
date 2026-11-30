@@ -117,3 +117,17 @@ describe('Qish festivali — sovg\'ali taxta, taymer, yil yakunlari', () => {
     expect(y.rival?.n).toBe(4);
   });
 });
+
+describe('holiday bot voices', () => {
+  test('every line has a text and a recorded clip', async () => {
+    const { existsSync } = await import('node:fs');
+    const { uz } = await import('../i18n/uz.ts');
+    const { HOLIDAY_BOTS, SAY_COUNT, sayCount, voiceUrl } = await import('./festival.ts');
+    for (const b of HOLIDAY_BOTS)
+      for (const ev of Object.keys(SAY_COUNT) as Array<keyof typeof SAY_COUNT>)
+        for (let n = 1; n <= sayCount(b.id, ev); n++) {
+          expect((uz as Record<string, string>)[`fest.say.${b.id}.${ev}.${n}`]).toBeTruthy();
+          expect(existsSync(`public/${voiceUrl(b.id, ev, n)}`)).toBe(true);
+        }
+  });
+});

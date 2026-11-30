@@ -34,7 +34,7 @@ import { useWorn } from '../components/PassArt.tsx';
 import { VictoryFx } from '../components/VictoryFx.tsx';
 import { getPass } from '../services/pass/index.ts';
 import { levelOf } from '../services/pass/core.ts';
-import { GIFT_COINS, HOLIDAY_BOTS, SAY_COUNT, VOICE_READY, voiceUrl, festArt, giftSquares, isHolidayBot, recordFestGame, type SayEvent } from '../services/festival.ts';
+import { GIFT_COINS, HOLIDAY_BOTS, VOICE_READY, sayCount, voiceUrl, festArt, giftSquares, isHolidayBot, recordFestGame, type SayEvent } from '../services/festival.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
 
 /* ------------------------------------------------------------------ */
@@ -114,7 +114,7 @@ function LocalGame() {
   const speak = useCallback(
     (ev: SayEvent) => {
       if (!hb) return;
-      const n = Math.floor(Math.random() * SAY_COUNT[ev]) + 1;
+      const n = Math.floor(Math.random() * sayCount(hb.id, ev)) + 1;
       setSay({ ev, n, k: Date.now() });
       if (VOICE_READY[hb.id]) playVoice(voiceUrl(hb.id, ev, n));
     },
