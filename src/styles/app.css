@@ -8905,3 +8905,6 @@ html.cool .card, html.cool .bottom-nav, html.cool .header { background-color: rg
 .pd-kind { display: flex; align-items: center; gap: 12px; width: 100%; color: rgba(221, 214, 254, 0.8); }
 .pd-kind::before, .pd-kind::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.6), transparent); }
 .pd-state { width: 100%; max-width: 330px; box-sizing: border-box; justify-content: center; padding: 14px 16px; border-radius: 16px; }
+
+/* Pass reward card: plain single-colour background, no artwork behind the text */
+.pd-sheet, .pd-elite { background: #1c0b40 !important; }
