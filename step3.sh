@@ -82,15 +82,18 @@ ok "fayllar: $WEBROOT"
 # ---------------------------------------------------------------- 3. nginx
 say "3/5  nginx: $DOMAIN"
 API_HOST=${PUB#https://}
-API_CONF=$(grep -rlE "server_name[^;]*\b${API_HOST//./\\.}\b" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | head -1 || true)
+API_CONF=$(grep -RlE "server_name[^;]*[[:space:]]${API_HOST//./\\.}([[:space:];]|$)" /etc/nginx 2>/dev/null | grep -v "dameo-web-" | head -1 || true)
+if [ -z "$API_CONF" ]; then   # oxirgi chora: istalgan Cloudflare Origin sertifikati
+  API_CONF=$(grep -RlE '^[[:space:]]*ssl_certificate[[:space:]]' /etc/nginx 2>/dev/null | grep -v "dameo-web-" | head -1 || true)
+fi
 [ -n "$API_CONF" ] || die "$API_HOST uchun nginx konfiguratsiyasi topilmadi"
 CERT=$(grep -E '^\s*ssl_certificate\s' "$API_CONF" | head -1 | awk '{print $2}' | tr -d ';')
 KEY=$(grep -E '^\s*ssl_certificate_key\s' "$API_CONF" | head -1 | awk '{print $2}' | tr -d ';')
 [ -f "$CERT" ] && [ -f "$KEY" ] || die "sertifikat topilmadi ($API_CONF)"
 if openssl x509 -in "$CERT" -noout -text 2>/dev/null | grep -qE "DNS:\*\.dameo\.uz|DNS:$DOMAIN"; then ok "sertifikat $DOMAIN ni qamraydi"
 else warn "sertifikat *.dameo.uz ni qamramaydi — Cloudflare SSL 'Full (strict)' bo'lsa $DOMAIN ochilmaydi"; fi
-SITE=/etc/nginx/sites-available/$DOMAIN
-[ -d /etc/nginx/sites-available ] || SITE=/etc/nginx/conf.d/$DOMAIN.conf
+SITE=/etc/nginx/sites-available/dameo-web-$DOMAIN
+[ -d /etc/nginx/sites-available ] || SITE=/etc/nginx/conf.d/dameo-web-$DOMAIN.conf
 cat > "$SITE" <<NGX
 # DAMEO sinov frontendi (asosiy DAMEO build'i, $PUB ga ulangan)
 server {
@@ -111,7 +114,9 @@ server {
     return 301 https://\$host\$request_uri;
 }
 NGX
-[ -d /etc/nginx/sites-enabled ] && ln -sf "$SITE" /etc/nginx/sites-enabled/$DOMAIN
+[ -d /etc/nginx/sites-enabled ] && ln -sf "$SITE" /etc/nginx/sites-enabled/dameo-web-$DOMAIN
+OTHER=$(grep -RlE "server_name[^;]*[[:space:]]${DOMAIN//./\\.}([[:space:];]|$)" /etc/nginx 2>/dev/null | grep -v "dameo-web-" | head -1 || true)
+[ -n "$OTHER" ] && warn "$DOMAIN boshqa faylda ham bor: $OTHER (u ustunlik qilishi mumkin)"
 nginx -t >/dev/null 2>&1 || { nginx -t; die "nginx konfiguratsiyasida xato"; }
 systemctl reload nginx
 code=$(curl -sk -o "$TMP/i" -w '%{http_code}' --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/" || true)
