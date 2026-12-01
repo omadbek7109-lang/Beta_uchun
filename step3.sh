@@ -23,9 +23,9 @@ for d in "${SUPA_DIR:-}" /opt/dameo /opt/dameo/docker; do
 done
 [ -n "${SUPA_DIR:-}" ] || die "Supabase papkasi topilmadi"
 cd "$SUPA_DIR"
-envget() { local v; v=$(grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-) || true; v=${v%\"}; v=${v#\"}; printf '%s' "$v"; }
+envget() { local v; v=$(grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r') || true; v=${v%\"}; v=${v#\"}; printf '%s' "$v"; }
 envset() { local tmp; tmp=$(mktemp); grep -vE "^$1=" .env > "$tmp" || true; printf '%s=%s\n' "$1" "$2" >> "$tmp"; cat "$tmp" > .env; rm -f "$tmp"; }
-ANON_KEY=$(envget ANON_KEY); PUB=$(envget DAMEO_PUBLIC_URL); PUB=${PUB:-https://api.dameo.uz}; ADM=$(envget DAMEO_ADMIN_CHAT); ADM=${ADM:-7550418397}
+ANON_KEY=$(envget ANON_KEY); PUB=$(envget DAMEO_PUBLIC_URL | grep -oE 'https://[A-Za-z0-9.-]+' | head -1 || true); PUB=${PUB:-https://api.dameo.uz}; ADM=$(envget DAMEO_ADMIN_CHAT); ADM=${ADM:-7550418397}
 KPORT=$(envget KONG_HTTP_PORT); KONG="http://127.0.0.1:${KPORT:-8000}"
 SECRETS="$SUPA_DIR/volumes/functions/.dameo-secrets.env"
 [ -f "$SECRETS" ] || die "Avval 2-qadam skriptini ishga tushiring ($SECRETS yo'q)"
@@ -37,7 +37,7 @@ STAMP=$(date +%Y%m%d%H%M%S)
 say "1/5  Sinov boti"
 CUR=$(envget TELEGRAM_BOT_TOKEN)
 read -rsp "  YANGI sinov boti tokeni (BotFather /newbot; Enter = hozirgisi): " TOKEN; echo
-TOKEN=${TOKEN:-$CUR}
+TOKEN=${TOKEN:-$CUR}; TOKEN=$(printf '%s' "$TOKEN" | grep -oE '[0-9]{6,12}:[A-Za-z0-9_-]{30,}' | head -1 || true)
 [[ "$TOKEN" =~ ^[0-9]{6,12}:[A-Za-z0-9_-]{30,}$ ]] || die "token formati noto'g'ri"
 BOT=$(curl -s --max-time 15 "https://api.telegram.org/bot$TOKEN/getMe" | grep -o '"username":"[^"]*"' | cut -d'"' -f4 || true)
 [ -n "$BOT" ] || die "Telegram tokenni qabul qilmadi"

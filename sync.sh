@@ -22,7 +22,7 @@ done
 cd "$SUPA_DIR"
 envget() { local v; v=$(grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-) || true; v=${v%\"}; v=${v#\"}; printf '%s' "$v"; }
 SERVICE_KEY=$(envget SERVICE_ROLE_KEY); KPORT=$(envget KONG_HTTP_PORT); KONG="http://127.0.0.1:${KPORT:-8000}"
-PUB=$(envget DAMEO_PUBLIC_URL); PUB=${PUB:-https://api.dameo.uz}
+PUB=$(envget DAMEO_PUBLIC_URL | grep -oE 'https://[A-Za-z0-9.-]+' | head -1 || true); PUB=${PUB:-https://api.dameo.uz}
 SECRETS="$SUPA_DIR/volumes/functions/.dameo-secrets.env"
 TMP=$(mktemp -d); chmod 700 "$TMP"; trap 'rm -rf "$TMP"' EXIT
 STAMP=$(date +%Y%m%d-%H%M%S)
@@ -31,6 +31,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 say "0/6  Ulanishlar"
 echo "  Supabase → loyiha → Connect → \"Session pooler\" manzilini nusxalang, [YOUR-PASSWORD] o'rniga baza parolini yozing."
 read -rsp "  Bulut bazasi manzili (ekranda ko'rinmaydi): " CLOUD_DB; echo
+CLOUD_DB=$(printf '%s' "$CLOUD_DB" | grep -oE 'postgres(ql)?://[^[:space:][:cntrl:]]+' | head -1 || true)
 [[ "$CLOUD_DB" =~ ^postgres(ql)?://.+@.+ ]] || die "manzil postgresql://... ko'rinishida bo'lishi kerak"
 [[ "$CLOUD_DB" == *YOUR-PASSWORD* ]] && die "[YOUR-PASSWORD] o'rniga haqiqiy parolni yozing"
 docker image inspect "$PGIMG" >/dev/null 2>&1 || { echo "  $PGIMG yuklanmoqda…"; docker pull -q "$PGIMG" >/dev/null || die "$PGIMG yuklanmadi"; }
