@@ -34,13 +34,19 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 STAMP=$(date +%Y%m%d%H%M%S)
 
 # ---------------------------------------------------------------- 1. Sinov boti
-say "1/5  Sinov boti"
+say "1/5  Bot"
 CUR=$(envget TELEGRAM_BOT_TOKEN)
-read -rsp "  YANGI sinov boti tokeni (BotFather /newbot; Enter = hozirgisi): " TOKEN; echo
+if [ -n "${TOKEN:-}" ]; then echo "  token buyruq ichidan olindi"
+else read -rsp "  Bot tokeni (Enter = hozirgisi): " TOKEN; echo; fi
 TOKEN=${TOKEN:-$CUR}; TOKEN=$(printf '%s' "$TOKEN" | grep -oE '[0-9]{6,12}:[A-Za-z0-9_-]{30,}' | head -1 || true)
 [[ "$TOKEN" =~ ^[0-9]{6,12}:[A-Za-z0-9_-]{30,}$ ]] || die "token formati noto'g'ri"
-BOT=$(curl -s --max-time 15 "https://api.telegram.org/bot$TOKEN/getMe" | grep -o '"username":"[^"]*"' | cut -d'"' -f4 || true)
-[ -n "$BOT" ] || die "Telegram tokenni qabul qilmadi"
+BOT=""; ME=""
+for i in 1 2 3; do
+  ME=$(curl -s --max-time 15 "https://api.telegram.org/bot$TOKEN/getMe" || true)
+  BOT=$(printf '%s' "$ME" | grep -o '"username":"[^"]*"' | cut -d'"' -f4 || true)
+  [ -n "$BOT" ] && break; sleep 2
+done
+[ -n "$BOT" ] || die "Telegram tokenni qabul qilmadi (javob: $(printf '%s' "$ME" | head -c 120); token uzunligi ${#TOKEN})"
 for p in $PROTECTED_BOTS; do
   [ "$BOT" = "$p" ] && [ "${ALLOW_BOT:-}" != "$p" ] && die "@$BOT — bu sinov boti emas (asosiy yoki beta). BotFather'da /newbot bilan yangi bot oching."
 done
