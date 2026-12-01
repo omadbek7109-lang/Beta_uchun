@@ -6,7 +6,7 @@ set -euo pipefail
 CLOUD_URL="https://reymdxmzfgctdhowndye.supabase.co"
 OLD_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJleW1keG16ZmdjdGRob3duZHllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NTk2MTUsImV4cCI6MjEwOTAzNTYxNX0.KRhGjU5YWdY9K0_DKg1X_VYMolVqRUsbyGMzOyqCvOE"
 REPO_TGZ="https://codeload.github.com/omadbek7109-lang/Dameo/tar.gz/refs/heads/main"
-DOMAIN="test.dameo.uz"
+DOMAIN="${DOMAIN:-test.dameo.uz}"   # asosiy ko'chirishda: DOMAIN=dameo.uz ALLOW_BOT=Dameo_game bash ...
 WEBROOT="/var/www/$DOMAIN"
 PROTECTED_BOTS="Dameo_game Betauchunbot"
 
@@ -45,7 +45,11 @@ for p in $PROTECTED_BOTS; do
   [ "$BOT" = "$p" ] && [ "${ALLOW_BOT:-}" != "$p" ] && die "@$BOT — bu sinov boti emas (asosiy yoki beta). BotFather'da /newbot bilan yangi bot oching."
 done
 HOOK=$(curl -s --max-time 15 "https://api.telegram.org/bot$TOKEN/getWebhookInfo" | grep -o '"url":"[^"]*"' | cut -d'"' -f4 || true)
-case "$HOOK" in ""|"$PUB/functions/v1/telegram-bot") ;; *) die "@$BOT boshqa serverga ulangan ($HOOK). Sinov uchun yangi bot oching." ;; esac
+FORCE=""
+case "$HOOK" in
+  ""|"$PUB/functions/v1/telegram-bot") ;;
+  *) [ "${ALLOW_BOT:-}" = "$BOT" ] && FORCE="&force=1" || die "@$BOT boshqa serverga ulangan ($HOOK). Sinov uchun yangi bot oching." ;;
+esac
 ok "@$BOT"
 
 # ---------------------------------------------------------------- 2. Frontend
@@ -117,7 +121,8 @@ code=$(curl -sk -o "$TMP/i" -w '%{http_code}' --resolve "$DOMAIN:443:127.0.0.1" 
 say "4/5  Funksiyalar sinov botiga ulanadi"
 cp -a .env "/opt/dameo-backups/env-$STAMP"; chmod 600 "/opt/dameo-backups/env-$STAMP"
 envset TELEGRAM_BOT_TOKEN "$TOKEN"; envset DAMEO_WEBAPP_URL "https://$DOMAIN/"; chmod 600 .env
-( umask 077; printf 'TELEGRAM_BOT_TOKEN=%s\nDAMEO_WEBAPP_URL=%s\nDAMEO_PUBLIC_URL=%s\nDAMEO_ADMIN_CHAT=%s\n' "$TOKEN" "https://$DOMAIN/" "$PUB" "$ADM" > "$SECRETS" )
+KEEP=$(grep -E '^DAMEO_MAINTENANCE(_ALLOW)?=' "$SECRETS" 2>/dev/null || true)   # texnik ishlar holati saqlanadi
+( umask 077; printf 'TELEGRAM_BOT_TOKEN=%s\nDAMEO_WEBAPP_URL=%s\nDAMEO_PUBLIC_URL=%s\nDAMEO_ADMIN_CHAT=%s\n' "$TOKEN" "https://$DOMAIN/" "$PUB" "$ADM" > "$SECRETS"; [ -n "$KEEP" ] && printf '%s\n' "$KEEP" >> "$SECRETS" || true )
 docker compose restart functions >/dev/null 2>&1 || die "functions qayta ishga tushmadi"
 code=000
 for i in $(seq 1 30); do
@@ -125,7 +130,7 @@ for i in $(seq 1 30); do
   [ "$code" = 200 ] && grep -q "\"$BOT\"" "$TMP/me" && break; sleep 2
 done
 grep -q "\"$BOT\"" "$TMP/me" 2>/dev/null && ok "functions @$BOT tokeni bilan ishlayapti" || die "functions yangi token bilan javob bermadi: $(head -c 200 "$TMP/me")"
-curl -s --max-time 30 "$PUB/functions/v1/telegram-bot?setup=1" -o "$TMP/setup" || true
+curl -s --max-time 30 "$PUB/functions/v1/telegram-bot?setup=1$FORCE" -o "$TMP/setup" || true
 if grep -q '"webhook":{"ok":true' "$TMP/setup"; then ok "webhook: @$BOT → $PUB/functions/v1/telegram-bot, menyu tugmasi → https://$DOMAIN/"
 else warn "webhook o'rnatilmadi: $(head -c 300 "$TMP/setup")"; fi
 
@@ -136,7 +141,8 @@ if [ "$DNS" != 0 ]; then
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$DOMAIN/" || true)
   [ "$code" = 200 ] && ok "https://$DOMAIN → 200 (Cloudflare orqali)" || warn "https://$DOMAIN → $code"
 else
-  warn "$DOMAIN uchun DNS yozuvi yo'q — Cloudflare'da qo'shing: A  test  77.216.167.213  (Proxied, to'q sariq bulut)"
+  REC=${DOMAIN%.dameo.uz}; [ "$REC" = "$DOMAIN" ] && REC="@"
+  warn "$DOMAIN uchun DNS yozuvi yo'q — Cloudflare'da qo'shing: A  $REC  77.216.167.213  (Proxied, to'q sariq bulut)"
 fi
 code=$(curl -s -o /dev/null -w '%{http_code}' --http1.1 --max-time 6 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
   -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' \
@@ -148,6 +154,7 @@ if [ "$WARNS" = 0 ]; then printf '\033[1;32m  TAYYOR.\033[0m\n'; else printf '\0
 cat <<EOF
 
   Sinov: Telegram'da @$BOT ni oching → /start → "O'yinni boshlash".
-  Asosiy @Dameo_game va @Betauchunbot ga tegilmadi.
 EOF
+[ "${ALLOW_BOT:-}" = "$BOT" ] && echo "  ESLATMA: BotFather → @$BOT → Bot Settings → Configure Mini App → URL: https://$DOMAIN/"
+true
 exit 0
