@@ -92,21 +92,28 @@ N=0
 while IFS=$'\t' read -r t cols; do
   [ -n "$t" ] || continue
   printf 'copy %s (%s) from stdin;\n' "$t" "$cols" >> "$LOAD"
-  cloud -c "copy (select $cols from $t) to stdout" >> "$LOAD" || die "$t olinmadi"
+  cloud -c "copy (select $cols from $t) to stdout" >> "$LOAD" < /dev/null || die "$t olinmadi"
   printf '\\.\n' >> "$LOAD"
   N=$((N+1))
 done < "$TMP/plan"
 cloud -c "select format('select setval(%L, %s, %s);', quote_ident(schemaname)||'.'||quote_ident(sequencename), coalesce(last_value, 1), (last_value is not null)::text)
-          from pg_sequences where schemaname = 'public'" > "$TMP/seq.sql"
+          from pg_sequences where schemaname = 'public'" > "$TMP/seq.sql" < /dev/null
 VSEQ=$(vps -c "select string_agg(quote_ident(schemaname)||'.'||quote_ident(sequencename), ' ') from pg_sequences where schemaname='public'")
 while IFS= read -r line; do
   s=$(printf '%s' "$line" | sed -E "s/^select setval\('([^']+)'.*/\1/")
   [[ " $VSEQ " == *" $s "* ]] && echo "$line" >> "$LOAD"
 done < "$TMP/seq.sql"
+PLANN=$(grep -c . "$TMP/plan")
+[ "$N" = "$PLANN" ] || die "faqat $N / $PLANN jadval olindi — VPS'ga hech narsa yozilmadi"
 ok "$N ta jadval olindi ($(du -h "$LOAD" | cut -f1))"
 COUNTSQL="select 'profiles', count(*) from public.profiles union all select 'auth.users', count(*) from auth.users
   union all select 'matches', count(*) from public.matches union all select 'user_wallets', count(*) from public.user_wallets"
-cloud -F $'\t' -c "$COUNTSQL" > "$TMP/cloud.count"
+cloud -F $'\t' -c "$COUNTSQL" > "$TMP/cloud.count" < /dev/null
+# himoya: yozilgandan keyin sonlar bulutdagidan farq qilsa — tranzaksiya bekor bo'ladi
+while IFS=$'\t' read -r name cnt; do
+  case "$name" in auth.users) tbl=auth.users;; *) tbl="public.$name";; esac
+  printf "do \$\$ begin if (select count(*) from %s) <> %s then raise exception 'son mos emas: %s'; end if; end \$\$;\n" "$tbl" "$cnt" "$tbl" >> "$LOAD"
+done < "$TMP/cloud.count"
 
 # ---------------------------------------------------------------- 3. VPS'ga yozish
 say "3/6  VPS bazasiga yozish (bitta tranzaksiya)"
@@ -143,7 +150,7 @@ ok "$CNT ta profil avatari yangilandi"
 
 # ---------------------------------------------------------------- 5. Avatar fayllari
 say "5/6  Avatar fayllari"
-cloud -c "select name from storage.objects where bucket_id = 'avatars'" | grep -E '^[0-9a-f-]{36}/[A-Za-z0-9._-]+$' > "$TMP/av.list" || true
+cloud -c "select name from storage.objects where bucket_id = 'avatars'" < /dev/null | grep -E '^[0-9a-f-]{36}/[A-Za-z0-9._-]+$' > "$TMP/av.list" || true
 TOTAL=$(grep -c . "$TMP/av.list" || true); HAVE=0; NEW=0; FAIL=0
 while IFS= read -r name; do
   [ -n "$name" ] || continue
