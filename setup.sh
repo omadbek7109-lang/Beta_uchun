@@ -187,7 +187,24 @@ while IFS= read -r name; do
   else warn "$name: yuklanmadi (upload $up, tekshiruv $got) $(head -c 160 "$TMP/r")"; FAIL=$((FAIL+1)); fi
 done <<< "$LIST"
 if [ "$FAIL" = 0 ]; then ok "avatarlar: $DONE / $TOTAL ko'chdi"; else warn "avatarlar: $DONE / $TOTAL ko'chdi, $FAIL tasi xato"; fi
-CNT=$(psqlq -c "with u as (update public.profiles set avatar = replace(avatar, '$CLOUD_URL/storage/v1/', '$PUB/storage/v1/') where avatar like '$CLOUD_URL/storage/v1/%' returning 1) select count(*) from u")
+[[ "$PUB" =~ ^https://[a-z0-9.-]+$ ]] || die "API manzili noto'g'ri: $PUB"
+PRE=$(printf '%s' "$PUB" | sed 's/[.]/\\./g')   # https://api\.dameo\.uz
+read -r -d '' AVSQL <<'SQL' || true
+begin;
+alter table public.profiles drop constraint if exists avatar_format;
+with u as (update public.profiles set avatar = replace(avatar, '__CLOUD__/storage/v1/', '__PUB__/storage/v1/')
+           where avatar like '__CLOUD__/storage/v1/%' returning 1)
+select count(*) from u;
+alter table public.profiles add constraint avatar_format check (
+     avatar ~ '^[0-9]{1,3}:[0-9]{1,10}$'
+  or avatar ~ '^https://[a-z0-9]+\.supabase\.co/storage/v1/object/public/avatars/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,64}(\?v=[0-9]{1,15})?$'
+  or avatar ~ '^__PRE__/storage/v1/object/public/avatars/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,64}(\?v=[0-9]{1,15})?$'
+  or avatar ~ '^https://t\.me/i/userpic/[0-9]{1,4}/[A-Za-z0-9_.=-]{1,200}$');
+commit;
+SQL
+AVSQL=${AVSQL//__CLOUD__/"$CLOUD_URL"}; AVSQL=${AVSQL//__PUB__/"$PUB"}; AVSQL=${AVSQL//__PRE__/"$PRE"}
+CNT=$(printf '%s\n' "$AVSQL" | psqlq | tr -dc 0-9) || die "avatar manzillarini yangilab bo'lmadi (yuqoridagi xato)"
+ok "avatar_format cheklovi $PUB manzilini ham qabul qiladi"
 ok "profiles.avatar manzillari $PUB ga o'zgartirildi: $CNT ta"
 LEFT=$(psqlq -c "select count(*) from public.profiles where avatar like '%supabase.co%'")
 [ "$LEFT" = 0 ] || warn "hali ham supabase.co ga ishora qiluvchi avatarlar: $LEFT"
