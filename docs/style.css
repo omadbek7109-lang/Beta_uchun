@@ -8915,3 +8915,12 @@ html.cool .card, html.cool .bottom-nav, html.cool .header { background-color: rg
 .vfx-crown.vfx-fw { width: min(80vw, 340px); filter: drop-shadow(0 0 26px rgba(190,140,255,.85)); }
 /* big reward view: no lightning strokes over the artwork (they looked like glitches) */
 .pa-big .pa-bolts { display: none; }
+
+/* ---------- Beta fix (Dec 4): the page never slides sideways on phones.
+   The beta tools card on the Pass/Missions page was wider than the screen (its button grid used content width),
+   so Telegram let the whole page pan left/right and opened an empty strip at the side. */
+html, body { overflow-x: clip; max-width: 100%; }
+.ms-beta { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ms-beta > * { min-width: 0; }
+.ms-beta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ms-beta-grid .btn { min-width: 0; white-space: normal; line-height: 1.2; text-align: center; height: auto; min-height: 44px; padding-block: 8px; }
