@@ -409,13 +409,15 @@ export function BadgeArt({ id, size = 40 }: { id: string; size?: number }) {
     </svg>
   );
 }
-const TITLE_STYLE: Record<string, string> = { 't-active': 'pt-violet', 't-elite': 'pt-gold', 't-champion': 'pt-champ', 't-immortal': 'pt-champ', 't-royal': 'pt-gold' };
+const TITLE_STYLE: Record<string, string> = { 't-active': 'pt-violet', 't-elite': 'pt-gold', 't-champion': 'pt-champ', 't-immortal': 'pt-champ', 't-royal': 'pt-gold', 't-winter': 'pt-ice', 't-iceking': 'pt-gold' };
 export const TITLE_NAME: Record<string, { uz: string; en: string }> = {
   't-active': { uz: "Faol o'yinchi", en: 'Active player' },
   't-elite': { uz: 'Dameo Elite', en: 'Dameo Elite' },
   't-champion': { uz: "Chempion da'vogar", en: 'Title contender' },
   't-immortal': { uz: 'Immortal', en: 'Immortal' },
   't-royal': { uz: 'Royal Player', en: 'Royal Player' },
+  't-winter': { uz: 'Winter Player', en: 'Winter Player' },
+  't-iceking': { uz: 'Ice King', en: 'Ice King' },
 };
 export function TitleTag({ id, lang }: { id: string; lang: 'uz' | 'en' }) {
   const n = TITLE_NAME[id];

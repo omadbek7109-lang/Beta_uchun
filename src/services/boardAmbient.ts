@@ -7,8 +7,8 @@
  * removed in between. Off with html.calm (animations setting / low battery) and prefers-reduced-motion; frozen by
  * html.app-paused. Small previews (.mini-skin) get none.
  */
-export type Ambient = 'frost' | 'ice' | 'aurora' | 'castle' | 'gift' | 'crystal';
-export const AMBIENTS: readonly Ambient[] = ['frost', 'ice', 'aurora', 'castle', 'gift', 'crystal'];
+export type Ambient = 'frost' | 'ice' | 'aurora' | 'castle' | 'gift' | 'crystal' | 's2wood' | 's2castle';
+export const AMBIENTS: readonly Ambient[] = ['frost', 'ice', 'aurora', 'castle', 'gift', 'crystal', 's2wood', 's2castle'];
 
 /** a point of the frame picture (fractions 0–1 of its width / height) → % of the wrapper */
 const p = (x: number, y: number) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`;
@@ -89,6 +89,18 @@ const SPECS: Record<Ambient, Spec> = {
     lightsAnim: 'ny-pulse 3s ease-in-out infinite',
     extra: 'ice',
     inner: [9.74, 10.39, 11.88, 10.19], // top right bottom left = the opening (fi)
+  },
+  // Season 02 Pass boards (tools/s2_art): the two lanterns flicker, the snowflake / crown emblem glows
+  s2wood: {
+    snow: [0.5, 0.8],
+    lights: [glow(0.102, 0.167, WARM, 7), glow(0.922, 0.167, WARM, 7), glow(0.5, 0.07, 'rgba(150,210,255,.6)', 7)],
+    lightsAnim: 'ny-flicker 3.6s ease-in-out infinite',
+  },
+  s2castle: {
+    snow: [0.55, 0.85],
+    lights: [glow(0.064, 0.179, WARM, 7), glow(0.916, 0.179, WARM, 7), glow(0.5, 0.107, 'rgba(150,210,255,.65)', 7), glow(0.5, 0.86, 'rgba(255,200,110,.55)', 7)],
+    lightsAnim: 'ny-flicker 3.4s ease-in-out infinite',
+    extra: 'aurora',
   },
 };
 

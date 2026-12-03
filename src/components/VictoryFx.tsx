@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.tsx';
+import { COSMETIC_ART } from '../services/pass/core.ts';
 
 const SPARKS = Array.from({ length: 18 }, (_, i) => {
   const a = (i / 18) * Math.PI * 2;
@@ -12,7 +13,8 @@ const SPARKS = Array.from({ length: 18 }, (_, i) => {
   return { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r * 0.8), d: (i % 6) * 0.05 };
 });
 
-export function VictoryFx() {
+/** `id` = the worn victory animation: its own picture lands in the middle (Season 01 crown by default). */
+export function VictoryFx({ id }: { id?: string | null } = {}) {
   const { t } = useI18n();
   const [on, setOn] = useState(true);
   useEffect(() => {
@@ -25,7 +27,7 @@ export function VictoryFx() {
     <div className="vfx" aria-hidden="true">
       <div className="vfx-rays" />
       <div className="vfx-ring" />
-      <img className="vfx-crown" src={new URL('pass/prem-19.webp', document.baseURI).href} alt="" />
+      <img className={`vfx-crown ${id === 'v-fireworks' ? 'vfx-fw' : ''}`} src={new URL((id && id !== 'v-royal' && COSMETIC_ART[id]) || 'pass/prem-19.webp', document.baseURI).href} alt="" />
       {SPARKS.map((p, i) => (
         <i key={i} className="vfx-spark" style={{ ['--x' as string]: `${p.x}px`, ['--y' as string]: `${p.y}px`, animationDelay: `${0.35 + p.d}s` }} />
       ))}

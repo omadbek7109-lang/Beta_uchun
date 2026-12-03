@@ -27,14 +27,14 @@ const game = (o: Partial<PassGame> = {}): PassGame => ({ ts: T0, live: true, out
 
 describe('seasons', () => {
   test('every season lasts 21 days, Tashkent midnight', () => {
-    const s1 = seasonAt(dayStartUtc('2026-11-22'));
+    const s1 = seasonAt(dayStartUtc('2026-11-12'));
     expect(s1.n).toBe(1);
-    expect(tashkentDay(s1.start)).toBe('2026-11-22');
-    expect(tashkentDay(s1.end - 1)).toBe('2026-12-12');
-    expect(seasonAt(dayStartUtc('2026-11-20')).n).toBe(1); // before the start: Season 1 (not started yet)
-    const s2 = seasonAt(dayStartUtc('2026-12-13'));
+    expect(tashkentDay(s1.start)).toBe('2026-11-12');
+    expect(tashkentDay(s1.end - 1)).toBe('2026-12-02');
+    expect(seasonAt(dayStartUtc('2026-11-10')).n).toBe(1); // before the start: Season 1 (not started yet)
+    const s2 = seasonAt(dayStartUtc('2026-12-03'));
     expect(s2.n).toBe(2);
-    expect(seasonAt(dayStartUtc('2026-12-13') - 1).n).toBe(1);
+    expect(seasonAt(dayStartUtc('2026-12-03') - 1).n).toBe(1);
     expect(s2.end - s2.start).toBe(SEASON_DAYS * 86_400_000);
     expect(seasonAt(s2.end).n).toBe(3);
     expect(s2.theme.name_uz).not.toBe(s1.theme.name_uz);
@@ -134,7 +134,7 @@ describe('rewards and claims', () => {
   });
   test('coin budget per season stays modest (cosmetics are the value)', () => {
     expect(trackCoins(DEFAULT_REWARDS, 'free')).toBeLessThanOrEqual(1300); // 750 + chests
-    expect(trackCoins(DEFAULT_REWARDS, 'elite')).toBe(2500); // 300 + 500 + 700 + 1000; the chests give cosmetics
+    expect(trackCoins(DEFAULT_REWARDS, 'elite')).toBeLessThanOrEqual(3600); // Season 02: 300 + 500 + 700 + 1000 + two coin chests
   });
   test('box rolls stay inside the range', () => {
     const box = DEFAULT_REWARDS.find((r) => r.kind === 'box')!;

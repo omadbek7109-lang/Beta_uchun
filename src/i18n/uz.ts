@@ -1322,6 +1322,7 @@ export const uz = {
   'pass.freeSub': "Hamma uchun · 20 ta mukofot",
   'pass.premiumSub': "{som} so'm · eksklyuziv 20 ta mukofot",
   'pass.premiumPerks': "20 ta eksklyuziv mukofot: oltin ramkalar, Premium donalar, 5 ta emoji, kristallar, XP +50%",
+  'pass.premiumPerksS2': "20 ta qishki mukofot: Winter Castle doskasi, muz billur donalar, Qor qiroli ramkasi, fişeyerk g'alabasi, 2 ta fon, XP +50%",
   'pass.buySom': "Sotib olish · {n} so'm",
   'pass.premiumBetaNote': "BETA: to'lov sinov uchun, Stars yechilmaydi",
   'pass.premiumTest': "Premium ochildi (BETA test)",

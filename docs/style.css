@@ -8908,3 +8908,10 @@ html.cool .card, html.cool .bottom-nav, html.cool .header { background-color: rg
 
 /* Pass reward card: plain single-colour background, no artwork behind the text */
 .pd-sheet, .pd-elite { background: #1c0b40 !important; }
+
+/* DAMEO Pass Season 02 "Winter City": the castle banner (castle on the right, text on the left) */
+.ps-s2 .ps-banner { background: linear-gradient(90deg, rgba(14,8,48,.82) 0%, rgba(14,8,48,.45) 48%, rgba(14,8,48,.05) 75%), linear-gradient(180deg, transparent 55%, rgba(14,8,48,.7)), var(--pv-hero) 72% 40% / cover no-repeat; }
+.pt-ice { color: #0b2a5b; background: linear-gradient(90deg, #e0f2ff, #7cc4ff); box-shadow: 0 0 12px rgba(124,196,255,.55); }
+.vfx-crown.vfx-fw { width: min(80vw, 340px); filter: drop-shadow(0 0 26px rgba(190,140,255,.85)); }
+/* big reward view: no lightning strokes over the artwork (they looked like glitches) */
+.pa-big .pa-bolts { display: none; }

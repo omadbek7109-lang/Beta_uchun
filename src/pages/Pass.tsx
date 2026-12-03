@@ -257,12 +257,14 @@ export function Pass() {
     { s: 'referral', xp: DEFAULT_RULES.referral, icon: LuUserPlus, limit: t('pass.limit.day', { n: DEFAULT_RULES.referralsPerDay }) },
   ];
 
+  // Season 02 "Winter City": its own banner and page background (the castle art)
+  const winter = data.season.n === 2;
   return (
     <div
-      className="page page-narrow ps-page"
+      className={`page page-narrow ps-page ${winter ? 'ps-s2' : ''}`}
       style={{
-        ['--pv-bg' as string]: `url(${img('pass/hall-arena.webp')})`,
-        ['--pv-hero' as string]: `url(${img('pass/hall-throne.webp')})`,
+        ['--pv-bg' as string]: `url(${img(winter ? 'pass/s2-bg-aurora.webp' : 'pass/hall-arena.webp')})`,
+        ['--pv-hero' as string]: `url(${img(winter ? 'pass/s2-banner.webp' : 'pass/hall-throne.webp')})`,
         ['--pv-card-free' as string]: `url(${img('pass/card-1.webp')})`,
         ['--pv-card-prem' as string]: `url(${img('pass/card-3.webp')})`,
         ['--pv-card-detail' as string]: `url(${img('pass/card-2.webp')})`,
@@ -332,8 +334,8 @@ export function Pass() {
       )}
 
       <section className="ps-banner">
-        <img className="ps-banner-crown" src={img('pass/prem-19.webp')} alt="" aria-hidden />
-        <img className="ps-banner-pieces" src={img('pass/prem-02.webp')} alt="" aria-hidden />
+        {!winter && <img className="ps-banner-crown" src={img('pass/prem-19.webp')} alt="" aria-hidden />}
+        {!winter && <img className="ps-banner-pieces" src={img('pass/prem-02.webp')} alt="" aria-hidden />}
         <div className="ps-banner-top">
           <span className="ps-chip-season">
             Season {String(data.season.n).padStart(2, '0')} · {theme} {data.test && <span className="badge badge-demo">BETA</span>}
@@ -451,11 +453,11 @@ export function Pass() {
 
           {!data.elite && (
             <section className="ps-elite-card">
-              <img className="ps-elite-art" src={img('pass/frame-prem-royal.webp')} alt="" aria-hidden />
+              <img className="ps-elite-art" src={img(winter ? 'pass/s2-f-king.webp' : 'pass/frame-prem-royal.webp')} alt="" aria-hidden />
               <div className="ps-elite-top">
                 <div>
                   <div className="ps-elite-title">PREMIUM PASS</div>
-                  <div className="ps-elite-sub">{t('pass.premiumPerks')}</div>
+                  <div className="ps-elite-sub">{t(winter ? 'pass.premiumPerksS2' : 'pass.premiumPerks')}</div>
                 </div>
               </div>
               {priceDiscount(data.price) > 0 && (

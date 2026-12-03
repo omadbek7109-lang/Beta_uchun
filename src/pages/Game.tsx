@@ -940,7 +940,7 @@ function ResultDialog({ open, onClose, result, onPlayAgain, onExit, kind, onRema
   const delta = hasRating ? result.after! - result.before! : 0;
   return (
     <Modal open={open} onClose={onClose} title={title}>
-      {open && win && victory && <VictoryFx />}
+      {open && win && victory && <VictoryFx id={victory} />}
       <div className={`result ${win ? 'result-win' : ''}`}>
         {win && <Confetti />}
         <div className={`result-crown ${win ? 'result-crown-win' : ''}`}>

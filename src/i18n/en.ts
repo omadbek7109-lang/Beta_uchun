@@ -1324,6 +1324,7 @@ export const en: Record<TKey, string> = {
   'pass.freeSub': "For everyone · 20 rewards",
   'pass.premiumSub': "{som} so'm · 20 exclusive rewards",
   'pass.premiumPerks': "20 exclusive rewards: golden frames, Premium pieces, 5 emoji, crystals, XP +50%",
+  'pass.premiumPerksS2': "20 winter rewards: Winter Castle board, ice crystal stones, Snow King frame, fireworks victory, 2 backgrounds, XP +50%",
   'pass.buySom': "Buy · {n} so'm",
   'pass.premiumBetaNote': "BETA: a test payment, no Stars are charged",
   'pass.premiumTest': "Premium unlocked (BETA test)",

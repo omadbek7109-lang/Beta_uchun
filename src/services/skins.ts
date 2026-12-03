@@ -364,7 +364,7 @@ export function matchSkin(
  * placed among them; any other board 0. */
 const BOARD_RANK: Record<string, number> = {
   'midnight-blue': 1, graphite: 2, 'royal-wood': 3, 'emerald-board': 4, 'cyber-purple': 5, 'royal-marble': 6, 'obsidian-gold': 7, 'celestial-crown': 8,
-  'pass-violet': 3.5, 'pass-royal-gold': 6.5, 'ny-frost-board': 3.6, 'ny-ice-board': 5.5, 'ny-aurora-board': 8.5,
+  'pass-violet': 3.5, 'pass-royal-gold': 6.5, 'ny-frost-board': 3.6, 'ny-ice-board': 5.5, 'ny-aurora-board': 8.5, 's2-wood-board': 3.7, 's2-castle-board': 8.6,
 };
 export const boardRank = (slug: string) => BOARD_RANK[safeSlug(slug)] ?? 0;
 export const fxOf = (style: unknown): FxKind => oneOf((style as EffectStyle | undefined)?.fx, FX_KINDS, 'sparkle');

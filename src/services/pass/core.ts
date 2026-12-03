@@ -28,7 +28,7 @@ export interface SeasonTheme {
 /** Themes rotate; the season number picks one. */
 export const THEMES: SeasonTheme[] = [
   { name_uz: 'Royal Legacy', name_en: 'Royal Legacy', hue: 275 },
-  { name_uz: "Muz qal'a", name_en: 'Ice Fortress', hue: 190 },
+  { name_uz: 'Winter City ❄️', name_en: 'Winter City ❄️', hue: 210 },
   { name_uz: 'Oltin toj', name_en: 'Golden Crown', hue: 42 },
   { name_uz: 'Tungi arena', name_en: 'Night Arena', hue: 265 },
   { name_uz: 'Bahor shamoli', name_en: 'Spring Wind', hue: 140 },
@@ -42,8 +42,10 @@ export interface SeasonDef {
   theme: SeasonTheme;
 }
 export const SEASONS: SeasonDef[] = [
-  // Season 01 "Royal Legacy" (beta starts it on 22 Nov; the main app puts its own start date here at launch)
-  { start: '2026-11-22', days: 21, theme: THEMES[0] },
+  // Season 01 "Royal Legacy"
+  { start: '2026-11-12', days: 21, theme: THEMES[0] },
+  // Season 02 "Winter City" — beta preview from 3 Dec (the main app sets its own dates at launch)
+  { start: '2026-12-03', days: 21, theme: THEMES[1] },
 ];
 
 export interface Season {
@@ -345,49 +347,62 @@ const item = (slug: string, fallback: number, rarity: Rarity, uz: string, en: st
   kind: 'item', value: slug, fallbackCoins: fallback, rarity, label_uz: uz, label_en: en, note_uz: nuz, note_en: nen,
 });
 
-/** Season 01 "Royal Legacy" — 20 free + 20 premium rewards (the server's pass_rewards table holds the same rows). */
+/* Season 02 "Winter City" (Dec 2026) — built from the owner's winter art (tools/s2_art/README.md).
+ * One picture serves every reward of its kind (coins, XP ticket, chests); the amount is written over it by the app. */
+const A = (f: string) => `pass/s2-${f}.webp`;
+const coin2 = (n: number, rarity: Rarity = 'common', art = 'coins'): R => ({ ...coinR(n, rarity), art: A(art) });
+const boost2 = (pct: number, hours: number, rarity: Rarity): R => ({
+  kind: 'xp_boost', value: String(pct), hours, keepDays: 30, rarity, art: A('xp'),
+  label_uz: `XP Booster +${pct}% (${hours} soat)`, label_en: `XP Booster +${pct}% (${hours} hours)`,
+  note_uz: `Inventarga tushadi: 30 kun ichida xohlagan paytda yoqing, ${hours} soat har bir o'yin XP'si +${pct}%`,
+  note_en: `Goes to your inventory: turn it on any time within 30 days, +${pct}% XP per game for ${hours} hours`,
+});
+const sticker = (id: string, rarity: Rarity, uz: string, en: string): R => ({
+  kind: 'emoji', value: id, rarity, art: A(id.replace('em-s2-', 'st-')), label_uz: uz, label_en: en,
+  note_uz: "Stiker-emoji — ism yoningizda ko'rinadi", note_en: 'Sticker emoji — shown next to your name',
+});
 export const DEFAULT_REWARDS: Reward[] = [
-  F(1, coinR(50)),
-  F(2, { ...item('pass-stone-classic', 600, 'rare', 'Classic Stone', 'Classic Stone', "Dona skin · oq-oltin va binafsha toj donalar, inventarga tushadi", 'Piece skin · cream-gold and purple crown pieces, goes to your inventory'), art: 'pass/stone-classic.webp' }),
-  F(3, { kind: 'xp_boost', value: '10', hours: 3, keepDays: 30, rarity: 'common', label_uz: 'XP Booster +10% (3 soat)', label_en: 'XP Booster +10% (3 hours)', note_uz: "Inventarga tushadi: 30 kun ichida xohlagan paytda yoqing, 3 soat har bir o'yin XP'si +10%", note_en: 'Goes to your inventory: turn it on any time within 30 days, +10% XP per game for 3 hours' }),
-  F(4, { kind: 'frame', value: 'f-laurel', rarity: 'rare', label_uz: 'Silver Frame', label_en: 'Silver Frame', note_uz: 'Avatar ramkasi', note_en: 'Avatar frame', art: 'pass/frame-free-laurel.webp' }),
-  F(5, coinR(100)),
-  F(6, { kind: 'emoji', value: 'em-cool,em-king,em-fire', rarity: 'rare', label_uz: 'Free Emoji Pack', label_en: 'Free Emoji Pack', note_uz: '3 ta emoji — ism yonida ko\'rinadi', note_en: '3 emoji — shown next to your name', art: 'pass/emoji-king.webp' }),
-  F(7, { kind: 'background', value: 'bg-simple', rarity: 'common', label_uz: 'Simple Purple', label_en: 'Simple Purple', note_uz: 'Profil foni', note_en: 'Profile background', art: 'pass/card-1.webp' }),
-  F(8, { ...item('fx-purple-trail', 1500, 'rare', 'Purple Trail', 'Purple Trail', "Yurish effekti · inventarga tushadi, o'yinda tosh binafsha iz qoldiradi", 'Move effect · goes to your inventory, your piece leaves a purple trail'), art: 'pass/fx-purple-trail.webp' }),
-  F(9, { ...item('pass-violet', 250, 'common', 'Classic Violet Board', 'Classic Violet Board', "O'yin doskasi · inventarga tushadi, o'yinda shu doskada o'ynaysiz", 'Game board · goes to your inventory, you play on it in games'), art: 'pass/board-free.webp' }),
-  F(10, { kind: 'box', value: 'box-bronze', min: 50, max: 250, rarity: 'rare', label_uz: 'Bronze Chest', label_en: 'Bronze Chest', note_uz: 'Tasodifiy sovg\'a · 50–250 coin', note_en: 'Random gift · 50–250 coins', art: 'pass/free-19.webp' }),
-  F(11, coinR(150)),
-  F(12, { kind: 'background', value: 'bg-pattern', rarity: 'rare', label_uz: 'Royal Pattern', label_en: 'Royal Pattern', note_uz: 'Profil foni', note_en: 'Profile background', art: 'pass/card-2.webp' }),
-  F(13, { kind: 'emoji', value: 'e-win', rarity: 'rare', label_uz: 'WIN Stickers', label_en: 'WIN Stickers', note_uz: '3 ta stiker', note_en: '3 stickers' }),
-  F(14, { kind: 'perk', value: 'promo_s02', amount: 10, days: 60, rarity: 'rare', label_uz: 'Season 02 chegirma', label_en: 'Season 02 discount', note_uz: '10% chegirma promo-kod', note_en: '10% discount promo code', art: 'pass/free-08.webp' }),
-  F(15, { ...coinR(200), art: 'pass/free-16.webp' }),
-  F(16, { kind: 'badge', value: 'b-rookie', rarity: 'rare', label_uz: 'Rookie Badge', label_en: 'Rookie Badge', note_uz: 'Profil belgisi', note_en: 'Profile badge', art: 'pass/free-14.webp' }),
-  F(17, { kind: 'title', value: 't-active', days: 7, rarity: 'epic', label_uz: 'Active Player', label_en: 'Active Player', note_uz: '7 kunlik unvon', note_en: '7-day title' }),
-  F(18, { ...coinR(250, 'rare'), art: 'pass/free-11.webp' }),
-  F(19, { kind: 'box', value: 'box-mystery', min: 150, max: 500, rarity: 'epic', label_uz: 'Mystery Chest', label_en: 'Mystery Chest', note_uz: 'Sirli sovg\'a · 150–500 coin', note_en: 'Mystery gift · 150–500 coins', art: 'pass/free-10.webp' }),
-  F(20, { kind: 'badge', value: 'b-s1', rarity: 'epic', label_uz: 'Season 01 Member', label_en: 'Season 01 Member', note_uz: 'Doimiy mavsum belgisi', note_en: 'Permanent season badge' }),
+  F(1, coin2(50)),
+  F(2, sticker('em-s2-flake', 'common', 'Qor parchasi', 'Snowflake')),
+  F(3, boost2(10, 3, 'common')),
+  F(4, coin2(75, 'common', 'bag')),
+  F(5, { kind: 'frame', value: 'f-s2-ice', rarity: 'rare', label_uz: 'Muzli ramka', label_en: 'Ice Frame', note_uz: 'Avatar ramkasi: muz va qor', note_en: 'Avatar frame: ice and snow', art: A('f-ice') }),
+  F(6, { kind: 'box', value: 'box-bronze', min: 50, max: 250, rarity: 'rare', label_uz: "Qishki sovg'a", label_en: 'Winter Gift', note_uz: "Tasodifiy sovg'a · 50–250 coin", note_en: 'Random gift · 50–250 coins', art: A('gift') }),
+  F(7, sticker('em-s2-snowman', 'rare', 'Qor odam', 'Snowman')),
+  F(8, coin2(100)),
+  F(9, { kind: 'background', value: 'bg-s2-night', rarity: 'rare', label_uz: 'Qishki tun', label_en: 'Winter Night', note_uz: "Profil foni: muzlagan daryo, tog'lar va qal'a", note_en: 'Profile background: frozen river, mountains and a castle', art: A('bg-night') }),
+  F(10, boost2(15, 3, 'rare')),
+  F(11, sticker('em-s2-tree', 'rare', 'Archa', 'Christmas Tree')),
+  F(12, coin2(125, 'rare')),
+  F(13, { kind: 'title', value: 't-winter', days: 7, rarity: 'epic', label_uz: 'Winter Player', label_en: 'Winter Player', note_uz: '7 kunlik qishki unvon', note_en: '7-day winter title', art: A('t-winter') }),
+  F(14, { kind: 'box', value: 'box-mystery', min: 150, max: 500, rarity: 'epic', label_uz: "Sirli sovg'a", label_en: 'Mystery Gift', note_uz: "Sirli sovg'a · 150–500 coin", note_en: 'Mystery gift · 150–500 coins', art: A('gift') }),
+  F(15, coin2(150, 'rare', 'bag')),
+  F(16, { kind: 'perk', value: 'promo_s03', amount: 10, days: 60, rarity: 'rare', label_uz: 'Season 03 chegirma', label_en: 'Season 03 discount', note_uz: '10% chegirma promo-kod', note_en: '10% discount promo code', art: A('promo') }),
+  F(17, { kind: 'frame', value: 'f-s2-wood', rarity: 'epic', label_uz: 'Qishki fonar ramkasi', label_en: 'Winter Lantern Frame', note_uz: "Avatar ramkasi: qorli yog'och, fonar, archa va sharf", note_en: 'Avatar frame: snowy wood, a lantern, a pine and a scarf', art: A('f-wood') }),
+  F(18, { ...item('s2-wood-board', 600, 'epic', 'Wooden Frost', 'Wooden Frost', "O'yin doskasi · qorli yog'och ramka va muz kataklar, inventarga tushadi", 'Game board · snowy wooden frame and ice squares, goes to your inventory'), art: A('board-wood') }),
+  F(19, coin2(200, 'rare')),
+  F(20, { kind: 'badge', value: 'b-s2', rarity: 'epic', label_uz: 'Season 02 Member', label_en: 'Season 02 Member', note_uz: 'Doimiy mavsum belgisi', note_en: 'Permanent season badge', art: A('b-s2') }),
 
-  P(1, coinR(300, 'rare')),
-  P(2, { ...item('pass-stone-royal', 2500, 'legendary', 'Royal Stone', 'Royal Stone', "Premium dona skin · ko'k va qizil billur donalar, inventarga tushadi", 'Premium piece skin · blue and red crystal pieces, goes to your inventory'), art: 'pass/stone-royal.webp' }),
-  P(3, { kind: 'xp_boost', value: '30', hours: 5, keepDays: 30, rarity: 'epic', label_uz: 'XP Booster +30% (5 soat)', label_en: 'XP Booster +30% (5 hours)', note_uz: "Inventarga tushadi: 30 kun ichida xohlagan paytda yoqing, 5 soat har bir o'yin XP'si +30%", note_en: 'Goes to your inventory: turn it on any time within 30 days, +30% XP per game for 5 hours' }),
-  P(4, { kind: 'emoji', value: 'em-hood,em-dragon,em-bolt,em-gem,em-cup', rarity: 'legendary', label_uz: 'Exclusive Emoji Pack', label_en: 'Exclusive Emoji Pack', note_uz: "5 ta premium emoji — ism yonida ko'rinadi", note_en: '5 premium emoji — shown next to your name', art: 'pass/emoji-dragon.webp' }),
-  P(5, { ...coinR(500, 'epic'), art: 'pass/prem-11.webp' }),
-  P(6, { kind: 'frame', value: 'f-gold-wings', rarity: 'legendary', label_uz: 'Golden Wings Frame', label_en: 'Golden Wings Frame', note_uz: 'Oltin qanotli tojli avatar ramkasi', note_en: 'Golden winged avatar frame with a crown', art: 'pass/frame-prem-goldwings.webp' }),
-  P(7, { ...item('pass-royal-gold', 900, 'epic', 'Royal Crown Board', 'Royal Crown Board', "Premium o'yin doskasi · oltin ramka va toj bilan, inventarga tushadi", 'Premium board · gold frame and crown, goes to your inventory'), art: 'pass/board-prem.webp' }),
-  P(8, { ...item('fx-royal-lightning', 4000, 'legendary', 'Royal Lightning', 'Royal Lightning', "Premium yurish effekti · oltin-binafsha iz, toj uchqunlari", 'Premium move effect · gold and purple trail with crown sparks'), art: 'pass/fx-royal-lightning.webp' }),
-  P(9, { ...coinR(700, 'epic'), art: 'pass/free-01.webp' }),
-  P(10, { kind: 'box', value: 'box-epic', pool: 'fx-sparkle,st-sapphire,royal-wood', min: 400, max: 800, rarity: 'legendary', label_uz: 'Epic Chest', label_en: 'Epic Chest', note_uz: "Noyob kosmetik sovg'a: effekt, dona yoki doska (hammasi bor bo'lsa 400–800 coin)", note_en: 'A rare cosmetic: effect, pieces or board (400–800 coins if you own them all)', art: 'pass/free-19.webp' }),
-  P(11, { kind: 'background', value: 'bg-throne-hall', rarity: 'legendary', label_uz: 'Royal Throne Hall', label_en: 'Royal Throne Hall', note_uz: 'Premium profil foni: taxt zali', note_en: 'Premium profile background: the throne hall', art: 'pass/bg-throne-hall.webp' }),
-  P(12, { kind: 'combo', value: 'cb-double', rarity: 'legendary', label_uz: 'Double Strike', label_en: 'Double Strike', note_uz: "Combo effekti · bir yurishda 2 ta toshni ursangiz, ovozli effekt", note_en: 'Combo effect · capture 2 pieces in one move, with sound', art: 'pass/combo-double.webp' }),
-  P(13, { kind: 'victory', value: 'v-royal', rarity: 'legendary', label_uz: 'Victory Animation', label_en: 'Victory Animation', note_uz: "Maxsus g'alaba animatsiyasi: toj, nur va oltin uchqunlar", note_en: 'Special victory animation: crown, rays and gold sparks', art: 'pass/prem-19.webp' }),
-  P(14, { kind: 'perk', value: 'promo_s02_20', amount: 20, days: 60, rarity: 'epic', label_uz: "Season 02 uchun 20% chegirma", label_en: '20% off Season 02', note_uz: 'Promo-kod hisobingizga yoziladi', note_en: 'The promo code is saved to your account', art: 'pass/prem-15.webp' }),
-  P(15, { ...coinR(1000, 'legendary'), art: 'pass/free-05.webp' }),
-  P(16, { kind: 'badge', value: 'b-legend', rarity: 'legendary', label_uz: 'Legendary Badge', label_en: 'Legendary Badge', note_uz: 'Maxsus profil belgisi', note_en: 'Special profile badge', art: 'pass/prem-18.webp' }),
-  P(17, { kind: 'title', value: 't-royal', days: 30, rarity: 'legendary', label_uz: 'Royal Player', label_en: 'Royal Player', note_uz: '30 kunlik maxsus unvon', note_en: '30-day special title', art: 'pass/prem-09.webp' }),
-  P(18, { kind: 'combo', value: 'cb-triple', rarity: 'mythic', label_uz: 'Triple Strike', label_en: 'Triple Strike', note_uz: "Combo effekti · bir yurishda 3 va undan ko'p toshni ursangiz", note_en: 'Combo effect · capture 3 or more pieces in one move', art: 'pass/combo-triple.webp' }),
-  P(19, { kind: 'frame', value: 'f-crown-wings', rarity: 'mythic', label_uz: 'Royal Crown Frame', label_en: 'Royal Crown Frame', note_uz: 'Animatsiyali eng oliy avatar ramkasi: binafsha qanotlar va toj', note_en: 'The top animated avatar frame: purple wings and a crown', art: 'pass/frame-prem-crownwings.webp' }),
-  P(20, { kind: 'badge', value: 'b-s1-gold', rarity: 'mythic', label_uz: 'Season 01 Premium', label_en: 'Season 01 Premium', note_uz: 'Eksklyuziv doimiy belgi', note_en: 'Exclusive permanent badge', art: 'pass/prem-17.webp' }),
+  P(1, coin2(300, 'rare')),
+  P(2, { ...item('s2-ice-stone', 2500, 'legendary', 'Muz billur donalar', 'Ice Crystal Stones', "Premium dona skin · oq va ko'k muz donalar, damkada toj, inventarga tushadi", 'Premium piece skin · white and blue ice pieces, a crown on kings, goes to your inventory'), art: A('stones') }),
+  P(3, boost2(30, 5, 'epic')),
+  P(4, { kind: 'emoji', value: 'em-s2-snow', rarity: 'epic', label_uz: 'Qor emoji', label_en: 'Snow Emoji', note_uz: "Ism yoningizda yaltirab turuvchi qor parchasi", note_en: 'A sparkling snowflake next to your name', art: A('em-snow') }),
+  P(5, { kind: 'background', value: 'bg-s2-castle', rarity: 'legendary', label_uz: "Qishki qal'a", label_en: 'Winter Castle', note_uz: "Premium profil foni: muz qal'a, fonarlar va bayroqlar", note_en: 'Premium profile background: the ice castle, lanterns and banners', art: A('bg-castle') }),
+  P(6, { kind: 'box', value: 'box-gold', min: 200, max: 500, rarity: 'epic', label_uz: "Oltin sovg'a", label_en: 'Golden Gift', note_uz: "Tasodifiy sovg'a · 200–500 coin", note_en: 'Random gift · 200–500 coins', art: A('gift') }),
+  P(7, { kind: 'frame', value: 'f-s2-crown', rarity: 'legendary', label_uz: 'Muz toji ramkasi', label_en: 'Ice Crown Frame', note_uz: 'Avatar ramkasi: muz kristallardan toj', note_en: 'Avatar frame: a crown of ice crystals', art: A('f-crown') }),
+  P(8, coin2(500, 'epic', 'bag')),
+  P(9, sticker('em-s2-deer', 'epic', "Bug'u", 'Reindeer')),
+  P(10, { kind: 'title', value: 't-iceking', days: 30, rarity: 'legendary', label_uz: 'Ice King', label_en: 'Ice King', note_uz: '30 kunlik maxsus unvon', note_en: '30-day special title', art: A('t-iceking') }),
+  P(11, { kind: 'background', value: 'bg-s2-aurora', rarity: 'legendary', label_uz: "Shimol yog'dusi", label_en: 'Northern Lights', note_uz: "Premium profil foni: shimol yog'dusi va muz qal'a", note_en: 'Premium profile background: the northern lights and the ice castle', art: A('bg-aurora') }),
+  P(12, { kind: 'victory', value: 'v-fireworks', rarity: 'legendary', label_uz: 'Fişeyerk', label_en: 'Fireworks', note_uz: "G'alaba animatsiyasi: osmonda rang-barang fişeyerklar", note_en: 'Victory animation: colourful fireworks over the board', art: A('fireworks') }),
+  P(13, { kind: 'box', value: 'box-epic', min: 400, max: 1000, rarity: 'legendary', label_uz: 'Oltin sandiq', label_en: 'Golden Chest', note_uz: "Katta sovg'a · 400–1000 coin", note_en: 'Big gift · 400–1000 coins', art: A('chest') }),
+  P(14, sticker('em-s2-santa', 'legendary', 'Oltin Qorbobo', 'Golden Santa')),
+  P(15, coin2(700, 'epic')),
+  P(16, { kind: 'frame', value: 'f-s2-king', rarity: 'mythic', label_uz: 'Qor qiroli ramkasi', label_en: 'Snow King Frame', note_uz: 'Eng oliy avatar ramkasi: oltin toj, muz va qor', note_en: 'The top avatar frame: a gold crown, ice and snow', art: A('f-king') }),
+  P(17, { ...item('s2-castle-board', 4000, 'mythic', 'Winter Castle', 'Winter Castle', "Premium o'yin doskasi · oltin toj, minoralar, fonarlar va muz qal'a, inventarga tushadi", 'Premium board · gold crown, towers, lanterns and an ice castle, goes to your inventory'), art: A('board-castle') }),
+  P(18, coin2(1000, 'legendary', 'bag')),
+  P(19, { kind: 'combo', value: 'cb-ice', rarity: 'mythic', label_uz: 'Ice Strike', label_en: 'Ice Strike', note_uz: "Combo effekti · bir yurishda 2+ toshni ursangiz, muz portlashi", note_en: 'Combo effect · capture 2+ pieces in one move: an ice burst', art: 'pass/combo-ice.webp' }),
+  P(20, { kind: 'badge', value: 'b-s2-gold', rarity: 'mythic', label_uz: 'Season 02 Premium', label_en: 'Season 02 Premium', note_uz: 'Eksklyuziv doimiy belgi', note_en: 'Exclusive permanent badge', art: A('b-s2-gold') }),
 ];
 
 /**
@@ -409,6 +424,11 @@ export const FRAME_FIT: Record<string, { x: number; y: number; w: number; h: num
   'f-ny-aurora': { x: 0.1156, y: 0.2281, w: 0.7594, h: 0.5531 },
   'f-ny-royal': { x: 0.1611, y: 0.2139, w: 0.6778, h: 0.5472 },
   'f-ny-dragon': { x: 0.1417, y: 0.2167, w: 0.7083, h: 0.5333 },
+  // Season 02 frames (tools/s2_art): the hole's bounding box; the photo is cut to the hole (FRAME_MASK)
+  'f-s2-ice': { x: 0.1993, y: 0.1844, w: 0.6164, h: 0.5959 },
+  'f-s2-crown': { x: 0.2031, y: 0.2788, w: 0.5955, h: 0.5215 },
+  'f-s2-king': { x: 0.2316, y: 0.2719, w: 0.5333, h: 0.4754 },
+  'f-s2-wood': { x: 0.1939, y: 0.1973, w: 0.5867, h: 0.5476 },
 };
 
 /** Limited New Year frames with extra living layers over the art (PassFrame): a shine sweeping over the frame,
@@ -425,6 +445,10 @@ export const FRAME_MASK: Record<string, string> = {
   'f-ny-aurora': 'pass/frame-ny-aurora-hole.webp',
   'f-ny-royal': 'pass/frame-ny-royal-hole.webp',
   'f-ny-dragon': 'pass/frame-ny-dragon-hole.webp',
+  'f-s2-ice': 'pass/s2-f-ice-hole.webp',
+  'f-s2-crown': 'pass/s2-f-crown-hole.webp',
+  'f-s2-king': 'pass/s2-f-king-hole.webp',
+  'f-s2-wood': 'pass/s2-f-wood-hole.webp',
 };
 
 /** picture of a cosmetic by id */
@@ -455,6 +479,17 @@ export const COSMETIC_ART: Record<string, string> = {
   'bg-laurel': 'pass/bg-laurel.webp',
   'bg-throne': 'pass/hall-throne.webp',
   'bg-throne-hall': 'pass/bg-throne-hall.webp',
+  // Season 02
+  'f-s2-ice': 'pass/s2-f-ice.webp',
+  'f-s2-crown': 'pass/s2-f-crown.webp',
+  'f-s2-king': 'pass/s2-f-king.webp',
+  'f-s2-wood': 'pass/s2-f-wood.webp',
+  'b-s2': 'pass/s2-b-s2.webp',
+  'b-s2-gold': 'pass/s2-b-s2-gold.webp',
+  'v-fireworks': 'pass/s2-fireworks.webp',
+  'bg-s2-night': 'pass/s2-bg-night.webp',
+  'bg-s2-castle': 'pass/s2-bg-castle.webp',
+  'bg-s2-aurora': 'pass/s2-bg-aurora.webp',
 };
 
 /** status emoji pictures (shown next to the name) */
@@ -468,6 +503,13 @@ export const EMOJI_ART: Record<string, string> = {
   'em-gem': 'pass/emoji-gem.webp',
   'em-cup': 'pass/emoji-cup.webp',
   'e-win': 'pass/free-13.webp',
+  // Season 02 stickers
+  'em-s2-flake': 'pass/s2-st-flake.webp',
+  'em-s2-snowman': 'pass/s2-st-snowman.webp',
+  'em-s2-tree': 'pass/s2-st-tree.webp',
+  'em-s2-deer': 'pass/s2-st-deer.webp',
+  'em-s2-santa': 'pass/s2-st-santa.webp',
+  'em-s2-snow': 'pass/s2-em-snow.webp',
 };
 
 export interface PassPrice {

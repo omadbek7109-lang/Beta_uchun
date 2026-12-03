@@ -41,6 +41,7 @@ export function Inventory() {
   const slot: Slot = (PASS_TABS as string[]).includes(tab) ? 'piece' : (tab as Slot);
   const [pass, setPass] = useState<PassState | null>(null);
   const [preview, setPreview] = useState(0);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [boosters, setBoosters] = useState<BoosterState>({ stored: [], active: null });
   const [, tick] = useState(0);
   const [data, setData] = useState<Catalog | null>(null);
@@ -209,6 +210,7 @@ export function Inventory() {
                         className="btn btn-ghost btn-sm btn-block"
                         onClick={() => {
                           playSound('victory');
+                          setPreviewId(o.id);
                           setPreview((n) => n + 1);
                         }}
                       >
@@ -264,7 +266,7 @@ export function Inventory() {
           ))}
         </div>
       )}
-      {preview > 0 && <VictoryFx key={preview} />}
+      {preview > 0 && <VictoryFx key={preview} id={previewId} />}
       {view && (
         <Modal open onClose={() => setView(null)} title={itemName(view, lang)} wide>
           <FullPreview item={view} />
