@@ -8934,7 +8934,7 @@ html, body { overflow-x: clip; max-width: 100%; }
   font-size: 0.84rem; font-weight: 600; color: #ede9fe;
   background: rgba(40, 24, 92, 0.6); border: 1px solid rgba(167, 139, 250, 0.35);
 }
-.achat-online .dot { position: static; width: 8px; height: 8px; border: 0; }
+.achat-online .dot { position: relative; inset: auto; width: 8px; height: 8px; border: 0; }
 .achat-info { margin-left: auto; color: #ede9fe; background: rgba(40, 24, 92, 0.6); border: 1px solid rgba(167, 139, 250, 0.35); border-radius: 999px; }
 .achat-notice {
   display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
@@ -9041,6 +9041,6 @@ html, body { overflow-x: clip; max-width: 100%; }
 .arena-chat-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .arena-chat-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
 .arena-chat-on { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 600; color: #bbf7d0; }
-.arena-chat-on .dot { position: static; width: 7px; height: 7px; border: 0; }
+.arena-chat-on .dot { position: relative; inset: auto; width: 7px; height: 7px; border: 0; }
 .arena-chat-sub { font-size: 0.8rem; color: #c4b5fd; }
 .arena-chat-go { flex: none; opacity: 0.8; }
