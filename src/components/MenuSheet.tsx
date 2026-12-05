@@ -5,7 +5,7 @@ import { NameEmoji, PassFrame, useWorn } from './PassArt.tsx';
 import {
   LuArchive, LuBackpack, LuBan, LuChevronRight, LuCircleHelp, LuFrame, LuInfo, LuLogIn, LuLogOut,
   LuMessageSquareWarning, LuMoon, LuPlus, LuRadio, LuSettings, LuShieldCheck, LuSun, LuUsers, LuX,
-  LuGift, LuListChecks, LuCrown } from 'react-icons/lu';
+  LuGift, LuListChecks, LuCrown, LuMessagesSquare } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { LANGS, useI18n, type TKey } from '../i18n/index.tsx';
@@ -63,6 +63,7 @@ export function MenuSheet() {
   // quick places — round tiles (8 = two rows; training lives on Home's quick row); the shop, rating and play live in the bottom bar, so they are not repeated here
   const tiles: Item[] = [
     { to: '/pass', key: 'menu.pass', icon: LuCrown },
+    { to: '/chat', key: 'menu.chat', icon: LuMessagesSquare },
     { to: '/missions', key: 'menu.missions', icon: LuListChecks },
     { to: '/referral', key: 'menu.referral', icon: LuGift },
     { to: '/friends', key: 'nav.friends', icon: LuUsers },
