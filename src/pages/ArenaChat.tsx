@@ -27,7 +27,8 @@ export function ArenaChat() {
   const [hidden, setHidden] = useState<Set<string>>(() => reportedIds());
   const [text, setText] = useState('');
   const [reply, setReply] = useState<ArenaMsg | null>(null);
-  const [menu, setMenu] = useState<string | null>(null);
+  const [menu, setMenuId] = useState<string | null>(null);
+  const [menuUp, setMenuUp] = useState(false);
   const [emoji, setEmoji] = useState(false);
   const [rules, setRules] = useState(false);
   const [wait, setWait] = useState(0); // ms left in slow mode
@@ -49,15 +50,19 @@ export function ArenaChat() {
     return () => window.clearTimeout(id);
   }, []);
 
-  // keep the newest message in view (only if the reader is already near the bottom)
+  // keep the newest message in view (only if the reader is already near the bottom of the list)
   const atBottom = useRef(true);
   useEffect(() => {
-    if (atBottom.current) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: msgs.length > 8 ? 'smooth' : 'auto' });
+    const el = list.current;
+    if (el && atBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: msgs.length > 8 ? 'smooth' : 'auto' });
   }, [msgs.length]);
   useEffect(() => {
-    const on = () => (atBottom.current = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 160);
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    const el = list.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    const on = () => (atBottom.current = el.scrollTop + el.clientHeight > el.scrollHeight - 120);
+    el.addEventListener('scroll', on, { passive: true });
+    return () => el.removeEventListener('scroll', on);
   }, []);
 
   // slow-mode countdown
@@ -77,6 +82,16 @@ export function ArenaChat() {
       document.removeEventListener('click', off);
     };
   }, [menu]);
+
+  // open the message menu upward when the message is near the bottom of the list (so it is never cut off)
+  const setMenu = (id: string | null, from?: Element | null) => {
+    if (id && from && list.current) {
+      const r = from.getBoundingClientRect();
+      const l = list.current.getBoundingClientRect();
+      setMenuUp(r.bottom + 170 > l.bottom);
+    }
+    setMenuId(id);
+  };
 
   const send = () => {
     const body = text.trim();
@@ -197,9 +212,9 @@ export function ArenaChat() {
                 <div className="achat-bubble-wrap">
                   <div
                     className="achat-bubble"
-                    onContextMenu={(e: { preventDefault: () => void }) => {
+                    onContextMenu={(e: { preventDefault: () => void; currentTarget: Element }) => {
                       e.preventDefault();
-                      setMenu(m.id);
+                      setMenu(m.id, e.currentTarget);
                     }}
                   >
                     {m.body}
@@ -209,13 +224,13 @@ export function ArenaChat() {
                     aria-label={t('achat.actions')}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setMenu(menu === m.id ? null : m.id);
+                      setMenu(menu === m.id ? null : m.id, e.currentTarget.parentElement);
                     }}
                   >
                     <LuEllipsisVertical />
                   </button>
                   {menu === m.id && (
-                    <div className="achat-menu" role="menu" onClick={(e) => e.stopPropagation()}>
+                    <div className={`achat-menu ${menuUp ? 'achat-menu-up' : ''}`} role="menu" onClick={(e) => e.stopPropagation()}>
                       <button
                         role="menuitem"
                         onClick={() => {

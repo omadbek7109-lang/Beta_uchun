@@ -8927,8 +8927,21 @@ html, body { overflow-x: clip; max-width: 100%; }
 
 /* ================================================================ Arena chat (beta) */
 .page-achat { gap: 12px; padding-bottom: 12px; }
+/* the chat fills the space between the header and the tab bar; only the message list scrolls,
+   so nothing slides under the header and the input always sits right above the tab bar */
+main:has(> .page-achat), main:has(.page-achat) { animation: none !important; transform: none !important; }
+.page-achat {
+  position: fixed; z-index: 2; left: 0; right: 0; margin: 0 auto; max-width: var(--maxw);
+  top: calc(env(safe-area-inset-top, 0px) + var(--tg-top, 0px) + var(--header-h) + 1px);
+  bottom: calc(var(--bottom-h) + 22px + env(safe-area-inset-bottom) + var(--tg-bottom, 0px));
+  padding: 12px var(--gutter) 0; display: flex; flex-direction: column; gap: 10px;
+}
+.page-achat .achat-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 10px), transparent 100%);
+  mask: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 10px), transparent 100%); padding-top: 8px; }
+.page-achat .achat-head, .page-achat .achat-notice, .page-achat .achat-rules { flex: none; }
 .achat-head { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-.achat-title { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: #fff; margin: 0; letter-spacing: -0.02em; }
+.achat-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0; letter-spacing: -0.02em; }
 .achat-online {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
   font-size: 0.84rem; font-weight: 600; color: #ede9fe;
@@ -9003,11 +9016,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 }
 .achat-quote { display: block; margin-bottom: 4px; padding: 4px 8px; border-left: 3px solid rgba(255, 255, 255, 0.6); border-radius: 6px; font-size: 0.78rem; background: rgba(255, 255, 255, 0.12); opacity: 0.9; }
 
-.achat-compose {
-  position: sticky; z-index: 6;
-  bottom: calc(var(--bottom-h) + 22px + env(safe-area-inset-bottom) + var(--tg-bottom, 0px));
-  display: grid; gap: 8px;
-}
+.achat-compose { flex: none; position: relative; z-index: 6; display: grid; gap: 8px; padding-bottom: 2px; }
 .achat-replying, .achat-emoji {
   display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 14px; font-size: 0.82rem; color: #ddd6fe;
   background: rgba(30, 18, 70, 0.95); border: 1px solid rgba(167, 139, 250, 0.4);
@@ -9044,3 +9053,4 @@ html, body { overflow-x: clip; max-width: 100%; }
 .arena-chat-on .dot { position: relative; inset: auto; width: 7px; height: 7px; border: 0; }
 .arena-chat-sub { font-size: 0.8rem; color: #c4b5fd; }
 .arena-chat-go { flex: none; opacity: 0.8; }
+.achat-menu-up { top: auto; bottom: calc(100% + 4px); }
