@@ -54,16 +54,72 @@ export function ArenaChat() {
   const atBottom = useRef(true);
   useEffect(() => {
     const el = list.current;
-    if (el && atBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: msgs.length > 8 ? 'smooth' : 'auto' });
+    if (el && atBottom.current) el.scrollTop = el.scrollHeight;
   }, [msgs.length]);
   useEffect(() => {
     const el = list.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-    const on = () => (atBottom.current = el.scrollTop + el.clientHeight > el.scrollHeight - 120);
+    // a scroll caused by the list changing height (keyboard, rules…) is not the reader scrolling away
+    let lastH = el.clientHeight;
+    const on = () => {
+      if (el.clientHeight !== lastH) {
+        lastH = el.clientHeight;
+        if (atBottom.current) el.scrollTop = el.scrollHeight;
+        return;
+      }
+      atBottom.current = el.scrollTop + el.clientHeight > el.scrollHeight - 120;
+    };
     el.addEventListener('scroll', on, { passive: true });
-    return () => el.removeEventListener('scroll', on);
+    // the list gets shorter (keyboard, rules, reply bar, emoji row): stay on the newest message
+    const ro = new ResizeObserver(() => {
+      lastH = el.clientHeight;
+      if (atBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', on);
+      ro.disconnect();
+    };
   }, []);
+
+  // typing mode: while the keyboard is open the tab bar, the title and the notice step aside and the input
+  // sits right above the keyboard (Android shrinks the page; iOS / Telegram only the visual viewport → --kb)
+  const [typing, setTyping] = useState(false);
+  const blurT = useRef(0);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('achat-typing', typing);
+    const vv = window.visualViewport;
+    const fit = () => {
+      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      root.style.setProperty('--kb', `${Math.round(kb)}px`);
+      if (list.current && atBottom.current) requestAnimationFrame(() => list.current && (list.current.scrollTop = list.current.scrollHeight));
+    };
+    fit();
+    vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, [typing]);
+  useEffect(() => () => {
+    document.documentElement.classList.remove('achat-typing');
+    document.documentElement.style.removeProperty('--kb');
+  }, []);
+  const onFocus = () => {
+    window.clearTimeout(blurT.current);
+    setTyping(true);
+  };
+  const onBlur = () => {
+    window.clearTimeout(blurT.current);
+    blurT.current = window.setTimeout(() => setTyping(false), 180);
+  };
+  /** buttons near the input keep the keyboard open (like in messengers) */
+  const keep = (e: { preventDefault: () => void }) => e.preventDefault();
 
   // slow-mode countdown
   useEffect(() => {
@@ -152,10 +208,12 @@ export function ArenaChat() {
         </button>
       </div>
 
-      <div className="achat-notice">
-        <LuInfo aria-hidden="true" />
-        <span>{t('achat.notice')}</span>
-      </div>
+      {!rules && (
+        <div className="achat-notice">
+          <LuInfo aria-hidden="true" />
+          <span>{t('achat.notice')}</span>
+        </div>
+      )}
       {rules && (
         <div className="achat-rules">
           <b>{t('achat.rulesTitle')}</b>
@@ -268,7 +326,7 @@ export function ArenaChat() {
             <span>
               <b>{reply.name}</b> {reply.body}
             </span>
-            <button className="icon-btn" onClick={() => setReply(null)} aria-label={t('common.close')}>
+            <button className="icon-btn" onMouseDown={keep} onClick={() => setReply(null)} aria-label={t('common.close')}>
               <LuX />
             </button>
           </div>
@@ -276,7 +334,7 @@ export function ArenaChat() {
         {emoji && (
           <div className="achat-emoji">
             {QUICK.map((e) => (
-              <button key={e} onClick={() => setText((s) => (s + e).slice(0, MAX_LEN))}>
+              <button key={e} type="button" onMouseDown={keep} onClick={() => setText((s) => (s + e).slice(0, MAX_LEN))}>
                 {e}
               </button>
             ))}
@@ -290,18 +348,20 @@ export function ArenaChat() {
               send();
             }}
           >
-            <button type="button" className="achat-emoji-btn" onClick={() => setEmoji((v) => !v)} aria-label="Emoji">
+            <button type="button" className="achat-emoji-btn" onMouseDown={keep} onClick={() => setEmoji((v) => !v)} aria-label="Emoji">
               <LuSmile />
             </button>
             <input
               ref={input}
+              onFocus={onFocus}
+              onBlur={onBlur}
               value={text}
               maxLength={MAX_LEN}
               onChange={(e) => setText(e.target.value)}
               placeholder={wait > 0 ? t('achat.wait', { n: Math.ceil(wait / 1000) }) : t('achat.placeholder')}
               enterKeyHint="send"
             />
-            <button type="submit" className="achat-send" disabled={!text.trim() || wait > 0} aria-label={t('achat.send')}>
+            <button type="submit" className="achat-send" onMouseDown={keep} disabled={!text.trim() || wait > 0} aria-label={t('achat.send')}>
               {wait > 0 ? <span className="achat-send-n">{Math.ceil(wait / 1000)}</span> : <LuSend />}
             </button>
           </form>

@@ -927,7 +927,7 @@ export const uz = {
   "achat.reported": "Shikoyat yuborildi, xabar yashirildi",
   "achat.noLinks": "Chatda havola yuborib bo'lmaydi",
   "achat.placeholder": "Xabar yozing…",
-  "achat.wait": "{n} soniyadan keyin yoza olasiz",
+  "achat.wait": "{n} soniya kuting…",
   "achat.send": "Yuborish",
   "achat.signIn": "Chatda yozish uchun kiring",
   "home.chatTitle": "Arena chat",

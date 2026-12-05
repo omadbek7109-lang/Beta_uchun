@@ -929,7 +929,7 @@ export const en: Record<TKey, string> = {
   "achat.reported": "Reported, the message is hidden",
   "achat.noLinks": "Links are not allowed in the chat",
   "achat.placeholder": "Write a message…",
-  "achat.wait": "You can write in {n} s",
+  "achat.wait": "Wait {n} s…",
   "achat.send": "Send",
   "achat.signIn": "Sign in to write in the chat",
   "home.chatTitle": "Arena chat",

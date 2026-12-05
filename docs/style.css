@@ -9016,7 +9016,7 @@ main:has(> .page-achat), main:has(.page-achat) { animation: none !important; tra
 }
 .achat-quote { display: block; margin-bottom: 4px; padding: 4px 8px; border-left: 3px solid rgba(255, 255, 255, 0.6); border-radius: 6px; font-size: 0.78rem; background: rgba(255, 255, 255, 0.12); opacity: 0.9; }
 
-.achat-compose { flex: none; position: relative; z-index: 6; display: grid; gap: 8px; padding-bottom: 2px; }
+.achat-compose { flex: none; position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-bottom: 2px; }
 .achat-replying, .achat-emoji {
   display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 14px; font-size: 0.82rem; color: #ddd6fe;
   background: rgba(30, 18, 70, 0.95); border: 1px solid rgba(167, 139, 250, 0.4);
@@ -9054,3 +9054,8 @@ main:has(> .page-achat), main:has(.page-achat) { animation: none !important; tra
 .arena-chat-sub { font-size: 0.8rem; color: #c4b5fd; }
 .arena-chat-go { flex: none; opacity: 0.8; }
 .achat-menu-up { top: auto; bottom: calc(100% + 4px); }
+
+/* chat: keyboard open */
+html.achat-typing .bottom-nav { display: none !important; }
+html.achat-typing .page-achat { bottom: calc(var(--kb, 0px) + 8px); padding-top: 6px; }
+html.achat-typing .page-achat .achat-head, html.achat-typing .page-achat .achat-notice, html.achat-typing .page-achat .achat-rules { display: none; }
