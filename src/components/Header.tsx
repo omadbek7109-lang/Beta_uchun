@@ -1,8 +1,8 @@
-import { LuBell, LuCheck, LuGlobe, LuMenu, LuMoon, LuSun, LuTrophy, LuUser, LuHouse, LuSwords, LuStore } from 'react-icons/lu';
+import { LuArrowLeft, LuBell, LuCheck, LuGlobe, LuMenu, LuMoon, LuSun, LuTrophy, LuUser, LuHouse, LuSwords, LuStore } from 'react-icons/lu';
 import type { IconType } from 'react-icons';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { LANGS, useI18n, type TKey } from '../i18n/index.tsx';
-import { Link, useRoute } from '../router.tsx';
+import { Link, useRoute, navigate } from '../router.tsx';
 import { useTheme } from '../theme/ThemeProvider.tsx';
 import { inTelegram } from '../services/telegram.ts';
 import { LevelBadge } from './Avatar.tsx';
@@ -40,10 +40,18 @@ export function Header() {
   return (
     <header className="header">
       <div className="header-inner">
-        {signedIn && me && (
-          <button className="icon-btn header-menu-btn" onClick={openMainMenu} aria-label={t('menu.title')} aria-controls="main-menu">
-            <LuMenu />
+        {path.startsWith('/chat') ? (
+          // full-screen chat: no tab bar, the ☰ button becomes the way out (back to the Arena)
+          <button className="icon-btn header-menu-btn header-back-btn" onClick={() => navigate('/')} aria-label={t('achat.exit')}>
+            <LuArrowLeft />
           </button>
+        ) : (
+          signedIn &&
+          me && (
+            <button className="icon-btn header-menu-btn" onClick={openMainMenu} aria-label={t('menu.title')} aria-controls="main-menu">
+              <LuMenu />
+            </button>
+          )
         )}
         <Link to="/" className="brand" aria-label={t('nav.home')}>
           <Logo size={34} />

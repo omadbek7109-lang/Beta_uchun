@@ -1318,6 +1318,7 @@ export const en: Record<TKey, string> = {
   "league.master": "Masters League",
   "league.top": "Top {n}%",
   // beta: Arena chat
+  'achat.exit': 'Leave the chat',
   "menu.chat": "Arena chat",
   "achat.title": "Arena chat",
   "achat.online": "{n} online",

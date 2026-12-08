@@ -1316,6 +1316,7 @@ export const uz = {
   "league.master": "Ustozlar Ligasi",
   "league.top": "Top {n}%",
   // beta: Arena chat
+  'achat.exit': 'Chatdan chiqish',
   "menu.chat": "Arena chat",
   "achat.title": "Arena chat",
   "achat.online": "{n} onlayn",

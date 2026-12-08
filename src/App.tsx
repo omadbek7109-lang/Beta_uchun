@@ -157,7 +157,7 @@ export function App() {
         <span className="muted">{t('footer.free')}</span>
       </footer>
       <ChallengeInbox />
-      {!route.path.startsWith('/game') && <BottomNav />}
+      {!route.path.startsWith('/game') && !route.path.startsWith('/chat') && <BottomNav />}
     </div>
   );
 }

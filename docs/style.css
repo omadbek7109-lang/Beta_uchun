@@ -8737,3 +8737,6 @@ main:has(> .page-achat), main:has(.page-achat) { animation: none !important; tra
   bottom: calc(var(--bottom-h) + 22px + env(safe-area-inset-bottom) + var(--tg-bottom, 0px));
   padding: 12px var(--gutter) 0; display: flex; flex-direction: column; gap: 10px;
 }
+/* full-screen chat: the tab bar is hidden on /chat, so the chat reaches down to the bottom edge */
+.page-achat { bottom: calc(10px + env(safe-area-inset-bottom) + var(--tg-bottom, 0px)); }
+html.achat-typing .page-achat { bottom: calc(var(--kb, 0px) + 8px); }
