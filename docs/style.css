@@ -8740,3 +8740,5 @@ main:has(> .page-achat), main:has(.page-achat) { animation: none !important; tra
 /* full-screen chat: the tab bar is hidden on /chat, so the chat reaches down to the bottom edge */
 .page-achat { bottom: calc(10px + env(safe-area-inset-bottom) + var(--tg-bottom, 0px)); }
 html.achat-typing .page-achat { bottom: calc(var(--kb, 0px) + 8px); }
+/* profile card: rating strip inside the card, at its bottom, with open space above (the profile background shows) */
+.pf2-hero .pf2-strip { margin-top: 30px; }
