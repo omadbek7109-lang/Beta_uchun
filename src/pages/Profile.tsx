@@ -20,6 +20,8 @@ import { DEMO_PLAYERS, isOnline } from '../services/demoData.ts';
 import { fetchLeaderboard } from '../services/leaderboard.ts';
 import { validateUsername } from '../services/localProfile.ts';
 import { levelOf } from '../services/levels.ts';
+import { legendOf } from '../services/legends.ts';
+import { LegendChip, PrestigeCard } from '../components/Legend.tsx';
 import { prepareAvatar, uploadAvatar } from '../services/profiles.ts';
 import { botUsername, haptic, openTelegramUrl, tg } from '../services/telegram.ts';
 import { loadPublicProfile } from '../services/profiles.ts';
@@ -89,7 +91,8 @@ function ProfileView({ view }: { view: View }) {
   const [editing, setEditing] = useState(false);
   const [period, setPeriod] = useState<Period>('week');
   const online = own ? true : isOnline(p);
-  const lv = levelOf(p.rating);
+  const legend = legendOf(p.id);
+  const lv = levelOf(p.rating, { legend: !!legend });
   // DAMEO Pass cosmetics: in the beta only this device's own profile has them
   const worn = useWorn(p.id, own || backendConfigured);
   const shortId = p.id === 'local' ? 'LOCAL' : p.id.replace(/-/g, '').slice(0, 8).toUpperCase();
@@ -177,12 +180,13 @@ function ProfileView({ view }: { view: View }) {
               <button type="button" className="pf2-chip pf2-idchip" onClick={copyId} aria-label={t('pf.copyId')}>
                 ID: {shortId} <LuCopy />
               </button>
-              <LevelBadge rating={p.rating} label={(n) => t('level.short', { n })} />
+              <LevelBadge rating={p.rating} legend={!!legend} label={(n) => t('level.short', { n })} />
             </div>
             <div className="pf2-chips pf2-chips2">
               <span className={`pf2-chip pf2-online ${online ? 'is-on' : ''}`}>
                 <span className={`dot ${online ? 'dot-on' : 'dot-off'}`} /> {online ? t('common.online') : `${t('common.offline')} · ${relative(p.lastSeen)}`}
               </span>
+              {legend && <LegendChip state={legend} />}
               {worn.title && (
                 <span className="pf2-title">
                   <TitleTag id={worn.title} lang={lang} />
@@ -261,6 +265,8 @@ function ProfileView({ view }: { view: View }) {
         </div>
       </section>
 
+      {legend && <PrestigeCard player={p} state={legend} />}
+
       {/* the own profile shows only the hero, the tiles and the stats (the tiles open the rest); other players keep these */}
       {!own && (
         <>
@@ -304,7 +310,7 @@ function ProfileView({ view }: { view: View }) {
         )}
       </section>
 
-      <section className="card level-card" aria-label={t('level.title')}>
+      {!legend && <section className="card level-card" aria-label={t('level.title')}>
         <div>
           <div className="level-num">{t('level.name', { n: lv.level })}</div>
           <div className="muted small">{lv.next === null ? t('level.max') : t('level.toNext', { n: lv.next - p.rating, next: lv.level + 1 })}</div>
@@ -312,7 +318,7 @@ function ProfileView({ view }: { view: View }) {
         <div className="level-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(lv.progress * 100)} aria-label={t('level.title')}>
           <span style={{ width: `${Math.round(lv.progress * 100)}%` }} />
         </div>
-      </section>
+      </section>}
 
       <section className="card">
         <SectionHead title={t('profile.ratingHistory')} sub={own && mode === 'demo' ? t('profile.demoRatingHint') : undefined} />

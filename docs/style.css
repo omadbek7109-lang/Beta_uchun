@@ -9059,3 +9059,128 @@ main:has(> .page-achat), main:has(.page-achat) { animation: none !important; tra
 html.achat-typing .bottom-nav { display: none !important; }
 html.achat-typing .page-achat { bottom: calc(var(--kb, 0px) + 8px); padding-top: 6px; }
 html.achat-typing .page-achat .achat-head, html.achat-typing .page-achat .achat-notice, html.achat-typing .page-achat .achat-rules { display: none; }
+
+/* ===================================================== Afsona + Prestige (beta) */
+.lb-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lb-tabs .tab { padding: 10px 2px; font-size: 0.8rem; }
+.level-badge.lv-legend {
+  background: linear-gradient(135deg, #ffe7a3, #d99b14 55%, #8a5cff);
+  color: #2b1a00;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 10px rgba(255, 200, 80, 0.35);
+}
+
+/* the frame: art (#001) or drawn in code (#002…) */
+.lgf { position: relative; display: inline-block; flex: none; }
+.lgf-av { position: absolute; display: block; border-radius: 50%; }
+.lgf-av .avatar { width: 100% !important; height: 100% !important; }
+.lgf-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lgf-ring {
+  position: absolute;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #fff1b8, #d99b14, #7c4dff, #ffd76a, #b8860b, #fff1b8);
+  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%);
+  mask: radial-gradient(circle, transparent 60%, #000 61%);
+  pointer-events: none;
+}
+.lgf-crown { position: absolute; left: 50%; transform: translateX(-50%); color: #ffd76a; fill: #ffd76a; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.lgf-ribbon {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 96%;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #4b2a8f, #2a1660);
+  border: 1px solid #d9a93a;
+  color: #ffe08a;
+  font-family: var(--font-display);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lgf-stars { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+
+.pr-stars { display: inline-flex; gap: 1px; }
+.pr-stars svg { width: 13px; height: 13px; color: rgba(160, 150, 200, 0.45); }
+.pr-stars svg.on { color: #ffcf4d; fill: #ffcf4d; }
+
+.lg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #2b1a00;
+  background: linear-gradient(135deg, #ffe7a3, #e0a823);
+  vertical-align: middle;
+}
+.lg-chip svg { width: 12px; height: 12px; }
+
+/* progress toward the next Prestige level */
+.pr-prog { display: grid; gap: 5px; margin-top: 6px; }
+.pr-prog-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.76rem; color: var(--muted); }
+.pr-prog-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+.pr-prog-max { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--gold); }
+.pr-bar { display: block; height: 7px; border-radius: 99px; background: rgba(140, 120, 200, 0.22); overflow: hidden; }
+.pr-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8b5cf6, #e0a823); }
+.pr-bar-thin { height: 5px; }
+.pr-gate { font-size: 0.72rem; color: var(--muted); }
+.pr-gate.is-done { color: var(--ok); font-weight: 700; }
+
+/* profile showcase */
+.card.pr-card { display: grid; gap: 10px; justify-items: stretch; text-align: left; border: 1px solid rgba(224, 168, 35, 0.45); }
+.pr-card-top { display: flex; align-items: center; gap: 10px; }
+.pr-card-id { display: grid; gap: 3px; min-width: 0; }
+.pr-card-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
+.pr-card-title { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+.pr-card-lv { font-size: 0.74rem; color: var(--muted); }
+.pr-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pr-facts li { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.pr-facts li span { flex: 1; color: var(--muted); }
+.pr-facts svg { color: var(--gold); }
+.pr-prize { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; background: var(--gold-soft); color: var(--gold); }
+.pr-how summary { cursor: pointer; font-weight: 700; font-size: 0.85rem; }
+.pr-rules { margin: 8px 0; padding-left: 18px; display: grid; gap: 5px; font-size: 0.8rem; color: var(--muted); }
+.pr-tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pr-tiers li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 8px; font-size: 0.8rem; }
+.pr-tiers li em { grid-column: 1 / -1; font-style: normal; font-size: 0.72rem; color: var(--muted); }
+.pr-tiers .pr-stars svg { width: 10px; height: 10px; }
+
+/* Rating → Afsonalar tab */
+.lgb { display: grid; gap: 12px; }
+.lgb-hero { display: flex; align-items: center; gap: 12px; }
+.lgb-hero-ico { width: 34px; height: 34px; flex: none; color: #ffcf4d; fill: rgba(255, 207, 77, 0.25); }
+.lgb-title { margin: 0; font-family: var(--font-display); font-size: 1.15rem; }
+.lgb-sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+.lgb-hero .badge-demo { margin-left: auto; }
+.lgb-locked { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.8rem; color: var(--muted); }
+.lgb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lgb-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 10px 8px;
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--glass-fill), var(--surface);
+  border: 1px solid rgba(224, 168, 35, 0.5);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+.lgb-card.is-me { box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 18px rgba(224, 168, 35, 0.35); }
+.lgb-rank { width: 20px; text-align: center; font-weight: 900; color: var(--gold); }
+.lgb-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.lgb-name { font-weight: 800; font-family: var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lgb-title-line { font-size: 0.74rem; color: var(--muted); }
+.lgb-title-line b { color: var(--gold); }
+.lgb-closest { display: grid; gap: 8px; }
+.lgb-closest-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lgb-closest-head h3 { margin: 0; font-size: 0.95rem; }
+.lgb-closest ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lgb-near { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.lgb-near-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.lgb-near-name { font-size: 0.85rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lgb-near-pct { display: grid; justify-items: end; font-size: 0.8rem; }

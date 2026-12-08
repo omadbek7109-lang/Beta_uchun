@@ -13,17 +13,20 @@ import { Tournaments } from './Tournaments.tsx';
 import { isOnline } from '../services/demoData.ts';
 import { fetchLeaderboard, subscribeLeaderboard, type LeaderboardPage, type RankedPlayer, type Scope } from '../services/leaderboard.ts';
 import type { ConnectionState } from '../services/supabase.ts';
+import { LegendsBoard } from '../components/LegendsBoard.tsx';
+import { legendOf } from '../services/legends.ts';
+import { LegendChip } from '../components/Legend.tsx';
 
 const PAGE_SIZE = 10;
 
-type View = 'all' | 'top100' | 'tournaments';
+type View = 'all' | 'top100' | 'legends' | 'tournaments';
 
 export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
   const { t, num } = useI18n();
   const { me, mode, signedIn, friendIds } = useAuth();
   const { query } = useRoute();
   const qTab = query.get('tab');
-  const view: View = initialTab ?? (qTab === 'tournaments' || qTab === 'top100' ? qTab : 'all');
+  const view: View = initialTab ?? (qTab === 'tournaments' || qTab === 'top100' || qTab === 'legends' ? qTab : 'all');
   const scope: Scope = view === 'top100' ? 'top100' : 'all';
   const setView = (v: View) => navigate(v === 'all' ? '/leaderboard' : `/leaderboard?tab=${v}`);
   const [input, setInput] = useState('');
@@ -129,6 +132,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
   const tabs: Array<{ id: View; label: string }> = [
     { id: 'all', label: t('common.seeAll') },
     { id: 'top100', label: t('lb.top100') },
+    { id: 'legends', label: t('lg.tab') },
     { id: 'tournaments', label: t('nav.tournaments') },
   ];
 
@@ -142,7 +146,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         {status}
       </div>
 
-      {meRow && signedIn && view !== 'tournaments' && (
+      {meRow && signedIn && view !== 'tournaments' && view !== 'legends' && (
         <div ref={meCardRef}>
           <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
         </div>
@@ -158,6 +162,8 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
 
       {view === 'tournaments' ? (
         <Tournaments embedded />
+      ) : view === 'legends' ? (
+        <LegendsBoard />
       ) : (
         <>
           {podium.length > 0 && !search && page === 0 && (
@@ -215,7 +221,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         </>
       )}
 
-      {meRow && signedIn && view !== 'tournaments' && !meCardVisible && (
+      {meRow && signedIn && view !== 'tournaments' && view !== 'legends' && !meCardVisible && (
         <button type="button" className="lb-mebar" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <span className="lb-mebar-rank">#{num(meRow.rank)}</span>
           <Avatar userId={meRow.id} name={meRow.username} seed={meRow.avatar} size={30} />
@@ -242,7 +248,7 @@ function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total
       on = false;
     };
   }, [p.rank, p.rating]);
-  const lv = levelOf(p.rating);
+  const lv = levelOf(p.rating, { legend: !!legendOf(p.id) });
   return (
     <section className="lb-me" aria-label={t('lb.yourPosition')}>
       <div className="lb-me-left">
@@ -279,7 +285,7 @@ function LbRow({ p, meId }: { p: RankedPlayer; meId?: string }) {
           {mine && <span className="badge badge-you">{t('common.you')}</span>}
         </span>
         <span className="lb-card-sub">
-          {t('level.short', { n: levelOf(p.rating).level })} · {winRate(p.wins, p.losses, p.draws)}% {t('lb.winsShort')} · <LuGamepad2 className="lb-games-ico" aria-hidden="true" /> {num(p.wins + p.losses + p.draws)}
+          {legendOf(p.id) ? <LegendChip state={legendOf(p.id)!} /> : t('level.short', { n: levelOf(p.rating).level })} · {winRate(p.wins, p.losses, p.draws)}% {t('lb.winsShort')} · <LuGamepad2 className="lb-games-ico" aria-hidden="true" /> {num(p.wins + p.losses + p.draws)}
         </span>
       </span>
       <span className="lb-card-end">

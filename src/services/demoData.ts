@@ -63,7 +63,24 @@ export function makeDemoPlayers(): Player[] {
   return out.sort((a, b) => b.rating - a.rating);
 }
 
-export const DEMO_PLAYERS: Player[] = makeDemoPlayers();
+/** Level 100 sample (mercury, Afsona #001) — kept in its own list in ./legends.ts, merged here for every demo view. */
+export const LEGEND_SAMPLES: Player[] = [
+  {
+    id: 'demo-legend-1',
+    username: 'mercury',
+    avatar: '345:1',
+    rating: 11_604,
+    wins: 1_327,
+    losses: 638,
+    draws: 129,
+    lastSeen: DEMO_NOW - 30_000,
+    country: 'UZ',
+    demo: true,
+    lastDelta: 12,
+  },
+];
+
+export const DEMO_PLAYERS: Player[] = [...LEGEND_SAMPLES, ...makeDemoPlayers()].sort((a, b) => b.rating - a.rating);
 
 export const ONLINE_WINDOW_MS = 2 * 60_000;
 export const isOnline = (p: Pick<Player, 'lastSeen'>, now = Date.now()) => now - p.lastSeen < ONLINE_WINDOW_MS;

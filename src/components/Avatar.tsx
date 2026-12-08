@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Player } from '../types/models.ts';
-import { levelOf } from '../services/levels.ts';
+import { levelOf, levelTone } from '../services/levels.ts';
 import { useFrames } from '../cosmetics/FramesProvider.tsx';
 import { isArtFrame, type FrameId } from '../services/frames.ts';
 
@@ -58,8 +58,8 @@ export const PlayerAvatar = ({ p, size, online, ring }: { p: Pick<Player, 'usern
   <Avatar name={p.username} seed={p.avatar} size={size} online={online} ring={ring} userId={p.id} />
 );
 
-/** Small "Lv 3" badge; colour climbs from blue to gold with the level. */
-export function LevelBadge({ rating, label }: { rating: number; label: (n: number) => string }) {
-  const { level } = levelOf(rating);
-  return <span className={`level-badge lv-${level}`}>{label(level)}</span>;
+/** Small "Lv 3" badge; colour climbs from blue to gold with the level (Level 100 — the Afsona look). */
+export function LevelBadge({ rating, label, legend }: { rating: number; label: (n: number) => string; legend?: boolean }) {
+  const { level } = levelOf(rating, { legend });
+  return <span className={`level-badge lv-${levelTone(level)}`}>{label(level)}</span>;
 }

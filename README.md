@@ -40,7 +40,7 @@ sample player / tournament / live match is labelled **DEMO** in the UI.
   (`telegram-auth` verifies Telegram's signed `initData` with the bot token). There is no e-mail sign-up.
 - **Rating:** start 1200; win +5, loss −5, draw 0 (human vs human and vs the server bot).
 - **Bot farming limit:** only 5 bot games per day (Tashkent time) are rated; leaving a started bot game counts as a loss.
-- **Levels:** Level 1 = 0–1299, then one level per 100 points (Level 2 = 1300–1399 … Level 9 = 2000–2099), Level 10 = 2100+.
+- **Levels:** Level 1 = 0–1299, then one level per 100 points (Level 2 = 1300–1399 …), Level 100 = 11 100+ (an Afsona keeps Level 100 forever).
 - **Profile:** name, uploaded photo (Supabase Storage `avatars`, own folder only), Telegram photo or colour — all optional.
 
 ## Ruleset (documented, not mixed)
@@ -78,6 +78,18 @@ invited friend after 2 games +150 (5/season); live games count up to 20/day; at 
 - Rules: `src/services/pass/core.ts` (tests: `core.test.ts`); beta adapter: `demo.ts` (test rewards, on this device).
 - Server: `supabase/migrations/0031_season_pass.sql` — **not applied anywhere yet**; scenario test
   `supabase/tests/31_season_pass.sql` (29 checks, run on a scratch database).
+
+## Afsona + Prestige (beta)
+
+Rating → **Afsonalar** tab and the profile showcase. A player who reaches **11 100** rating becomes an *Afsona* (numbered:
+#001, #002 …) and keeps **Level 100 forever**. Then a 6-step Prestige opens — Titan 500 PO · Imperator 1 000 + 10 wins in a row ·
+Abadiy 2 000 + 3 different top-10 players beaten · Samoviy 3 500 + 20 of 30 days played · Oliy 5 500 + 20 wins in a row ·
+Mutlaq 8 000 + a season Top-3 finish. PO only from live games vs real players: win +2, win over a top-30 player +4,
+loss −1 (−2 from level IV on), draw 0; not counted: bots/virtual players, games under 12 moves, 6th+ game a day with one opponent.
+A reached step is never lost. #001 (mercury) wears his hand-drawn frame (`public/frames/afsona-001.webp`); others get the frame
+drawn in code with their name on the ribbon.
+- Rules: `src/services/prestige.ts` (tests: `prestige.test.ts`) · demo data: `src/services/legends.ts` · UI: `src/components/Legend.tsx`, `LegendsBoard.tsx`
+- Server draft for main DAMEO: `supabase/drafts/prestige.sql` — **not applied anywhere yet**.
 
 ## New Year collection (beta)
 
