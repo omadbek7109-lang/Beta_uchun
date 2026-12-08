@@ -205,17 +205,6 @@ function ProfileView({ view }: { view: View }) {
         </div>
       </section>
 
-      {own && (
-        <nav className="pf2-tiles" aria-label={t('nav.profile')}>
-          {tiles.map((x) => (
-            <button key={x.key} type="button" className={`pf2-tile ${x.key === 'stats' ? 'is-hi' : ''}`} onClick={x.go}>
-              <x.icon className="pf2-tile-ico" />
-              <span>{x.label}</span>
-            </button>
-          ))}
-        </nav>
-      )}
-
       <section className="pf2-strip-card" aria-label={t('common.rating')}>
       <div className="pf2-strip">
         <div className="pf2-strip-cell">
@@ -239,6 +228,17 @@ function ProfileView({ view }: { view: View }) {
         </div>
       </div>
       </section>
+
+      {own && (
+        <nav className="pf2-tiles" aria-label={t('nav.profile')}>
+          {tiles.map((x) => (
+            <button key={x.key} type="button" className={`pf2-tile ${x.key === 'stats' ? 'is-hi' : ''}`} onClick={x.go}>
+              <x.icon className="pf2-tile-ico" />
+              <span>{x.label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
 
       <section id="pf2-stats" className="card pf2-card pf2-stats" aria-label={t('pf.statsTitle')}>
         <div className="pf2-card-head">
