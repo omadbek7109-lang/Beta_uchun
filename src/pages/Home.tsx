@@ -1,4 +1,5 @@
-import { LuArrowRight, LuBot, LuChartColumn, LuFlame, LuGift, LuGraduationCap, LuStar, LuTrophy, LuUsers, LuZap } from 'react-icons/lu';
+import { LuArrowRight, LuBot, LuChartColumn, LuFlame, LuGift, LuGraduationCap, LuMessagesSquare, LuStar, LuTrophy, LuUsers, LuZap } from 'react-icons/lu';
+import { onlineCount } from '../services/arenaChat.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { levelOf } from '../services/levels.ts';
@@ -110,6 +111,19 @@ export function Home() {
           <span>{t('home.qPractice')}</span>
         </Link>
       </nav>
+
+      <Link to="/chat" className="arena-chat-card">
+        <span className="arena-chat-ico" aria-hidden="true">
+          <LuMessagesSquare />
+        </span>
+        <span className="arena-chat-text">
+          <span className="arena-chat-title">
+            {t('home.chatTitle')} <span className="arena-chat-on"><span className="dot dot-on" /> {t('achat.online', { n: onlineCount() })}</span>
+          </span>
+          <span className="arena-chat-sub">{t('home.chatSub')}</span>
+        </span>
+        <LuArrowRight className="arena-chat-go" aria-hidden="true" />
+      </Link>
 
       <PassHomeCard />
       <MissionsHomeCard />

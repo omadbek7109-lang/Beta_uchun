@@ -18,6 +18,7 @@ import { Wallet } from './pages/Wallet.tsx';
 import { Referral } from './pages/Referral.tsx';
 import { Missions } from './pages/Missions.tsx';
 import { Pass } from './pages/Pass.tsx';
+import { ArenaChat } from './pages/ArenaChat.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { Live } from './pages/Live.tsx';
 import { Watch } from './pages/Watch.tsx';
@@ -96,6 +97,9 @@ export function App() {
       break;
     case 'missions':
       page = <Missions />;
+      break;
+    case 'chat':
+      page = <ArenaChat />;
       break;
     case 'pass':
       page = <Pass />;
