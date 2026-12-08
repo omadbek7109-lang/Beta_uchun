@@ -1,3 +1,9 @@
+> **DAMEO BETA** (`Beta_uchun`) — the same code as main DAMEO (synced 9 Dec 2026), built **without a backend** (demo/test mode,
+> never the main database: `scripts/build.ts` only reads `DAMEO_BETA_SUPABASE_*`). Differences from main, on purpose:
+> the **DAMEO Pass** page (Season 02, easier levels) and the **Profile** page are the beta versions; the shop answers from
+> on-device test data; **Afsona + Prestige** (Rating → Afsonalar tab, profile Prestige card; rules `src/services/prestige.ts`,
+> server draft `supabase/drafts/prestige.sql`, not applied). No winter interface.
+
 # DAMEO — Every Move Matters.
 
 **Live:** https://omadbek7109-lang.github.io/Dameo/ · Backend: Supabase project `reymdxmzfgctdhowndye`
@@ -40,7 +46,7 @@ sample player / tournament / live match is labelled **DEMO** in the UI.
   (`telegram-auth` verifies Telegram's signed `initData` with the bot token). There is no e-mail sign-up.
 - **Rating:** start 1200; win +5, loss −5, draw 0 (human vs human and vs the server bot).
 - **Bot farming limit:** only 5 bot games per day (Tashkent time) are rated; leaving a started bot game counts as a loss.
-- **Levels:** Level 1 = 0–1299, then one level per 100 points (Level 2 = 1300–1399 …), Level 100 = 11 100+ (an Afsona keeps Level 100 forever).
+- **Levels:** Level 1 = 0–1299, then one level per 100 points (Level 2 = 1300–1399 … Level 9 = 2000–2099), Level 10 = 2100+.
 - **Profile:** name, uploaded photo (Supabase Storage `avatars`, own folder only), Telegram photo or colour — all optional.
 
 ## Ruleset (documented, not mixed)
@@ -63,41 +69,6 @@ K = 40 for the first 20 rated games, then 24 · start 1200 · floor 100
 
 Only validated competitive games count. Practice, bot and same-device games never change ratings.
 In demo mode the "demo-rated" quick match updates a **local demo rating** stored only in the browser.
-
-## DAMEO Pass (beta)
-
-Season pass in the Royale Pass style — `#/pass` (menu tile, Home card). 14-day seasons from Monday 00:00 Tashkent,
-20 levels, **Free Pass** on top and **Premium Pass** below (11 900 so'm, paid through FLECT STARS and confirmed by an
-admin; in the beta it unlocks for free as a test).
-Rewards (40, each drawn in `src/components/PassArt.tsx` with its own effects): coins, coin boxes, timed XP boosters,
-non-limited boards / pieces / effects, and pass cosmetics — a status emoji next to the name (like Telegram Premium),
-avatar frames, profile backgrounds, season badges and timed titles; worn on the profile, in the menu and on the Pass page.
-XP: live game +15, live win +25, bot win +10 (10/day), daily check-in +25, each daily mission +20, all missions +40,
-invited friend after 2 games +150 (5/season); live games count up to 20/day; at most 1 000 XP per day.
-
-- Rules: `src/services/pass/core.ts` (tests: `core.test.ts`); beta adapter: `demo.ts` (test rewards, on this device).
-- Server: `supabase/migrations/0031_season_pass.sql` — **not applied anywhere yet**; scenario test
-  `supabase/tests/31_season_pass.sql` (29 checks, run on a scratch database).
-
-## Afsona + Prestige (beta)
-
-Rating → **Afsonalar** tab and the profile showcase. A player who reaches **11 100** rating becomes an *Afsona* (numbered:
-#001, #002 …) and keeps **Level 100 forever**. Then a 6-step Prestige opens — Titan 500 PO · Imperator 1 000 + 10 wins in a row ·
-Abadiy 2 000 + 3 different top-10 players beaten · Samoviy 3 500 + 20 of 30 days played · Oliy 5 500 + 20 wins in a row ·
-Mutlaq 8 000 + a season Top-3 finish. PO only from live games vs real players: win +2, win over a top-30 player +4,
-loss −1 (−2 from level IV on), draw 0; not counted: bots/virtual players, games under 12 moves, 6th+ game a day with one opponent.
-A reached step is never lost. #001 (mercury) wears his hand-drawn frame (`public/frames/afsona-001.webp`); others get the frame
-drawn in code with their name on the ribbon.
-- Rules: `src/services/prestige.ts` (tests: `prestige.test.ts`) · demo data: `src/services/legends.ts` · UI: `src/components/Legend.tsx`, `LegendsBoard.tsx`
-- Server draft for main DAMEO: `supabase/drafts/prestige.sql` — **not applied anywhere yet**.
-
-## New Year collection (beta)
-
-Shop tab **🎄 Yangi yil** (first tab) — DAMEO Pass season 2 concepts, **free in the beta** so they can be equipped and tried in a game:
-boards *Qorli Taxta*, *Yangi Yil Taxtasi*, *Shimol Qiroli* (frame + ice squares + falling snow, flickering lanterns, glowing ice posts,
-northern lights — `src/services/boardAmbient.ts`) and stone sets *Qorli Donacha* (`frost`: frost glitter, snow trail, ice shatter) and
-*Yangi Yil Donachasi* (`festive`: gold gleam, gold-red trail, star burst) — `src/services/newYear.ts`, `stoneMaterials.ts`.
-Art: `tools/ny_art/`. Ambience stops in calm mode (animations off / low battery) and with reduced motion.
 
 ## Backend (Supabase) — enabling real-time and online play
 

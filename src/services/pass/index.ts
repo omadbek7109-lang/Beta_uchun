@@ -24,6 +24,7 @@ import { PASS_EVENT, demoBoosters, demoBuyElite, demoCheckin, demoEquip, demoPas
 import { tg } from '../telegram.ts';
 
 export type { PassBoard, Track, Reward, Owned, CosmeticKind, Perk };
+export { PASS_EVENT };
 export type Worn = Partial<Record<CosmeticKind, string>>;
 export type PassState = PassBoard & {
   balance: number;
@@ -90,6 +91,10 @@ interface ServerPass {
   season_end: number;
 }
 
+/** the last state if it is younger than maxAgeMs (main DAMEO API; the beta just reads it again) */
+export async function getPassRecent(_maxAgeMs: number): Promise<PassState> {
+  return getPass();
+}
 export async function getPass(): Promise<PassState> {
   if (!backendConfigured) return { ...demoPass(), test: true };
   const r = await db.rpc<ServerPass>('pass_me');
@@ -182,7 +187,7 @@ export async function equipCosmetic(kind: CosmeticKind, id: string | null): Prom
 }
 
 /** Worn cosmetics of a player (beta: this device's own). */
-export async function wornOf(userId: string | null | undefined): Promise<Worn> {
+export async function wornOf(userId: string | null | undefined, _fresh = false): Promise<Worn> {
   if (!backendConfigured) return demoWorn();
   if (!userId) return {};
   try {
@@ -216,7 +221,7 @@ export async function activateBooster(id: string): Promise<ActivateBoosterResult
 }
 
 /** Admin: Premium for this season, free (rpc pass_grant_premium checks the admin role and writes the audit log). */
-export async function adminGrantPremium(userId: string): Promise<{ ok: boolean; already?: boolean }> {
+export async function adminGrantPremium(userId: string, _note: string | null = null): Promise<{ ok: boolean; already?: boolean; error?: string }> {
   if (!backendConfigured) {
     const r = demoBuyElite(Date.now(), 'admin');
     if (r.ok) window.dispatchEvent(new Event(PASS_EVENT));

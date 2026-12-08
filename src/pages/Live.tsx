@@ -1,4 +1,4 @@
-import { subscribeChanges } from '../services/supabase.ts';
+import { subscribeBroadcast, subscribeChanges, subscribeLive } from '../services/supabase.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LuArchive, LuClock, LuEye, LuRadio, LuSparkles, LuSwords } from 'react-icons/lu';
 import { Avatar } from '../components/Avatar.tsx';
@@ -23,7 +23,7 @@ export function PositionBoard({ moves }: { moves: Array<[number, number[]]> | Ar
   return (
     <div className="pos-board" aria-hidden="true">
       <Board board={st.board} ids={ids} flipped={false} selected={null} targets={[]} pathMarks={[]} mustMove={[]} hint={null}
-        lastMove={last ? { from: last.from, to: last.path[last.path.length - 1] } : null} showLegal={false} disabled shake={0} onSquare={noop} skin="" />
+        lastMove={last ? { from: last.from, to: last.path[last.path.length - 1], path: last.path } : null} showLegal={false} disabled shake={0} onSquare={noop} skin="" />
     </div>
   );
 }
@@ -70,12 +70,19 @@ export function Live() {
   useEffect(() => {
     void load();
     let t: ReturnType<typeof setTimeout> | null = null;
-    const sub = subscribeChanges('public:live-list', [{ table: 'matches', event: 'INSERT' }, { table: 'matches', event: 'UPDATE', filter: 'status=neq.active' }], (e) => {
-      const r = (e.record ?? {}) as { status?: string };
-      // moves in running games are filtered out on the server (status=neq.active); this is a second guard
-      if (e.type === 'UPDATE' && r.status === 'active') return;
+    const soon = () => {
       if (t) clearTimeout(t);
       t = setTimeout(() => appActive() && void load(), 800);
+    };
+    const sub = subscribeLive({
+      changes: () =>
+        subscribeChanges('public:live-list', [{ table: 'matches', event: 'INSERT' }, { table: 'matches', event: 'UPDATE', filter: 'status=neq.active' }], (e) => {
+          const r = (e.record ?? {}) as { status?: string };
+          // moves in running games are filtered out on the server (status=neq.active); this is a second guard
+          if (e.type === 'UPDATE' && r.status === 'active') return;
+          soon();
+        }),
+      broadcast: () => subscribeBroadcast('live', (ev) => ev === 'live' && soon()),
     });
     const id = setInterval(() => appActive() && void load(), 30_000);
     const onWake = () => document.visibilityState === 'visible' && void load();

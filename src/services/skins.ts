@@ -7,7 +7,6 @@
  * Gradients / box-shadows / transforms, plus (Limited boards) two small texture tiles cut from the board artwork.
  */
 import { stoneMat, stoneMotionCss } from './stoneMaterials.ts';
-import { ambientCss, type Ambient } from './boardAmbient.ts';
 
 export type Slot = 'piece' | 'board' | 'effect';
 export type PiecePattern = 'none' | 'rings' | 'stripes' | 'carbon' | 'dots' | 'facets' | 'conic' | 'galaxy' | 'flames' | 'frost' | 'petals' | 'waves' | 'scales' | 'glitch' | 'marble' | 'brushed';
@@ -27,8 +26,6 @@ export interface PieceSide {
   edge?: string;
   /** Stones Collection: face texture `stones/<tex>.webp` */
   tex?: string;
-  /** optional king face (`stones/<ktex>.webp`, crown drawn in): replaces the face and the standard crown on kings */
-  ktex?: string;
   /** Premium Stones motion material (defaults from the slug, see stoneMaterials.ts) */
   mat?: string;
 }
@@ -54,10 +51,8 @@ export interface BoardStyle {
   /** ornamental frame from the artwork (`boards/<fr>.webp`, transparent centre) and where its opening is: [x0, y0, x1, y1] (0–1) */
   fr?: string;
   fi?: [number, number, number, number];
-  /** ambience over the framed board: falling snow + the frame's lights (boardAmbient.ts) */
-  amb?: Ambient;
 }
-export type FxKind = 'ripple' | 'sparkle' | 'fire' | 'lightning' | 'stardust' | 'trail' | 'royal' | 'frost' | 'frostp';
+export type FxKind = 'ripple' | 'sparkle' | 'fire' | 'lightning' | 'stardust' | 'trail' | 'royal';
 export interface EffectStyle {
   fx: FxKind;
   color?: string;
@@ -88,7 +83,7 @@ const PIECE_PATTERNS = ['none', 'rings', 'stripes', 'carbon', 'dots', 'facets', 
 const PIECE_ANIMS = ['none', 'shimmer', 'sparkle', 'pulse', 'hue', 'glitch', 'gleam'] as const;
 const SQ_PATTERNS = ['none', 'sheen', 'wood', 'marble', 'carbon', 'grid', 'stars', 'nebula', 'velvet', 'circuit', 'petals'] as const;
 const FRAMES = ['plain', 'gold', 'wood', 'neon', 'metal'] as const;
-export const FX_KINDS = ['ripple', 'sparkle', 'fire', 'lightning', 'stardust', 'trail', 'royal', 'frost', 'frostp'] as const;
+export const FX_KINDS = ['ripple', 'sparkle', 'fire', 'lightning', 'stardust', 'trail', 'royal'] as const;
 
 /* ------------------------------------------------------------- pieces */
 const w = (a: number) => `rgba(255,255,255,${a.toFixed(2)})`;
@@ -169,12 +164,6 @@ function pieceSideCss(scopes: string[], cls: 'piece-w' | 'piece-b', s: Partial<P
   if (s.motif) css += `${sel('.piece-disc::before')}{content:${cssString(s.motif)};}`;
   if (tex) css += `${sel('.piece-disc::after')}{display:none;}`; // the stone face has its own rim
   if (s.crown) css += `${sel('.piece-crown')}{color:${col(s.crown, '#e8bb4d')};}`;
-  const ktex = texUrl(s.ktex, 'stones');
-  if (ktex) {
-    const king = (tail: string) => scopes.map((sc) => `.${sc} .${cls}.piece-king ${tail}`).join(',');
-    css += `${king('.piece-disc')}{background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.22),transparent 45%),${ktex} center/cover no-repeat,${c3};}`;
-    css += `${king('.piece-crown')}{display:none;}`;
-  }
   const mat = stoneMat(slug, s.mat);
   if (mat) {
     // Premium Stones: the material's own idle / selection / trail / capture motion (replaces `anim`)
@@ -258,7 +247,6 @@ function boardCss(scope: string, s: Partial<BoardStyle>): string {
   css += `.${scope} .sq-dark{background-color:${dark};background-image:${dt ?? squarePattern(oneOf(s.dp, SQ_PATTERNS, 'sheen'))};${dt ? 'background-size:cover;' : ''}}`;
   if (s.coord) css += `.${scope} .coord{color:${col(s.coord, '#ffffff')};opacity:.85;}`;
   css += frameCss(scope, s);
-  css += ambientCss(scope, s.amb);
   return css;
 }
 
@@ -306,7 +294,7 @@ export function registerSkins(items: SkinRef[]) {
   if (fresh.length === 0) return;
   if (!sheet) {
     sheet = document.createElement('style');
-    sheet.id = 'dameobeta-skins';
+    sheet.id = 'dameo-skins';
     document.head.appendChild(sheet);
   }
   for (const i of fresh) {
@@ -360,11 +348,11 @@ export function matchSkin(
   const fx = (l: Loadout | null) => (l?.effect ? `fx-${fxOf(l.effect.style)} fxs-${safeSlug(l.effect.slug)}` : undefined);
   return { cls: out.join(' '), fx: { w: fx(w), b: fx(b) } };
 }
-/** How rare a board is (higher wins when both players own one): Limited Collection tiers, Pass and New Year boards
- * placed among them; any other board 0. */
+/** How rare a board is (higher wins when both players own one): Limited Collection tiers, Pass boards placed among
+ * them; any other board 0. */
 const BOARD_RANK: Record<string, number> = {
   'midnight-blue': 1, graphite: 2, 'royal-wood': 3, 'emerald-board': 4, 'cyber-purple': 5, 'royal-marble': 6, 'obsidian-gold': 7, 'celestial-crown': 8,
-  'pass-violet': 3.5, 'pass-royal-gold': 6.5, 'ny-frost-board': 3.6, 'ny-ice-board': 5.5, 'ny-aurora-board': 8.5, 's2-wood-board': 3.7, 's2-castle-board': 8.6,
+  'pass-violet': 3.5, 'pass-royal-gold': 6.5,
 };
 export const boardRank = (slug: string) => BOARD_RANK[safeSlug(slug)] ?? 0;
 export const fxOf = (style: unknown): FxKind => oneOf((style as EffectStyle | undefined)?.fx, FX_KINDS, 'sparkle');

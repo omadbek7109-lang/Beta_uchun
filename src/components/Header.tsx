@@ -1,5 +1,4 @@
-import { LuBell, LuCheck, LuGlobe, LuMenu, LuMoon, LuSun, LuTrophy, LuUser, LuHouse, LuSwords, LuStore, LuSnowflake } from 'react-icons/lu';
-import { festiveSeason } from '../settings/SettingsProvider.tsx';
+import { LuBell, LuCheck, LuGlobe, LuMenu, LuMoon, LuSun, LuTrophy, LuUser, LuHouse, LuSwords, LuStore } from 'react-icons/lu';
 import type { IconType } from 'react-icons';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { LANGS, useI18n, type TKey } from '../i18n/index.tsx';
@@ -8,7 +7,7 @@ import { useTheme } from '../theme/ThemeProvider.tsx';
 import { inTelegram } from '../services/telegram.ts';
 import { LevelBadge } from './Avatar.tsx';
 import { Avatar } from './Avatar.tsx';
-import { PassFrame, useWorn } from './PassArt.tsx';
+import { useWorn } from './PassArt.tsx';
 import { useAuthDialog } from './AuthDialog.tsx';
 import { Logo } from './Logo.tsx';
 import { Popover } from './Popover.tsx';
@@ -16,16 +15,15 @@ import { MenuSheet } from './MenuSheet.tsx';
 import { openMainMenu, useMainMenuOpen } from './menuStore.ts';
 import { CoinBadge } from './ShopParts.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
-import { backendConfigured } from '../services/config.ts';
 
 export const NAV: Array<{ to: string; key: TKey; short?: TKey; icon: IconType; match: (p: string) => boolean; menu?: boolean }> = [
   { to: '/', key: 'nav.home', icon: LuHouse, match: (p) => p === '/' },
-  // tournaments live inside the rating page (its third tab)
-  { to: '/leaderboard', key: 'nav.leaderboard', short: 'nav.leaderboard.short', icon: LuTrophy, match: (p) => p.startsWith('/leaderboard') || p.startsWith('/tournaments') },
   { to: '/play', key: 'nav.play', icon: LuSwords, match: (p) => p.startsWith('/play') || p.startsWith('/game') },
+  // the rating sits in the middle; tournaments / daily rating live inside it
+  { to: '/leaderboard', key: 'nav.leaderboard', short: 'nav.leaderboard.short', icon: LuTrophy, match: (p) => p.startsWith('/leaderboard') || p.startsWith('/tournaments') },
   { to: '/shop', key: 'nav.shop', icon: LuStore, match: (p) => p.startsWith('/shop') || p.startsWith('/inventory') || p.startsWith('/wallet') },
-  // on phones the Profil tab opens the main menu (which links to the profile page); friends live inside the profile
-  { to: '/profile', key: 'nav.profile', icon: LuUser, match: (p) => p.startsWith('/profile') || p.startsWith('/friends') || p.startsWith('/achievements') },
+  // the Profil tab opens the main menu (coins, places, settings); the header avatar opens the profile page itself
+  { to: '/profile', key: 'nav.profile', icon: LuUser, match: (p) => p.startsWith('/profile') || p.startsWith('/friends') || p.startsWith('/achievements'), menu: true },
 ];
 
 export function Header() {
@@ -58,7 +56,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header-tools">
-          {(mode === 'live' || !backendConfigured) && signedIn && <CoinBadge value={cos?.balance ?? null} to="/wallet" className="coin-badge-header" />}
+          {mode === 'live' && signedIn && <CoinBadge value={cos?.balance ?? null} to="/wallet" className="coin-badge-header" />}
           {mode === 'demo' && (
             <span className="badge badge-demo hide-sm" title={t('demo.modeHint')}>
               {t('demo.mode')}
@@ -149,11 +147,10 @@ export function Header() {
           </Popover>
 
           {signedIn && me ? (
-            <button className="user-btn" onClick={openMainMenu} aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="main-menu" aria-label={t('menu.title')}>
-              <PassFrame id={worn.frame} size={worn.frame ? 30 : 38}>
-                <Avatar name={me.username} seed={me.avatar} size={worn.frame ? 30 : 38} userId={me.id} />
-              </PassFrame>
-            </button>
+            // the avatar opens my profile page; the menu lives on the bottom "Profil" tab and the ☰ button
+            <Link to="/profile" className="user-btn" aria-label={t('menu.myProfile')}>
+              <Avatar name={me.username} seed={me.avatar} size={34} userId={me.id} frame={worn.frame ?? undefined} />
+            </Link>
           ) : (
             <>
               <button className="btn btn-primary btn-sm" onClick={openAuth}>
@@ -176,19 +173,8 @@ export function BottomNav() {
   const { path } = useRoute();
   const menuOpen = useMainMenuOpen();
   return (
-    <nav className={`bottom-nav ${festiveSeason() ? 'has-town' : ''}`} aria-label={t('a11y.mainNav')}>
-      {NAV.map((n, i) => {
-        // seasonal: the Winter Festival sits in the middle of the bar as a raised button (December; beta: now).
-        // Bar order then (owner's mockup): Arena · Reyting · Festival · O'yinlar · Do'kon · Profil
-        const town =
-          i === 2 && festiveSeason() ? (
-            <Link key="fest" to="/festival" className={`bn-town ${path.startsWith('/festival') && !menuOpen ? 'bn-active' : ''}`} aria-current={path.startsWith('/festival') ? 'page' : undefined}>
-              <span className="bn-town-ico">
-                <LuSnowflake />
-              </span>
-              <span>{t('nav.fest')}</span>
-            </Link>
-          ) : null;
+    <nav className="bottom-nav" aria-label={t('a11y.mainNav')}>
+      {NAV.map((n) => {
         const Icon = n.icon;
         if (n.menu) {
           const active = menuOpen || n.match(path);
@@ -200,13 +186,12 @@ export function BottomNav() {
           );
         }
         const active = n.match(path) && !menuOpen;
-        const item = (
+        return (
           <Link key={n.to} to={n.to} className={`bn-item ${active ? 'bn-active' : ''}`} aria-current={active ? 'page' : undefined}>
             <Icon />
             <span>{t(n.short ?? n.key)}</span>
           </Link>
         );
-        return town ? [town, item] : item;
       })}
     </nav>
   );

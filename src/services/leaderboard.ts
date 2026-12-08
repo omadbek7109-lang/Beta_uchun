@@ -1,8 +1,9 @@
+import { cached, invalidateCache } from './cache.ts';
 import type { Player } from '../types/models.ts';
 import { appActive } from './telegram.ts';
 import { backendConfigured } from './config.ts';
 import { DEMO_PLAYERS, isOnline } from './demoData.ts';
-import { db, subscribeChanges, type ConnectionState } from './supabase.ts';
+import { db, subscribeBroadcast, subscribeChanges, subscribeLive, type ConnectionState } from './supabase.ts';
 
 export type RankedPlayer = Player & { rank: number };
 export type Scope = 'all' | 'friends' | 'top100';
@@ -72,10 +73,11 @@ export async function fetchLeaderboard(q: LeaderboardQuery, ctx: LeaderboardCont
     const start = q.page * q.pageSize;
     return { rows: ranked.slice(start, start + q.pageSize), total: ranked.length, updatedAt: Date.now(), source: 'demo', me };
   }
-  const { rows, total } = await liveRows(q);
+  // the same page for 15 s (leaderboard_page is one of the heavier reads; a rating change invalidates it)
+  const { rows, total } = await cached(`lb:${q.scope}:${q.search.trim()}:${q.page}:${q.pageSize}`, 15_000, () => liveRows(q));
   let me: RankedPlayer | undefined;
   if (ctx.me) {
-    const mine = await db.select<DbRow>('leaderboard', { filter: { id: `eq.${ctx.me.id}` }, limit: 1 });
+    const mine = await cached(`lb:me:${ctx.me.id}:${ctx.me.rating}`, 15_000, () => db.select<DbRow>('leaderboard', { filter: { id: `eq.${ctx.me!.id}` }, limit: 1 }));
     if (mine[0]) me = { ...fromRow(mine[0]), rank: mine[0].rank };
   }
   return { rows, total, updatedAt: Date.now(), source: 'live', me };
@@ -96,34 +98,47 @@ async function liveRows(q: LeaderboardQuery): Promise<{ rows: RankedPlayer[]; to
 }
 
 /** Subscribe to rating changes; callback is debounced. Returns an unsubscribe function. */
-export function subscribeLeaderboard(onUpdate: () => void, onStatus?: (s: ConnectionState) => void, relevant?: (r: { id: string; rating: number }) => boolean): () => void {
+export function subscribeLeaderboard(onUpdate0: () => void, onStatus?: (s: ConnectionState) => void, relevant?: (r: { id: string; rating: number }) => boolean): () => void {
+  const onUpdate = () => {
+    invalidateCache('lb:');
+    onUpdate0();
+  };
   if (!backendConfigured) return () => {};
   let t: any;
   let last = 0;
   // every player's presence heartbeat updates their profile row once a minute: refetch only when a
   // rating (or name/avatar) actually changed, and not more often than every 5 s
   const seen = new Map<string, string>();
-  const sub = subscribeChanges(
-    'public:leaderboard',
-    [{ table: 'profiles', event: 'UPDATE' }],
-    (e) => {
-      const r = e.record as { id: string; rating: number; wins?: number; losses?: number; draws?: number; username?: string; avatar?: string };
-      const sig = `${r.rating}|${r.wins}|${r.losses}|${r.draws}|${r.username}|${r.avatar}`;
-      const prev = seen.get(r.id);
-      seen.set(r.id, sig);
-      if (prev === sig) return;
-      if (prev === undefined && relevant && !relevant(r)) return;
-      clearTimeout(t);
-      t = setTimeout(() => {
-        last = Date.now();
-        onUpdate();
-      }, Math.max(400, 5000 - (Date.now() - last)));
-    },
-    (s) => {
-      onStatus?.(s);
-      if (s === 'open') onUpdate(); // catch up after a reconnect
-    },
-  );
+  const soon = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      last = Date.now();
+      onUpdate();
+    }, Math.max(400, 5000 - (Date.now() - last)));
+  };
+  const status = (s: ConnectionState) => {
+    onStatus?.(s);
+    if (s === 'open') onUpdate(); // catch up after a reconnect
+  };
+  const sub = subscribeLive({
+    changes: () =>
+      subscribeChanges(
+        'public:leaderboard',
+        [{ table: 'profiles', event: 'UPDATE' }],
+        (e) => {
+          const r = e.record as { id: string; rating: number; wins?: number; losses?: number; draws?: number; username?: string; avatar?: string };
+          const sig = `${r.rating}|${r.wins}|${r.losses}|${r.draws}|${r.username}|${r.avatar}`;
+          const prev = seen.get(r.id);
+          seen.set(r.id, sig);
+          if (prev === sig) return;
+          if (prev === undefined && relevant && !relevant(r)) return;
+          soon();
+        },
+        status,
+      ),
+    // Broadcast: the server announces only real rating/name/avatar changes (never the presence heartbeat)
+    broadcast: () => subscribeBroadcast('lb', (ev) => ev === 'lb' && soon(), status),
+  });
   return () => {
     clearTimeout(t);
     sub.close();
@@ -150,7 +165,7 @@ export function startPresence(): () => void {
     if (appActive() && navigator.onLine) db.rpc('touch_presence').catch(() => {});
   };
   beat();
-  const id = setInterval(beat, 60_000);
+  const id = setInterval(beat, 90_000); // online window is 2 min
   document.addEventListener('visibilitychange', beat);
   window.addEventListener('online', beat);
   return () => {

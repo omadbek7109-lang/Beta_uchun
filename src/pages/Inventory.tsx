@@ -13,13 +13,13 @@ import { equipItem, itemName, shopCatalog, type Catalog, type ShopItem } from '.
 import { registerSkins, type Slot } from '../services/skins.ts';
 import { haptic } from '../services/telegram.ts';
 import { equipCosmetic, getBoosters, getPass, activateBooster, type BoosterState, type PassState } from '../services/pass/index.ts';
-import { PASS_EVENT } from '../services/pass/demo.ts';
+import { PASS_EVENT } from '../services/pass/index.ts';
 import { COSMETIC_ART } from '../services/pass/core.ts';
+import { Avatar } from '../components/Avatar.tsx';
 import { VictoryFx } from '../components/VictoryFx.tsx';
-import { NY_COSMETICS } from '../services/newYear.ts';
 import { playSound } from '../services/sound.ts';
 
-type PassTab = 'combo' | 'victory' | 'boost';
+type PassTab = 'frame' | 'combo' | 'victory' | 'boost';
 const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 /** "22-dekabr" / "22 December" (Uzbek month names written out: browsers' uz locale prints "M12") */
 const dayMonth = (ms: number, lang: string) => {
@@ -27,21 +27,22 @@ const dayMonth = (ms: number, lang: string) => {
   return lang === 'en' ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}`;
 };
 type Tab = Slot | PassTab;
-const PASS_TABS: PassTab[] = ['boost', 'combo', 'victory'];
+const PASS_TABS: PassTab[] = ['frame', 'boost', 'combo', 'victory'];
 
 const SLOTS: Slot[] = ['piece', 'board', 'effect'];
+/** profile backgrounds bought in the shop (shown as a tab only once the player owns one) */
+const BG = 'background' as Slot;
 
 /** Everything the player owns, by slot; one active piece set, board and move effect at a time. */
 export function Inventory() {
   const { t, lang } = useI18n();
-  const { signedIn } = useAuth();
+  const { signedIn, me } = useAuth();
   const { toast } = useToast();
   const cos = useCosmetics();
   const [tab, setTab] = useState<Tab>('piece');
   const slot: Slot = (PASS_TABS as string[]).includes(tab) ? 'piece' : (tab as Slot);
   const [pass, setPass] = useState<PassState | null>(null);
   const [preview, setPreview] = useState(0);
-  const [previewId, setPreviewId] = useState<string | null>(null);
   const [boosters, setBoosters] = useState<BoosterState>({ stored: [], active: null });
   const [, tick] = useState(0);
   const [data, setData] = useState<Catalog | null>(null);
@@ -104,13 +105,19 @@ export function Inventory() {
   };
   const passName = (k: PassTab, id: string) => {
     const r = pass?.rewards.find((x) => x.kind === k && x.value === id);
-    const ny = NY_COSMETICS[id];
-    return r ? (lang === 'en' ? r.label_en : r.label_uz) : ny ? (lang === 'en' ? ny.en : ny.uz) : id;
+    return r ? (lang === 'en' ? r.label_en : r.label_uz) : id;
   };
   const passNote = (k: PassTab, id: string) => {
     const r = pass?.rewards.find((x) => x.kind === k && x.value === id);
-    const ny = NY_COSMETICS[id];
-    return r ? ((lang === 'en' ? r.note_en : r.note_uz) ?? '') : ny ? (lang === 'en' ? ny.note_en : ny.note_uz) : '';
+    return r ? ((lang === 'en' ? r.note_en : r.note_uz) ?? '') : '';
+  };
+  const wearFrame = async (id: string | null) => {
+    setBusy(id ?? 'off');
+    if (await equipCosmetic('frame', id)) {
+      haptic('move');
+      toast('success', t(id ? 'inv.frame.on' : 'inv.frame.off'));
+    } else toast('error', t('shop.err.generic'));
+    setBusy(null);
   };
   const wearVictory = async (id: string | null) => {
     setBusy(id ?? 'off');
@@ -127,7 +134,8 @@ export function Inventory() {
     setBusy(i.slug);
     try {
       await equipItem(i.slot, on ? i.slug : null);
-      cos?.setEquipped(i.slot, on ? { slug: i.slug, style: i.style } : null);
+      if (i.slot === BG) window.dispatchEvent(new Event(PASS_EVENT));
+      else cos?.setEquipped(i.slot, on ? { slug: i.slug, style: i.style } : null);
       haptic('move');
       await load();
     } catch {
@@ -151,7 +159,7 @@ export function Inventory() {
         </Link>
       </div>
       <div className="chip-tabs" role="tablist">
-        {SLOTS.map((s) => (
+        {[...SLOTS, ...((data?.items ?? []).some((i) => i.owned && i.slot === BG) ? [BG] : [])].map((s) => (
           <button key={s} role="tab" aria-selected={tab === s} className={`chip-tab ${tab === s ? 'chip-tab-on' : ''}`} onClick={() => setTab(s)}>
             {t(`slot.${s}s` as TKey)} <span className="tab-count">{(data?.items ?? []).filter((i) => i.owned && i.slot === s).length}</span>
           </button>
@@ -191,6 +199,39 @@ export function Inventory() {
             </div>
           </>
         )
+      ) : tab === 'frame' ? (
+        passOwned('frame').length === 0 ? (
+          <EmptyState title={t('inv.passEmpty.frame')} action={<Link to="/pass" className="btn btn-primary">DAMEO Pass</Link>} />
+        ) : (
+          <>
+            <p className="muted small inv-pass-note">{t('inv.frameHow')}</p>
+            <div className="shop-grid">
+              {passOwned('frame').map((o) => {
+                const on = pass?.equipped.frame === o.id;
+                const days = o.until ? Math.max(0, Math.ceil((o.until - Date.now()) / 86_400_000)) : null;
+                return (
+                  <div key={o.id} className={`shop-card inv-card inv-pass inv-frame rarity-edge-legendary ${on ? 'shop-card-on' : ''}`}>
+                    <span className="inv-frame-view">
+                      <Avatar name={me?.username ?? 'DAMEO'} seed={me?.avatar} size={64} frame={o.id} />
+                    </span>
+                    <span className="shop-card-name">{passName('frame', o.id)}</span>
+                    {days !== null && <span className="muted small">{t('pass.daysLeft', { n: days })}</span>}
+                    {on ? (
+                      <button className="btn btn-secondary btn-sm btn-block" onClick={() => wearFrame(null)} disabled={busy !== null}>
+                        {busy === 'off' ? <LuLoader className="spin" /> : <LuCheck />} {t('shop.unequip')}
+                      </button>
+                    ) : (
+                      <button className="btn btn-primary btn-sm btn-block" onClick={() => wearFrame(o.id)} disabled={busy !== null}>
+                        {busy === o.id ? <LuLoader className="spin" /> : null} {t('shop.equip')}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <Link to="/profile" className="btn btn-ghost btn-sm inv-frame-more">{t('inv.frameMore')}</Link>
+          </>
+        )
       ) : tab === 'combo' || tab === 'victory' ? (
         passOwned(tab).length === 0 ? (
           <EmptyState title={t(`inv.passEmpty.${tab}` as TKey)} action={<Link to="/pass" className="btn btn-primary">DAMEO Pass</Link>} />
@@ -210,7 +251,6 @@ export function Inventory() {
                         className="btn btn-ghost btn-sm btn-block"
                         onClick={() => {
                           playSound('victory');
-                          setPreviewId(o.id);
                           setPreview((n) => n + 1);
                         }}
                       >
@@ -241,7 +281,7 @@ export function Inventory() {
       ) : !data ? (
         <Spinner />
       ) : owned.length === 0 ? (
-        <EmptyState title={t('inv.empty')} action={<Link to={`/shop?cat=${slot === 'piece' ? 'pieces' : slot === 'board' ? 'boards' : 'animations'}`} className="btn btn-primary">{t('shop.title')}</Link>} />
+        <EmptyState title={t('inv.empty')} action={<Link to={`/shop?cat=${slot === 'piece' ? 'pieces' : slot === 'board' ? 'boards' : slot === BG ? 'backgrounds' : 'animations'}`} className="btn btn-primary">{t('shop.title')}</Link>} />
       ) : (
         <div className="shop-grid">
           {owned.map((i) => (
@@ -266,7 +306,7 @@ export function Inventory() {
           ))}
         </div>
       )}
-      {preview > 0 && <VictoryFx key={preview} id={previewId} />}
+      {preview > 0 && <VictoryFx key={preview} />}
       {view && (
         <Modal open onClose={() => setView(null)} title={itemName(view, lang)} wide>
           <FullPreview item={view} />

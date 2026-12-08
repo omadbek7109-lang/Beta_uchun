@@ -6,6 +6,7 @@ import { Avatar } from '../components/Avatar.tsx';
 import { Board } from '../components/Board.tsx';
 import { Confetti } from '../components/Confetti.tsx';
 import { Modal } from '../components/Modal.tsx';
+import { FairPlayNotice } from '../components/FairPlayNotice.tsx';
 import { RulesDialog } from '../components/RulesDialog.tsx';
 import { ErrorState, Spinner } from '../components/States.tsx';
 import { useToast } from '../components/Toast.tsx';
@@ -15,16 +16,16 @@ import { countPieces, type Color, type GameResult } from '../engine/index.ts';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { DEMO_PLAYERS } from '../services/demoData.ts';
-import { clockView, formatClock, GRACE_MS } from '../services/clock.ts';
-import { claimTimeout, commitBotMove, getMatch, getMoves, resignOnline, startBotMatch, submitMove, toLocalMs, watchMatch, type OnlineMatch } from '../services/online.ts';
+import { clockView, formatClock, GRACE_MS, LAG_COMP_MS } from '../services/clock.ts';
+import { claimTimeout, isTransient, commitBotMove, getMatch, getMoves, resignOnline, startBotMatch, submitMove, toLocalMs, watchMatch, type OnlineMatch } from '../services/online.ts';
 import { Link } from '../router.tsx';
 import { AchievementUnlocked } from '../components/Achievements.tsx';
 import { achievementsForMatch, type StreakCode } from '../services/achievements.ts';
-import { haptic, tg, everyActive } from '../services/telegram.ts';
+import { appActive, haptic, tg, everyActive } from '../services/telegram.ts';
 import { offerDraw, offerRematch, setMatchVisibility, chatErrorKey } from '../services/live.ts';
-import { moveSound, playSound, playVoice, stopVoice } from '../services/sound.ts';
+import { moveSound, playSound } from '../services/sound.ts';
 import { MatchChat } from '../components/MatchChat.tsx';
-import { SbError } from '../services/supabase.ts';
+import { SbError, currentRtMode } from '../services/supabase.ts';
 import type { ConnectionState } from '../services/supabase.ts';
 import { useCosmetics, useMatchSkin } from '../cosmetics/CosmeticsProvider.tsx';
 import { db } from '../services/supabase.ts';
@@ -32,10 +33,8 @@ import { useSettings } from '../settings/SettingsProvider.tsx';
 import { botLevelFor } from './Play.tsx';
 import { useWorn } from '../components/PassArt.tsx';
 import { VictoryFx } from '../components/VictoryFx.tsx';
-import { getPass } from '../services/pass/index.ts';
+import { getPass, getPassRecent } from '../services/pass/index.ts';
 import { levelOf } from '../services/pass/core.ts';
-import { GIFT_COINS, HOLIDAY_BOTS, VOICE_READY, sayCount, voiceUrl, festArt, giftSquares, isHolidayBot, recordFestGame, type SayEvent } from '../services/festival.ts';
-import { demoWalletApply } from '../services/demoWallet.ts';
 
 /* ------------------------------------------------------------------ */
 
@@ -89,11 +88,7 @@ function LocalGame() {
   const q = route.query;
   const kind = (['bot', 'practice', 'local', 'demo-rated'].includes(q.get('mode') ?? '') ? q.get('mode') : 'bot') as GameKind;
   const demoOpp = useMemo(() => DEMO_PLAYERS.find((p) => p.id === q.get('opp')), [q]);
-  // Winter Festival: a holiday bot (?hb=qorbobo|qorqiz|muzdev) and the gift board (?gifts=1)
-  const hbId = q.get('hb');
-  const hb = kind === 'bot' && isHolidayBot(hbId) ? HOLIDAY_BOTS.find((b) => b.id === hbId)! : null;
-  const giftMode = kind === 'bot' && q.get('gifts') === '1';
-  const level: Difficulty = hb ? hb.level : kind === 'demo-rated' ? botLevelFor(demoOpp?.rating ?? 1200) : ((['easy', 'medium', 'hard'].includes(q.get('level') ?? '') ? q.get('level') : 'medium') as Difficulty);
+  const level: Difficulty = kind === 'demo-rated' ? botLevelFor(demoOpp?.rating ?? 1200) : ((['easy', 'medium', 'hard'].includes(q.get('level') ?? '') ? q.get('level') : 'medium') as Difficulty);
   const humanColor: Color = kind === 'demo-rated' ? 'w' : q.get('side') === 'b' ? 'b' : 'w';
   // vs the computer: my set only on my pieces, the bot keeps the standard ones (practice / pass-and-play: all mine)
   const skin = useMatchSkin(kind === 'bot' || kind === 'demo-rated' ? { white: humanColor === 'w' ? 'me' : null, black: humanColor === 'b' ? 'me' : null } : null);
@@ -103,71 +98,6 @@ function LocalGame() {
   const [result, setResult] = useState<ResultInfo | null>(null);
   const recorded = useRef(false);
   const [gameNo, setGameNo] = useState(0);
-  const { toast } = useToast();
-
-  /* ---- Winter Festival: gifts on the board, the holiday bot's lines, the game's stats ---- */
-  const seed = useMemo(() => (Date.now() ^ (gameNo * 7919)) >>> 0, [gameNo]);
-  const [gifts, setGifts] = useState<number[]>(() => (giftMode ? giftSquares(seed) : []));
-  const giftsGot = useRef(0);
-  const maxCombo = useRef(0);
-  const [say, setSay] = useState<{ ev: SayEvent; n: number; k: number } | null>(null);
-  const speak = useCallback(
-    (ev: SayEvent) => {
-      if (!hb) return;
-      const n = Math.floor(Math.random() * sayCount(hb.id, ev)) + 1;
-      setSay({ ev, n, k: Date.now() });
-      if (VOICE_READY[hb.id]) playVoice(voiceUrl(hb.id, ev, n));
-    },
-    [hb],
-  );
-  useEffect(() => {
-    setGifts(giftMode ? giftSquares(seed) : []);
-    giftsGot.current = 0;
-    maxCombo.current = 0;
-    speak('start');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameNo]);
-  useEffect(() => () => stopVoice(), []);
-  useEffect(() => {
-    if (!say) return;
-    const id = setTimeout(() => setSay(null), 3800);
-    return () => clearTimeout(id);
-  }, [say]);
-  const seenPly = useRef(0);
-  useEffect(() => {
-    const h = g.game.history;
-    if (h.length < seenPly.current) seenPly.current = 0;
-    for (let i = seenPly.current; i < h.length; i++) {
-      const m = h[i];
-      const mine = m.color === humanColor;
-      if (mine) maxCombo.current = Math.max(maxCombo.current, m.captures.length);
-      // gifts: the first piece to land on a gift square takes it
-      const hit = m.path.filter((sq) => gifts.includes(sq));
-      if (hit.length) {
-        setGifts((gs) => gs.filter((x) => !hit.includes(x)));
-        if (mine) {
-          for (const sq of hit) {
-            const coins = GIFT_COINS[(sq + seed) % GIFT_COINS.length];
-            giftsGot.current++;
-            try {
-              demoWalletApply(coins, 'reward', 'festival', 'gift', "Qish festivali · sovg'ali taxta", `fest-gift-${seed}-${sq}`);
-            } catch {
-              /* wallet off */
-            }
-            toast('success', t('fest.giftGot', { n: coins }));
-          }
-          haptic('capture');
-        } else toast('info', t('fest.giftLost'));
-      }
-      if (i === h.length - 1 && hb) {
-        if (mine && m.promotes) speak('king');
-        else if (mine && m.captures.length) speak('youTake');
-        else if (!mine && m.captures.length) speak('iTake');
-      }
-    }
-    seenPly.current = h.length;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [g.game.history.length]);
 
   useEffect(() => {
     const r = g.game.result;
@@ -180,21 +110,7 @@ function LocalGame() {
     }
     const outcome: 'win' | 'loss' | 'draw' = r.status === 'draw' ? 'draw' : winnerColor === humanColor ? 'win' : 'loss';
     const rated = kind === 'demo-rated';
-    const opponentName = hb ? t(`fest.bot.${hb.id}` as TKey) : kind === 'practice' ? t('mode.practice') : rated && demoOpp ? demoOpp.username : t(`bot.${level}` as 'bot.easy');
-    if (kind === 'bot' || kind === 'demo-rated') {
-      const mineKing = g.game.board.some((c) => (humanColor === 'w' ? c === 2 : c === -2));
-      recordFestGame({
-        ts: Date.now(),
-        result: outcome,
-        moves: g.game.history.length,
-        ...(humanColor === 'b' ? { black: true } : {}),
-        ...(hb ? { bot: hb.id } : {}),
-        ...(giftMode ? { gifts: giftsGot.current } : {}),
-        ...(maxCombo.current ? { combo: maxCombo.current } : {}),
-        ...(outcome === 'win' && mineKing ? { kingWin: true } : {}),
-      });
-      if (hb) speak(outcome === 'win' ? 'youWin' : outcome === 'loss' ? 'iWin' : 'draw');
-    }
+    const opponentName = kind === 'practice' ? t('mode.practice') : rated && demoOpp ? demoOpp.username : t(`bot.${level}` as 'bot.easy');
     const rec = recordDemoResult({
       opponent: kind === 'bot' ? `${t('game.computer')} · ${opponentName}` : opponentName,
       opponentRating: demoOpp?.rating ?? 1200,
@@ -226,32 +142,10 @@ function LocalGame() {
     g.restart();
   }, [g]);
 
-  const opponentName = hb
-    ? t(`fest.bot.${hb.id}` as TKey)
-    : kind === 'local'
-      ? t('game.player2')
-      : kind === 'demo-rated'
-        ? (demoOpp?.username ?? t('quick.opponent'))
-        : `${t('game.computer')} · ${t(`bot.${level}` as 'bot.easy')}`;
+  const opponentName =
+    kind === 'local' ? t('game.player2') : kind === 'demo-rated' ? (demoOpp?.username ?? t('quick.opponent')) : `${t('game.computer')} · ${t(`bot.${level}` as 'bot.easy')}`;
   const oppColor: Color = humanColor === 'w' ? 'b' : 'w';
-  const top: PlayerInfo = {
-    name: opponentName,
-    rating: hb ? hb.rating : demoOpp && kind === 'demo-rated' ? demoOpp.rating : undefined,
-    seed: hb ? festArt(hb.art) : demoOpp?.avatar,
-    color: oppColor,
-    tag: kind === 'demo-rated' ? t('demo.badge') : hb ? t('fest.tag') : giftMode ? t('fest.giftTag') : undefined,
-  };
-  const festBanner =
-    hb && say ? (
-      <div className="fest-say" key={say.k} role="status">
-        <img className="fest-say-who" src={festArt(hb.art)} alt="" />
-        <span>{t(`fest.say.${hb.id}.${say.ev}.${say.n}` as TKey)}</span>
-      </div>
-    ) : giftMode && gifts.length ? (
-      <div className="fest-say fest-say-gift" role="status">
-        <img className="fest-say-who" src={festArt('gift')} alt="" /> <span>{t('fest.giftLeft', { n: gifts.length })}</span>
-      </div>
-    ) : null;
+  const top: PlayerInfo = { name: opponentName, rating: demoOpp && kind === 'demo-rated' ? demoOpp.rating : undefined, seed: demoOpp?.avatar, color: oppColor, tag: kind === 'demo-rated' ? t('demo.badge') : undefined };
   const bottom: PlayerInfo = { name: kind === 'local' ? t('game.player1') : (me?.username ?? t('common.you')), rating: kind === 'local' ? undefined : me?.rating, seed: me?.avatar, id: kind === 'local' ? null : me?.id, color: humanColor };
 
   return (
@@ -270,10 +164,8 @@ function LocalGame() {
       onRestart={restart}
       result={result}
       onPlayAgain={kind === 'demo-rated' ? () => navigate('/play?mode=quick') : restart}
-      onExit={() => navigate(hb || giftMode ? '/festival' : '/play')}
+      onExit={() => navigate('/play')}
       skin={skin}
-      banner={festBanner}
-      gifts={giftMode ? gifts : undefined}
     />
   );
 }
@@ -301,11 +193,23 @@ function OnlineGame({ matchId }: { matchId: string }) {
   }, [matchId]);
 
   const [waitingServer, setWaitingServer] = useState(false);
+  const [sendTry, setSendTry] = useState(0); // >0: the move is being sent again (slow internet)
+  // when this device first showed that it is my turn (local clock) — the server gives back network delay with it
+  const turnSeen = useRef(Date.now());
+  const sending = useRef(false);
+  const loadedOnce = useRef(false);
+  const lastLive = useRef(Date.now());
   const g = useCheckers(cfg, {
     onHumanMove: async (mv) => {
       setWaitingServer(true);
+      setSendTry(0);
+      sending.current = true;
+      const myParity = humanColorRef.current === 'w' ? 0 : 1;
+      const len = gRef.current.game.history.length; // the local copy may or may not include this move yet
+      const ply = len % 2 === myParity ? len : len - 1;
+      const thinkMs = Date.now() - turnSeen.current;
       try {
-        const r = await submitMove(matchId, mv.from, mv.path);
+        const r = await submitMove(matchId, mv.from, mv.path, { ply, thinkMs }, (n) => setSendTry(n));
         if (!r.ok) throw new Error(r.error);
         // sound only once the server has accepted the move
         const mineRec = gRef.current.game.history.find((h, i) => i >= 0 && h.from === mv.from && h.path.join() === mv.path.join());
@@ -329,7 +233,7 @@ function OnlineGame({ matchId }: { matchId: string }) {
         }
       } catch (e) {
         // Say exactly why the server refused the move, then re-sync the board from the server's copy.
-        const code = e instanceof SbError ? e.message : e instanceof TypeError ? 'network' : 'server';
+        const code = e instanceof SbError ? e.message : isTransient(e) ? 'network' : 'server';
         const key = (
           {
             'not-your-turn': 'online.err.notYourTurn',
@@ -347,22 +251,36 @@ function OnlineGame({ matchId }: { matchId: string }) {
         console.warn('[DAMEO] move rejected by server:', code);
         await resync(gRef.current.loadMoves).catch(() => {});
       } finally {
+        sending.current = false;
         setWaitingServer(false);
+        setSendTry(0);
       }
     },
   });
   const gRef = useRef(g);
   gRef.current = g;
+  const humanColorRef = useRef(humanColor);
+  humanColorRef.current = humanColor;
+  // my turn just appeared on this screen (opponent's move arrived, or the game was (re)loaded) → start my think time
+  const plies = g.game.history.length;
+  useEffect(() => {
+    if (g.game.turn === humanColor) turnSeen.current = Date.now();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plies, humanColor]);
 
   const load = useCallback(async () => {
     try {
       setError(false);
       const m = await getMatch(matchId);
       if (!m) return setError(true);
+      loadedOnce.current = true;
       setMatch(m);
-      await resync(gRef.current.loadMoves);
+      // my move is still on its way: don't replace the board with the server's copy that doesn't have it yet
+      if (!sending.current) await resync(gRef.current.loadMoves);
     } catch {
-      setError(true);
+      // slow / lost internet: keep the game on screen and try again shortly (error page only if nothing was loaded)
+      if (!loadedOnce.current) setError(true);
+      else lastLive.current = Date.now() - 1_000;
     }
   }, [matchId, resync]);
 
@@ -386,12 +304,18 @@ function OnlineGame({ matchId }: { matchId: string }) {
     if (!ticking) return;
     return everyActive(() => setNow(Date.now()), 250);
   }, [ticking]);
-  const view = match?.clock ? clockView(match.clock, match.status === 'active' ? now : match.clock.turnStartedAt) : null;
+  // my turn: count my 30 s from when the opponent's move appeared here (up to 3 s later than the server's start —
+  // exactly what the server gives back for network delay)
+  const shownClock =
+    match?.clock && match.status === 'active' && match.clock.moveCount === plies && (match.clock.moveCount % 2 === 0 ? 'w' : 'b') === humanColor
+      ? { ...match.clock, turnStartedAt: Math.min(match.clock.turnStartedAt + LAG_COMP_MS, Math.max(match.clock.turnStartedAt, turnSeen.current)) }
+      : match?.clock;
+  const view = shownClock ? clockView(shownClock, match!.status === 'active' ? now : shownClock.turnStartedAt) : null;
   // the side to move is out of time → ask the server to end the game (either player may ask; the server re-checks)
   const claimed = useRef(-1);
   useEffect(() => {
     if (!view || !match?.clock || match.status !== 'active') return;
-    if (now < view.deadline + GRACE_MS + 400 || claimed.current === match.clock.moveCount) return;
+    if (now < view.deadline + GRACE_MS + LAG_COMP_MS + 400 || claimed.current === match.clock.moveCount) return;
     claimed.current = match.clock.moveCount;
     claimTimeout(matchId)
       .then(async (r) => {
@@ -451,18 +375,53 @@ function OnlineGame({ matchId }: { matchId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now]);
 
+  // Broadcast mode safety net: a live notification can be lost (e.g. a network blip) — if an active game has been
+  // quiet for 20 s, re-read it from the server (2 small reads; the old postgres_changes path is unaffected)
+  // Slow / dropping internet: while the live connection is down, re-read the game every ~3 s; the internet coming back
+  // re-reads at once.
+  const activeGame = match?.status === 'active';
+  const connRef = useRef(conn);
+  connRef.current = conn;
+  useEffect(() => {
+    if (!activeGame) return;
+    let downReads = 0; // re-reads while the live connection is down: 3 s → 6 s → 12 s (server load)
+    const id = setInterval(() => {
+      if (!appActive()) return;
+      const quiet = Date.now() - lastLive.current;
+      const down = connRef.current !== 'open';
+      if (!down) downReads = 0;
+      const wait = down ? Math.min(12_000, 3_000 * 2 ** Math.min(downReads, 2)) : 20_000;
+      if ((down && quiet > wait) || (currentRtMode() === 'broadcast' && quiet > 20_000)) {
+        lastLive.current = Date.now();
+        if (down) downReads++;
+        void load();
+      }
+    }, 1_000);
+    const back = () => void load();
+    window.addEventListener('online', back);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('online', back);
+    };
+  }, [activeGame, load]);
+
   useEffect(() => {
     void load();
     return watchMatch(matchId, {
       onMove: (mv) => {
+        lastLive.current = Date.now();
         const have = gRef.current.game.history.length;
         if (mv.ply === have) {
+          turnSeen.current = Date.now();
           gRef.current.applyRemote(mv.from, mv.path);
           setTimeout(() => playSound(moveSound(gRef.current.game.history[mv.ply], false)), 30);
         }
         else if (mv.ply > have) void resync(gRef.current.loadMoves).catch(() => {}); // missed a move while offline
       },
-      onMatch: (m) => setMatch(m),
+      onMatch: (m) => {
+        lastLive.current = Date.now();
+        setMatch(m);
+      },
       onStatus: (s) => {
         setConn(s);
         if (s === 'open') void load(); // refetch after every (re)connect
@@ -624,14 +583,14 @@ function OnlineGame({ matchId }: { matchId: string }) {
         !virtualOpp && pvp && match.status === 'finished'
           ? () =>
               offerRematch(matchId)
-                .then(() => toast('success', t('chat.rematchSent')))
+                .then((r) => (r?.match_id ? navigate(`/game?online=${r.match_id}`) : toast('success', t('chat.rematchSent'))))
                 .catch((e) => toast('error', t(chatErrorKey(e instanceof SbError ? e.message : ''))))
           : undefined
       }
       banner={
-        conn !== 'open' ? (
+        conn !== 'open' || sendTry > 0 ? (
           <div className="notice notice-warn" role="status">
-            <LuWifiOff /> <span>{t('online.reconnecting')}</span>
+            <LuWifiOff /> <span>{t(sendTry > 0 ? 'online.resending' : 'online.reconnecting')}</span>
           </div>
         ) : (
           clockNote
@@ -664,8 +623,6 @@ interface ScreenProps {
   onPlayAgain: () => void;
   onExit: () => void;
   banner?: ReactNode;
-  /** Winter Festival gift board */
-  gifts?: number[];
   serverThinking?: boolean;
   /** extra buttons in the controls card (online: draw offer, hide game) */
   extraControls?: ReactNode;
@@ -678,7 +635,7 @@ interface ScreenProps {
   skin?: { cls: string; fx: { w?: string; b?: string } };
 }
 
-function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, canHint, canDraw, onResign, onRestart, result, onPlayAgain, onExit, banner, serverThinking, extraControls, aside, onRematch, skin, overlay, gifts }: ScreenProps) {
+function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, canHint, canDraw, onResign, onRestart, result, onPlayAgain, onExit, banner, serverThinking, extraControls, aside, onRematch, skin, overlay }: ScreenProps) {
   const { t } = useI18n();
   const { settings } = useSettings();
   const [confirm, setConfirm] = useState<null | 'resign' | 'restart' | 'draw'>(null);
@@ -696,10 +653,8 @@ function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, can
     const owned = (worn.combo ?? '').split(',');
     const n = lastRec?.captures.length ?? 0;
     if (!lastRec || n < 2 || (kind !== 'local' && lastRec.color !== humanColor)) return null;
-    // New Year "Premium Combo" (ice) plays on every 2+ capture when owned; otherwise Double / Triple Strike
-    const ice = owned.includes('cb-ice');
-    const tier = ice ? (n >= 3 ? 'triple' : 'double') : n >= 3 && owned.includes('cb-triple') ? 'triple' : owned.includes('cb-double') ? 'double' : null;
-    return tier ? ({ from: lastRec.from, path: lastRec.path, captures: lastRec.captures, tier, key: `${g.game.history.length}-${lastRec.from}`, theme: ice ? 'ice' : undefined } as const) : null;
+    const tier = n >= 3 && owned.includes('cb-triple') ? 'triple' : owned.includes('cb-double') ? 'double' : null;
+    return tier ? { from: lastRec.from, path: lastRec.path, captures: lastRec.captures, tier, key: `${g.game.history.length}-${lastRec.from}` } as const : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.game.history.length, worn.combo]);
 
@@ -709,7 +664,7 @@ function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, can
   useEffect(() => {
     if (over) return;
     setGameXp(null);
-    getPass().then((p) => (xpBefore.current = p.earned ?? p.xp), () => undefined);
+    getPassRecent(120_000).then((p) => (xpBefore.current = p.earned ?? p.xp), () => undefined);
   }, [over]);
   useEffect(() => {
     if (!result || xpBefore.current === null) return;
@@ -786,9 +741,14 @@ function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, can
   return (
     <div className="page game-page">
       <div className="game-top">
-        <button className="game-back" onClick={onExit}>
-          <LuArrowLeft /> {t('game.back')}
-        </button>
+        {/* no "back" while the game runs: an accidental tap must never take a player out of a live game */}
+        {over ? (
+          <button className="game-back" onClick={onExit}>
+            <LuArrowLeft /> {t('game.back')}
+          </button>
+        ) : (
+          <span />
+        )}
         <button className="icon-btn game-rules" onClick={() => setRules(true)} aria-label={t('rules.button')} title={t('rules.button')}>
           <LuBookOpen />
         </button>
@@ -814,7 +774,6 @@ function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, can
             skin={skin?.cls}
             fx={skin?.fx}
             combo={combo}
-            gifts={gifts}
           />
           {bar(bottom, g.game.turn === bottom.color, bottom.color === 'w' ? counts.w : counts.b)}
           <p className={`msg-line ${g.message?.tone === 'error' ? 'msg-error' : ''}`} role="status" aria-live="polite" key={g.message?.n ?? 0}>
@@ -940,9 +899,10 @@ function ResultDialog({ open, onClose, result, onPlayAgain, onExit, kind, onRema
   const delta = hasRating ? result.after! - result.before! : 0;
   return (
     <Modal open={open} onClose={onClose} title={title}>
-      {open && win && victory && <VictoryFx id={victory} />}
+      {open && win && victory && <VictoryFx />}
       <div className={`result ${win ? 'result-win' : ''}`}>
         {win && <Confetti />}
+        {kind === 'online' && result.rated && <FairPlayNotice delayMs={1200} />}
         <div className={`result-crown ${win ? 'result-crown-win' : ''}`}>
           <LuCrown />
         </div>

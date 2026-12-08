@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { readString, writeString } from '../services/localStore.ts';
-import { telegramLanguageCode } from '../services/telegram.ts';
-import { detectLang, deviceTimeZone } from './region.ts';
+import { telegramLanguage } from '../services/telegram.ts';
 import { en } from './en.ts';
 import { uz, type TKey } from './uz.ts';
 
@@ -34,8 +33,9 @@ export function translate(lang: Lang, key: TKey, params?: Params): string {
 }
 
 function initialLang(): Lang {
-  // Saved choice → Uzbekistan time zone → Telegram set to Uzbek → English.
-  return detectLang(readString('dameobeta.lang'), deviceTimeZone(), telegramLanguageCode());
+  const saved = readString('dameo.lang');
+  if (saved === 'en' || saved === 'uz') return saved;
+  return telegramLanguage() ?? 'uz'; // Uzbek is the default
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -45,7 +45,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    writeString('dameobeta.lang', l);
+    writeString('dameo.lang', l);
   }, []);
 
   const value = useMemo<I18nCtx>(() => {

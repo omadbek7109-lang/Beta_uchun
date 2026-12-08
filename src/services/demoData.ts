@@ -63,7 +63,7 @@ export function makeDemoPlayers(): Player[] {
   return out.sort((a, b) => b.rating - a.rating);
 }
 
-/** Level 100 sample (mercury, Afsona #001) — kept in its own list in ./legends.ts, merged here for every demo view. */
+/** Level 100 sample (mercury, Afsona #001 — see ./legends.ts), merged into every demo view. */
 export const LEGEND_SAMPLES: Player[] = [
   {
     id: 'demo-legend-1',

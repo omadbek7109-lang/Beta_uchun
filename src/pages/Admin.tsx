@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { appActive } from '../services/telegram.ts';
 import {
   LuBan, LuCheck, LuCrown, LuChevronRight, LuCoins, LuGauge, LuHistory, LuImage, LuLoader, LuPackage, LuPlus, LuRefreshCw, LuSearch,
-  LuArrowLeft, LuBot, LuMegaphone, LuShieldCheck, LuShoppingBag, LuTrophy, LuTriangleAlert, LuUndo2, LuUserCog, LuUsers, LuVolumeX,
+  LuBot, LuGift, LuMegaphone, LuSend, LuShieldCheck, LuShoppingBag, LuTrophy, LuTriangleAlert, LuUndo2, LuUserCog, LuUsers, LuVolumeX,
 } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { BroadcastTab } from './AdminBroadcast.tsx';
+import { ChannelsTab } from './AdminChannels.tsx';
+import { GiftOrdersTab } from './AdminGifts.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
 import { MiniPreview, RarityBadge } from '../components/ShopParts.tsx';
@@ -17,7 +19,7 @@ import * as A from '../services/admin.ts';
 import { adminGrantPremium } from '../services/pass/index.ts';
 import { boardArt, coins, newKey, RARITIES, serialLabel, type ShopItem } from '../services/shop.ts';
 import { registerSkins } from '../services/skins.ts';
-import { SbError } from '../services/supabase.ts';
+import { SbError, db } from '../services/supabase.ts';
 
 /* The admin panel is internal: strings live here (uz / en) instead of the main dictionaries. */
 function useL() {
@@ -26,16 +28,18 @@ function useL() {
 }
 const errText = (e: unknown) => (e instanceof SbError ? e.message : e instanceof Error ? e.message : 'error');
 
-type Tab = 'dash' | 'users' | 'payments' | 'shop' | 'packages' | 'reports' | 'weekly' | 'virtual' | 'broadcast' | 'roles' | 'audit' | 'pass';
+type Tab = 'dash' | 'users' | 'payments' | 'shop' | 'gifts' | 'packages' | 'reports' | 'weekly' | 'virtual' | 'channels' | 'broadcast' | 'roles' | 'audit' | 'pass';
 const TABS: Array<{ id: Tab; perm: string; icon: typeof LuGauge; uz: string; en: string }> = [
   { id: 'dash', perm: 'dashboard', icon: LuGauge, uz: 'Dashboard', en: 'Dashboard' },
   { id: 'users', perm: 'users.view', icon: LuUsers, uz: 'Foydalanuvchilar', en: 'Users' },
   { id: 'payments', perm: 'payments.view', icon: LuCoins, uz: "To'lovlar", en: 'Payments' },
   { id: 'shop', perm: 'shop.manage', icon: LuShoppingBag, uz: "Do'kon", en: 'Shop' },
+  { id: 'gifts', perm: 'shop.manage', icon: LuGift, uz: "Sovg'a buyurtmalari", en: 'Gift orders' },
   { id: 'packages', perm: 'shop.manage', icon: LuPackage, uz: 'Narxlar', en: 'Pricing' },
   { id: 'reports', perm: 'reports.view', icon: LuTriangleAlert, uz: 'Shikoyatlar', en: 'Reports' },
   { id: 'weekly', perm: 'tournaments.manage', icon: LuTrophy, uz: 'Turnirlar', en: 'Tournaments' },
   { id: 'virtual', perm: 'virtual.manage', icon: LuBot, uz: 'Virtual raqiblar', en: 'Virtual opponents' },
+  { id: 'channels', perm: 'missions.manage', icon: LuSend, uz: 'Telegram kanallar', en: 'Telegram channels' },
   { id: 'broadcast', perm: 'roles.manage', icon: LuMegaphone, uz: 'Xabar yuborish', en: 'Broadcast' },
   { id: 'roles', perm: 'roles.manage', icon: LuUserCog, uz: 'Rollar', en: 'Roles' },
   { id: 'audit', perm: 'audit.view', icon: LuHistory, uz: 'Audit log', en: 'Audit log' },
@@ -48,14 +52,13 @@ const ROLE_LABEL: Record<A.Role, [string, string]> = {
   support: ["Qo'llab-quvvatlash", 'Support'],
 };
 
-/** Server-protected management panel (#/admin): a hub (live numbers + section tiles), each section opens full-screen with a back button. */
+/** Server-protected management panel (#/admin). */
 export function Admin() {
   const L = useL();
   const route = useRoute();
   const { signedIn, mode } = useAuth();
   const [me, setMe] = useState<A.AdminMe | null>(null);
   const [failed, setFailed] = useState(false);
-  const [dash, setDash] = useState<A.Dashboard | null>(null);
   const tab = (route.query.get('tab') as Tab) || 'dash';
 
   useEffect(() => {
@@ -63,12 +66,6 @@ export function Admin() {
     A.adminMe().then(setMe, () => setFailed(true));
   }, [signedIn, mode]);
 
-  if (mode !== 'live')
-    return (
-      <div className="page">
-        <EmptyState title={L('Admin panel server bilan ishlaydi', 'The admin panel needs the server')} hint={L("Beta hozir demo rejimda: foydalanuvchilar, to'lovlar va do'kon serverda saqlanadi. Server ulanganda bu yerda ochiladi.", 'The beta runs in demo mode: users, payments and the shop live on the server. Connect it and the panel opens here.')} />
-      </div>
-    );
   if (!signedIn) return <div className="page"><EmptyState title={L('Kirish talab qilinadi', 'Sign in required')} /></div>;
   if (failed) return <div className="page"><ErrorState /></div>;
   if (!me) return <div className="page"><Spinner /></div>;
@@ -76,60 +73,35 @@ export function Admin() {
   const can = (p: string) => me.perms.includes(p);
   const tabs = TABS.filter((x) => can(x.perm));
   const current = tabs.find((x) => x.id === tab) ? tab : 'dash';
-  const cur = TABS.find((x) => x.id === current)!;
-
-  if (current === 'dash')
-    return (
-      <div className="page admin-page">
-        <div className="admin-hero">
-          <span className="admin-hero-ico"><LuShieldCheck /></span>
-          <span className="admin-hero-text">
-            <strong>{L('Admin panel', 'Admin panel')}</strong>
-            <span>{L(...ROLE_LABEL[me.role])} · {L("har amal audit log'ga yoziladi", 'every action is audited')}</span>
-          </span>
-        </div>
-        <div className="admin-hub">
-          {tabs
-            .filter((x) => x.id !== 'dash')
-            .map((x) => {
-              const badge = x.id === 'reports' && dash && dash.reports_open > 0 ? dash.reports_open : null;
-              return (
-                <button key={x.id} type="button" className="admin-hub-tile" onClick={() => navigate(`/admin?tab=${x.id}`)}>
-                  <span className={`admin-hub-ico ahi-${x.id}`}>
-                    <x.icon />
-                  </span>
-                  <span className="admin-hub-name">{L(x.uz, x.en)}</span>
-                  {badge !== null && <span className="admin-hub-badge">{badge}</span>}
-                  <LuChevronRight className="admin-hub-go" aria-hidden="true" />
-                </button>
-              );
-            })}
-        </div>
-        {can('dashboard') && (
-          <>
-            <h2 className="admin-sec-title">{L('Statistika', 'Statistics')}</h2>
-            <DashboardTab onData={setDash} />
-          </>
-        )}
-      </div>
-    );
 
   return (
     <div className="page admin-page">
-      <div className="admin-subhead">
-        <button type="button" className="game-back" onClick={() => navigate('/admin')}>
-          <LuArrowLeft /> {L('Admin', 'Admin')}
-        </button>
-        <h1 className="admin-subtitle">
-          <span className={`admin-hub-ico ahi-${cur.id}`}><cur.icon /></span> {L(cur.uz, cur.en)}
-        </h1>
+      <div className="page-head">
+        <div>
+          <h1 className="h1">
+            <LuShieldCheck /> {L('Admin panel', 'Admin panel')}
+          </h1>
+          <p className="muted small">
+            {L('Rol', 'Role')}: <strong>{L(...ROLE_LABEL[me.role])}</strong> · {L("Barcha amallar audit log'ga yoziladi", 'Every action is written to the audit log')}
+          </p>
+        </div>
       </div>
+      <div className="chip-tabs" role="tablist">
+        {tabs.map((x) => (
+          <button key={x.id} role="tab" aria-selected={current === x.id} className={`chip-tab ${current === x.id ? 'chip-tab-on' : ''}`} onClick={() => navigate(`/admin?tab=${x.id}`)}>
+            <x.icon /> {L(x.uz, x.en)}
+          </button>
+        ))}
+      </div>
+      {current === 'dash' && <DashboardTab superAdmin={me.role === 'super_admin'} />}
       {current === 'users' && <UsersTab can={can} superAdmin={me.role === 'super_admin'} />}
       {current === 'payments' && <PaymentsTab canRefund={can('payments.refund')} />}
       {current === 'shop' && <ShopTab />}
       {current === 'packages' && <PricingTab />}
       {current === 'reports' && <ReportsTab canManage={can('reports.manage')} />}
       {current === 'weekly' && <WeeklyTab />}
+      {current === 'channels' && <ChannelsTab />}
+      {current === 'gifts' && <GiftOrdersTab />}
       {current === 'virtual' && <VirtualTab />}
       {current === 'broadcast' && <BroadcastTab />}
       {current === 'roles' && <RolesTab />}
@@ -181,21 +153,11 @@ function ReasonDialog({ title, children, onSubmit, onClose, danger }: { title: s
 const when = (s: string | null | undefined) => (s ? new Date(s).toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 
 /* ------------------------------------------------------------------ dashboard */
-function DashboardTab({ onData }: { onData?: (d: A.Dashboard) => void }) {
+function DashboardTab({ superAdmin = false }: { superAdmin?: boolean }) {
   const L = useL();
   const [d, setD] = useState<A.Dashboard | null>(null);
   const [err, setErr] = useState(false);
-  const load = useCallback(
-    () =>
-      A.adminDashboard().then(
-        (x) => {
-          setD(x);
-          onData?.(x);
-        },
-        () => setErr(true),
-      ),
-    [onData],
-  );
+  const load = useCallback(() => A.adminDashboard().then(setD, () => setErr(true)), []);
   useEffect(() => {
     void load();
     const id = setInterval(() => appActive() && void load(), 30_000);
@@ -203,27 +165,74 @@ function DashboardTab({ onData }: { onData?: (d: A.Dashboard) => void }) {
   }, [load]);
   if (err && !d) return <ErrorState onRetry={load} />;
   if (!d) return <Spinner />;
-  const groups: Array<{ title: string; tone: string; items: Array<[string, string | number, boolean?]> }> = [
-    { title: L('Foydalanuvchilar', 'Users'), tone: 'violet', items: [[L('Jami', 'Total'), d.users_total], [L('Onlayn', 'Online'), d.users_online], [L('Bugun yangi', 'New today'), d.users_today]] },
-    { title: L("O'yinlar", 'Games'), tone: 'blue', items: [[L('Hozir', 'Active'), d.games_active], [L('Tomoshabin', 'Viewers'), d.live_viewers ?? 0], [L('Bugun', 'Today'), d.games_today]] },
-    { title: L('Daromad', 'Revenue'), tone: 'gold', items: [[L('Bugun', 'Today'), `⭐ ${d.stars_today}`], [L('Jami', 'Total'), `⭐ ${d.stars_total}`], [L("To'lovlar", 'Payments'), d.payments_paid], [L('Bugungi xarid', 'Buys today'), d.purchases_today], [L('Coin muomalada', 'Coins out'), new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(d.coins_circulation)]] },
-    { title: L('Nazorat', 'Safety'), tone: 'red', items: [[L('Ochiq shikoyat', 'Open reports'), d.reports_open, d.reports_open > 0], [L('Cheklangan', 'Restricted'), d.banned]] },
+  const tiles: Array<[string, string | number]> = [
+    [L('Jami foydalanuvchilar', 'Total users'), d.users_total],
+    [L('Hozir onlayn', 'Online now'), d.users_online],
+    [L("Bugun qo'shilgan", 'New today'), d.users_today],
+    [L("Faol o'yinlar", 'Active games'), d.games_active],
+    [L('Jonli tomoshabinlar', 'Live viewers'), d.live_viewers ?? 0],
+    [L("Bugungi o'yinlar", 'Games today'), d.games_today],
+    [L("To'langan tranzaksiyalar", 'Paid transactions'), d.payments_paid],
+    [L('Bugungi tushum', 'Revenue today'), `⭐ ${d.stars_today}`],
+    [L('Jami tushum', 'Total revenue'), `⭐ ${d.stars_total}`],
+    [L('Coins muomalada', 'Coins in circulation'), `🪙 ${coins(d.coins_circulation)}`],
+    [L('Bugungi xaridlar', 'Purchases today'), d.purchases_today],
+    [L('Ochiq shikoyatlar', 'Open reports'), d.reports_open],
+    [L('Cheklangan akkauntlar', 'Restricted accounts'), d.banned],
   ];
   return (
-    <div className="admin-groups">
-      {groups.map((g) => (
-        <section key={g.title} className={`admin-group admin-group-${g.tone}`}>
-          <h3>{g.title}</h3>
-          <div className="admin-kpis-row">
-            {g.items.map(([k, v, alert]) => (
-              <div key={k} className={`admin-kpi ${alert ? 'admin-kpi-alert' : ''}`}>
-                <strong>{v}</strong>
-                <span>{k}</span>
-              </div>
-            ))}
+    <>
+      <div className="admin-tiles">
+        {tiles.map(([k, v]) => (
+          <div key={k} className="card admin-tile">
+            <span className="muted small">{k}</span>
+            <strong>{v}</strong>
           </div>
-        </section>
-      ))}
+        ))}
+      </div>
+      {superAdmin && <RealtimeSwitch />}
+    </>
+  );
+}
+
+/** Super admin: which live-update path the apps use (migration 0035). One tap back to the old path. */
+function RealtimeSwitch() {
+  const L = useL();
+  const { toast } = useToast();
+  const [mode, setMode] = useState<'changes' | 'broadcast' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => db.rpc<string>('rt_mode').then((m) => setMode(m === 'broadcast' ? 'broadcast' : 'changes'), () => {}), []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const flip = async () => {
+    if (!mode) return;
+    const next = mode === 'broadcast' ? 'changes' : 'broadcast';
+    setBusy(true);
+    try {
+      await db.rpc('admin_rt_mode_set', { p_mode: next, p_reason: next === 'broadcast' ? 'Realtime: Broadcast yoqildi (yengil rejim)' : "Realtime: eski usulga qaytarildi" });
+      setMode(next);
+      toast('success', L("O'zgartirildi. O'yinchilar ilovasi 5 daqiqa ichida (yoki qayta ochganda) yangi usulga o'tadi.", 'Switched. Apps follow within 5 minutes (or on reopen).'));
+    } catch {
+      toast('error', L('Xatolik', 'Error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!mode) return null;
+  return (
+    <div className="card adm-rt">
+      <div>
+        <strong>{L('Jonli yangilanish usuli', 'Live update method')}</strong>
+        <p className="muted small">
+          {mode === 'broadcast'
+            ? L("Yengil rejim (Broadcast) yoqilgan — bazaga yuk kam. Muammo bo'lsa eski usulga qaytaring.", 'Light mode (Broadcast) is on — low database load. Switch back if anything goes wrong.')
+            : L('Eski usul (postgres_changes) — bazaga yuk ko‘proq.', 'Old method (postgres_changes) — more database load.')}
+        </p>
+      </div>
+      <button className={`btn btn-sm ${mode === 'broadcast' ? 'btn-secondary' : 'btn-primary'}`} onClick={flip} disabled={busy}>
+        {mode === 'broadcast' ? L('Eski usulga qaytarish', 'Switch back to old') : L('Yengil rejimni yoqish', 'Turn on light mode')}
+      </button>
     </div>
   );
 }
@@ -234,6 +243,12 @@ function UsersTab({ can, superAdmin }: { can: (p: string) => boolean; superAdmin
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<A.AdminUser[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [fp, setFp] = useState<A.FairPlayRow[] | null | 'closed'>('closed');
+  const { toast } = useToast();
+  const loadFp = () => {
+    setFp(null);
+    A.adminFairPlayList().then((r) => setFp(r ?? []), () => setFp([]));
+  };
   const search = useCallback(async (offset = 0) => {
     const r = await A.adminUsers(q, offset);
     setRows((cur) => (offset ? [...(cur ?? []), ...r] : r));
@@ -248,6 +263,46 @@ function UsersTab({ can, superAdmin }: { can: (p: string) => boolean; superAdmin
         <LuSearch />
         <input value={q} onChange={(e: any) => setQ(e.target.value)} placeholder={L('Username, Telegram ID yoki user ID', 'Username, Telegram ID or user ID')} />
       </label>
+      <button className="btn btn-ghost btn-sm" onClick={() => (fp === 'closed' ? loadFp() : setFp('closed'))}>
+        {fp === 'closed' ? L('⚠️ Halol o\'yin: ogohlantirish / cheklovlar', '⚠️ Fair play: warnings / restrictions') : L('Yopish', 'Close')}
+      </button>
+      {fp !== 'closed' &&
+        (fp === null ? (
+          <Spinner />
+        ) : fp.length === 0 ? (
+          <EmptyState title={L('7 kunda hech kim yo\'q', 'Nobody in the last 7 days')} />
+        ) : (
+          <ul className="admin-list">
+            {fp.map((u) => {
+              const banned = !!u.ban_until && Date.parse(u.ban_until) > Date.now();
+              return (
+                <li key={u.id} className="admin-row">
+                  <span className="admin-row-main" onClick={() => setOpen(u.id)}>
+                    <strong>
+                      {u.username} · {u.rating}{' '}
+                      <span className={`badge ${banned ? 'badge-danger' : ''}`}>
+                        {banned ? `${L('Cheklangan', 'Restricted')} ${u.ban_minutes} ${L('daq', 'min')} → ${when(u.ban_until!)}` : L('Ogohlantirilgan', 'Warned')}
+                      </span>
+                    </strong>
+                    <span className="muted small">
+                      {L('Erta chiqish', 'Early quits')}: 24h {u.early_24h} · 7d {u.early_7d} · {L('cheklovlar 7 kunda', 'bans in 7 days')} {u.bans_7d}
+                    </span>
+                  </span>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={async () => {
+                      await A.adminFairPlayClear(u.id, 'admin');
+                      toast('success', L('Olib tashlandi', 'Cleared'));
+                      loadFp();
+                    }}
+                  >
+                    {L('Olib tashlash', 'Clear')}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
       {!rows ? (
         <Spinner />
       ) : rows.length === 0 ? (
@@ -532,29 +587,33 @@ function PaymentsTab({ canRefund }: { canRefund: boolean }) {
         <EmptyState title={L("To'lovlar yo'q", 'No payments')} />
       ) : (
         <ul className="admin-list">
-          {rows.map((p) => (
+          {rows.map((p) => {
+            // Premium Pass orders come in the same list (0052): no coins, no refund/reject from here
+            const isPass = (p.status_reason ?? '').startsWith('Premium Pass');
+            return (
             <li key={p.id} className="admin-row admin-row-static">
               <span className="admin-row-main">
                 <strong>
-                  {p.username ?? '—'} · ⭐ {p.stars} → 🪙 {coins(p.coins)}
+                  {p.username ?? '—'} · ⭐ {p.stars} → {isPass ? '👑 Premium Pass' : `🪙 ${coins(p.coins)}`}
                 </strong>
                 <span className="muted small">
                   {when(p.created_at)} · {p.id.slice(0, 8)} {p.telegram_payment_charge_id ? `· ${p.telegram_payment_charge_id.slice(0, 14)}…` : ''} {p.status_reason ? `· ${p.status_reason}` : ''}
                 </span>
               </span>
               <span className={`pay-status pay-${p.status}`}>{p.status}</span>
-              {canRefund && p.status === 'paid' && (
+              {canRefund && !isPass && p.status === 'paid' && (
                 <button className="btn btn-ghost btn-sm" onClick={() => setAct({ kind: 'refund', p })}>
                   {L('Refund', 'Refund')}
                 </button>
               )}
-              {canRefund && p.status === 'pending' && (
+              {canRefund && !isPass && p.status === 'pending' && (
                 <button className="btn btn-ghost btn-sm" onClick={() => setAct({ kind: 'reject', p })}>
                   {L('Rad etish', 'Reject')}
                 </button>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
       {rows && rows.length > 0 && rows.length < rows[0].total && (
@@ -584,7 +643,7 @@ function PaymentsTab({ canRefund }: { canRefund: boolean }) {
 }
 
 /* ------------------------------------------------------------------ shop */
-const SLOT_LABEL: Record<string, [string, string]> = { piece: ['Donacha', 'Pieces'], board: ['Doska', 'Board'], effect: ['Animatsiya', 'Animation'] };
+const SLOT_LABEL: Record<string, [string, string]> = { piece: ['Donacha', 'Pieces'], board: ['Doska', 'Board'], effect: ['Animatsiya', 'Animation'], background: ['Profil foni', 'Profile background'] };
 function ShopTab() {
   const L = useL();
   const { lang } = useI18n();
@@ -608,6 +667,9 @@ function ShopTab() {
       <div className="row-actions">
         <button className="btn btn-primary btn-sm" onClick={() => setEdit({ slot: 'piece', category_id: 'pieces', collection: 'classic', rarity: 'common', price: 6000, discount_percent: 0, active: true, style: {}, sort: 100 } as any)}>
           <LuPlus /> {L('Yangi skin', 'New skin')}
+        </button>
+        <button className="btn btn-secondary btn-sm" onClick={() => setEdit({ slot: 'background', category_id: 'backgrounds', collection: 'backgrounds', rarity: 'rare', price: 5000, discount_percent: 0, active: true, style: {}, sort: 100 } as any)}>
+          <LuPlus /> {L('Yangi fon', 'New background')}
         </button>
         <button className="btn btn-secondary btn-sm" onClick={() => setCatEdit({ id: '', name_uz: '', name_en: '', sort: 10, visible: true })}>
           <LuPlus /> {L('Yangi kategoriya', 'New category')}
@@ -1648,6 +1710,19 @@ function VirtualTab() {
               </select>
               <button className={`btn btn-sm ${p.enabled ? 'btn-ghost' : 'btn-primary'}`} onClick={() => ask(`${p.nickname}: ${p.enabled ? L("o'chirish", 'switch off') : L('yoqish', 'switch on')}`, (r) => A.adminVirtualSave(p.id, !p.enabled, null, r), p.enabled)}>
                 {p.enabled ? L("O'chirish", 'Off') : L('Yoqish', 'On')}
+              </button>
+              <button
+                className="btn btn-sm btn-ghost"
+                onClick={() =>
+                  ask(
+                    `${p.nickname}: ${L("nomini o'zgartirish", 'rename')}`,
+                    (r) => A.adminVirtualRename(p.id, (document.getElementById('vadm-rename') as HTMLInputElement | null)?.value.trim() ?? '', r),
+                    false,
+                    <input id="vadm-rename" className="input" defaultValue={p.nickname} maxLength={20} aria-label={L('Yangi nom', 'New name')} />,
+                  )
+                }
+              >
+                {L('Nomi', 'Name')}
               </button>
             </span>
           </li>

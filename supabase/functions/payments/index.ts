@@ -75,8 +75,8 @@ Deno.serve(async (req) => {
     const en = body.lang === 'en';
     const title = `DAMEO PASS · Premium · Season ${String(order.season).padStart(2, '0')}`;
     const description = en
-      ? '20 exclusive Premium rewards: golden frames, Premium pieces, emoji, crystals, XP +50% 👑'
-      : "20 ta eksklyuziv Premium mukofot: oltin ramkalar, Premium donalar, emoji, kristallar, XP +50% 👑";
+      ? '20 exclusive Premium rewards: crown frames, crystal pieces, combo effects, a gold board, emoji 👑'
+      : "20 ta eksklyuziv Premium mukofot: tojli ramkalar, billur donalar, combo effektlar, oltin doska, emoji 👑";
     const link = await botApi(token, 'createInvoiceLink', {
       title,
       description,

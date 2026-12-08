@@ -2,7 +2,7 @@
  * Live spectating, spectator chat, players' match chat, draw / rematch offers, blocking (server: migration 0013).
  * Spectators only read; every write is a server function with rate limits and permission checks.
  */
-import { db, subscribeChanges } from './supabase.ts';
+import { db, subscribeChanges, subscribeBroadcast, subscribeLive } from './supabase.ts';
 
 export interface LiveGame {
   id: string;
@@ -83,7 +83,7 @@ export const matchChatHistory = (matchId: string) =>
   db.select<ChatMsg & { match_id: string }>('match_chat_messages', { filter: { match_id: `eq.${matchId}` }, order: 'id.asc', limit: 200 });
 export const offerDraw = (matchId: string) => db.rpc('match_offer_draw', { p_match: matchId });
 export const respondDraw = (matchId: string, accept: boolean) => db.rpc('match_respond_draw', { p_match: matchId, p_accept: accept });
-export const offerRematch = (matchId: string) => db.rpc('match_offer_rematch', { p_match: matchId });
+export const offerRematch = (matchId: string) => db.rpc<{ ok: boolean; match_id: string | null } | null>('match_offer_rematch', { p_match: matchId });
 export const respondRematch = (matchId: string, accept: boolean) => db.rpc<{ match_id: string | null }>('match_respond_rematch', { p_match: matchId, p_accept: accept });
 export const setMatchVisibility = (matchId: string, pub: boolean) => db.rpc('match_set_visibility', { p_match: matchId, p_public: pub });
 export const blockUser = (userId: string, block: boolean) => db.rpc('block_user', { p_user: userId, p_block: block });
@@ -92,18 +92,57 @@ export const setHideGames = (userId: string, hide: boolean) => db.update('profil
 export const myHideGames = async (userId: string) => (await db.select<{ hide_games: boolean }>('profiles', { select: 'hide_games', filter: { id: `eq.${userId}` }, limit: 1 }))[0]?.hide_games ?? false;
 
 /** new spectator messages (realtime; RLS keeps hidden ones and private games out) */
-export function watchLiveChat(matchId: string, cb: (m: ChatMsg) => void): () => void {
-  const sub = subscribeChanges(`public:livechat:${matchId}`, [{ table: 'live_chat_messages', event: 'INSERT', filter: `match_id=eq.${matchId}` }], (e) => cb(e.record));
+export function watchLiveChat(matchId: string, cb: (m?: ChatMsg) => void): () => void {
+  const sub = subscribeLive({
+    changes: () => subscribeChanges(`public:livechat:${matchId}`, [{ table: 'live_chat_messages', event: 'INSERT', filter: `match_id=eq.${matchId}` }], (e) => cb(e.record)),
+    // Broadcast: only a ping ("new message") — the list is re-read with RLS
+    broadcast: () => subscribeBroadcast(`lc:${matchId}`, (ev) => ev === 'livechat' && cb()),
+  });
   return () => sub.close();
 }
 /** new messages / offers in the players' chat (only the two players receive them) */
 export function watchMatchChat(matchId: string, cb: (m: ChatMsg) => void): () => void {
-  const sub = subscribeChanges(`public:matchchat:${matchId}`, [{ table: 'match_chat_messages', event: 'INSERT', filter: `match_id=eq.${matchId}` }], (e) => cb(e.record));
+  const sub = subscribeLive({
+    changes: () => subscribeChanges(`public:matchchat:${matchId}`, [{ table: 'match_chat_messages', event: 'INSERT', filter: `match_id=eq.${matchId}` }], (e) => cb(e.record)),
+    // Broadcast: a ping on the game's topic; the messages themselves are read with RLS (players only) and
+    // each new one is handed to the callback once, exactly like before
+    broadcast: async () => {
+      const seen = new Set<string | number>();
+      try {
+        for (const m of await matchChatHistory(matchId)) seen.add(m.id);
+      } catch {
+        /* first ping fills it */
+      }
+      let busy = false;
+      let again = false;
+      const pull = async () => {
+        if (busy) return void (again = true);
+        busy = true;
+        try {
+          for (const m of await matchChatHistory(matchId)) {
+            if (seen.has(m.id)) continue;
+            seen.add(m.id);
+            cb(m);
+          }
+        } catch {
+          /* next ping */
+        } finally {
+          busy = false;
+          if (again) {
+            again = false;
+            void pull();
+          }
+        }
+      };
+      return subscribeBroadcast(`m:${matchId}`, (ev) => ev === 'matchchat' && void pull());
+    },
+  });
   return () => sub.close();
 }
 
 /** server error → short user message key */
-export function chatErrorKey(msg: string): 'chat.err.slow' | 'chat.err.muted' | 'chat.err.dup' | 'chat.err.restricted' | 'chat.err.closed' | 'chat.err.generic' {
+export function chatErrorKey(msg: string): 'chat.err.slow' | 'chat.err.muted' | 'chat.err.dup' | 'chat.err.restricted' | 'chat.err.closed' | 'chat.err.card' | 'chat.err.generic' {
+  if (/card number/.test(msg)) return 'chat.err.card';
   if (/slow down|too many/.test(msg)) return 'chat.err.slow';
   if (/muted/.test(msg)) return 'chat.err.muted';
   if (/duplicate/.test(msg)) return 'chat.err.dup';

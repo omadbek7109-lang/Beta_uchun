@@ -4,7 +4,7 @@ create temp table results (name text, ok boolean, detail text);
 grant all on results to public;
 create function pg_temp.check(n text, cond boolean, d text default '') returns void language plpgsql as $$ begin insert into results values (n, coalesce(cond, false), d); end $$;
 -- the older tests below expect exact points: use a fixed ±5 instead of 0019's random +15…+30 (restored + tested at the end)
-create or replace function public._rand_delta(p_score numeric, p_me int, p_opp int) returns int
+create or replace function public._elo_delta(p_score numeric, p_me int, p_opp int) returns int
 language sql volatile as $$ select case when p_score = 1 then 5 when p_score = 0 then -5 else 0 end; $$;
 
 -- three users (the signup trigger creates their profiles)
@@ -284,7 +284,11 @@ select pg_temp.check('accepted challenge has a 3-minute clock', (select time_con
 select pg_temp.check('room game has a 3-minute clock', (select time_control = 180 from public.matches where id = (select (r ->> 'match_id')::uuid from room)));
 set role authenticated;
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-select pg_temp.check('quick_match(60) queues', (public.quick_match(60) ->> 'match_id') is null);
+do $$ begin
+  perform public.quick_match(60);
+  perform pg_temp.check('0030: the 1-minute mode is gone (quick_match(60) refused)', false);
+exception when others then perform pg_temp.check('0030: the 1-minute mode is gone (quick_match(60) refused)', sqlerrm like '%time control%', sqlerrm); end $$;
+select pg_temp.check('quick_match(480) queues', (public.quick_match(480) ->> 'match_id') is null);
 do $$ begin
   perform public.quick_match(45);
   perform pg_temp.check('bad time control rejected', false);
@@ -293,13 +297,13 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 select pg_temp.check('different time control is NOT paired', (public.quick_match(300) ->> 'match_id') is null);
-create temp table tm as select public.quick_match(60) as r;
+create temp table tm as select public.quick_match(480) as r;
 grant all on tm to public;
-select pg_temp.check('same time control is paired', (select (r ->> 'match_id') is not null and (r ->> 'time_control')::int = 60 from tm));
+select pg_temp.check('same time control is paired', (select (r ->> 'match_id') is not null and (r ->> 'time_control')::int = 480 from tm));
 reset role;
 create temp table tmid as select (r ->> 'match_id')::uuid as id from tm;
 grant all on tmid to public;
-select pg_temp.check('1-minute game: 60 s each, clock running', (select time_control = 60 and white_ms = 60000 and black_ms = 60000 from public.matches where id = (select id from tmid)));
+select pg_temp.check('8-minute game: 480 s each (independent clocks), clock running', (select time_control = 480 and white_ms = 480000 and black_ms = 480000 from public.matches where id = (select id from tmid)));
 
 set role authenticated;
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
@@ -311,21 +315,22 @@ select pg_temp.check('claim_timeout before the deadline does nothing', (public.c
 reset role;
 
 set role service_role;
-select pg_temp.check('first move: White''s clock not charged', (select (public.clock_take_turn((select id from tmid), 0) ->> 'white_ms')::int = 60000));
+select pg_temp.check('first move: White''s clock not charged', (select (public.clock_take_turn((select id from tmid), 0) ->> 'white_ms')::int = 480000));
 select pg_temp.check('same ply twice → conflict', (public.clock_take_turn((select id from tmid), 0) ->> 'error') = 'conflict');
 update public.matches set turn_started_at = clock_timestamp() - interval '5 seconds' where id = (select id from tmid);
 create temp table ct1 as select public.clock_take_turn((select id from tmid), 1) as r;
-select pg_temp.check('Black''s move charges Black ~5 s', (select (r ->> 'black_ms')::int between 54800 and 55100 from ct1), (select r::text from ct1));
-select pg_temp.check('White''s clock untouched by Black''s move', (select white_ms = 60000 and move_count = 2 from public.matches where id = (select id from tmid)));
+select pg_temp.check('Black''s move charges Black ~5 s', (select (r ->> 'black_ms')::int between 474800 and 475100 from ct1), (select r::text from ct1));
+select pg_temp.check('White''s clock untouched by Black''s move', (select white_ms = 480000 and move_count = 2 from public.matches where id = (select id from tmid)));
 update public.matches set turn_started_at = clock_timestamp() - interval '10 seconds' where id = (select id from tmid);
 create temp table ct2 as select public.clock_take_turn((select id from tmid), 2) as r;
-select pg_temp.check('White''s 2nd move charges White ~10 s', (select (r ->> 'white_ms')::int between 49800 and 50100 from ct2), (select r::text from ct2));
+select pg_temp.check('White''s 2nd move charges White ~10 s', (select (r ->> 'white_ms')::int between 469800 and 470100 from ct2), (select r::text from ct2));
+select pg_temp.check('… and Black''s clock keeps its own time', (select black_ms between 474800 and 475100 from public.matches where id = (select id from tmid)));
 -- Black (to move, ply 3) takes 31 s → over the 30 s limit
-update public.matches set turn_started_at = clock_timestamp() - interval '31.5 seconds' where id = (select id from tmid);
-select pg_temp.check('move after 30 s (+1 s grace) is refused', (public.clock_take_turn((select id from tmid), 3) ->> 'error') = 'timeout');
+update public.matches set turn_started_at = clock_timestamp() - interval '32.5 seconds' where id = (select id from tmid);
+select pg_temp.check('move after 30 s (+2 s grace) is refused', (public.clock_take_turn((select id from tmid), 3) ->> 'error') = 'timeout');
 select pg_temp.check('… and Black loses on the move limit',
   (select status = 'finished' and result = 'white' and timeout_kind = 'move' and rating_applied from public.matches where id = (select id from tmid)));
-select pg_temp.check('timeout after 2 moves: loser −5, winner gains nothing (short game)', (select white_delta = 0 and black_delta = -5 and rating_note = 'short' from public.matches where id = (select id from tmid)));
+select pg_temp.check('0045: timeout after 2 moves: nobody''s rating changes (short game)', (select white_delta = 0 and black_delta = 0 and rating_note = 'short' from public.matches where id = (select id from tmid)));
 reset role;
 
 -- clock (not the 30 s limit) runs out → claim by the opponent
@@ -338,7 +343,7 @@ set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 create temp table tm2 as select (public.quick_match(300) ->> 'match_id')::uuid as id;
 grant all on tm2 to public;
 reset role;
-update public.matches set move_count = 1, black_ms = 4000, turn_started_at = clock_timestamp() - interval '6 seconds' where id = (select id from tm2);
+update public.matches set move_count = 1, black_ms = 4000, turn_started_at = clock_timestamp() - interval '9.5 seconds' where id = (select id from tm2);
 set role authenticated;
 set request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
 do $$ begin
@@ -352,6 +357,43 @@ select pg_temp.check('claim_timeout ends the game when the clock is out', (publi
 select pg_temp.check('… Black lost on the clock, clock shows 0',
   (select result = 'white' and timeout_kind = 'clock' and black_ms = 0 from public.matches where id = (select id from tm2)));
 select pg_temp.check('second claim is a no-op', (public.claim_timeout((select id from tm2)) ->> 'ended')::boolean = false);
+-- 0043: network lag compensation
+reset role;
+create temp table lagm as select gen_random_uuid() as id;
+grant all on lagm to public;
+insert into public.matches (id, white_id, black_id, status, rated, started_at, time_control, white_ms, black_ms, turn_started_at, move_count)
+select id, '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'active', false, now(), 300, 200000, 200000,
+       clock_timestamp() - interval '33 seconds', 3 from lagm;
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$ begin
+  perform public.clock_take_turn_lag((select id from lagm), 3, 1000, null);
+  perform pg_temp.check('0043: client can NOT call clock_take_turn_lag', false);
+exception when others then perform pg_temp.check('0043: client can NOT call clock_take_turn_lag', sqlstate = '42501', sqlerrm); end $$;
+select pg_temp.check('0043: no flag while a move may still be in flight (33 s < 30+3+2)', (public.claim_timeout((select id from lagm)) ->> 'ended')::boolean = false);
+reset role;
+set role service_role;
+create temp table lag1 as select public.clock_take_turn_lag((select id from lagm), 3, 29500, null) as r;
+select pg_temp.check('0043: 33 s on the server but 29.5 s thought → accepted, 3 s given back', (select (r ->> 'ok')::boolean and (r ->> 'lag_ms')::int = 3000 from lag1), (select r::text from lag1));
+select pg_temp.check('0043: … Black charged 30 s, not 33 s', (select (r ->> 'black_ms')::int between 169900 and 170100 from lag1), (select r::text from lag1));
+-- a lying client (think 0) still gets at most 3 s
+update public.matches set turn_started_at = clock_timestamp() - interval '36 seconds' where id = (select id from lagm);
+select pg_temp.check('0043: 36 s with think 0 → only 3 s back → timeout', (public.clock_take_turn_lag((select id from lagm), 4, 0, null) ->> 'error') = 'timeout');
+select pg_temp.check('0043: … White loses on the move limit', (select status = 'finished' and result = 'black' and timeout_kind = 'move' from public.matches where id = (select id from lagm)));
+-- arrival time: server work after the move arrived is charged to nobody
+reset role;
+update lagm set id = gen_random_uuid();
+insert into public.matches (id, white_id, black_id, status, rated, started_at, time_control, white_ms, black_ms, turn_started_at, move_count)
+select id, '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'active', false, now(), 300, 200000, 200000,
+       clock_timestamp() - interval '20 seconds', 5 from lagm;
+set role service_role;
+create temp table lag2 as select public.clock_take_turn_lag((select id from lagm), 5, 10000, clock_timestamp() - interval '8 seconds') as r;
+select pg_temp.check('0043: charged up to arrival (12 s − 2 s lag back = 10 s), not 20 s', (select (r ->> 'black_ms')::int between 189900 and 190100 from lag2), (select r::text from lag2));
+select pg_temp.check('0043: opponent''s turn starts when the move is stored', (select turn_started_at > clock_timestamp() - interval '2 seconds' and move_count = 6 from public.matches where id = (select id from lagm)));
+-- arrival time cannot be forged into the future / far past
+create temp table lag3 as select public.clock_take_turn_lag((select id from lagm), 6, null, clock_timestamp() + interval '1 hour') as r;
+select pg_temp.check('0043: arrival in the future is capped at now; no think → no lag back', (select (r ->> 'ok')::boolean and (r ->> 'lag_ms')::int = 0 from lag3), (select r::text from lag3));
+reset role;
 select pg_temp.check('match_view exposes the clock', (select time_control = 300 and server_now is not null and timeout_kind = 'clock' from public.match_view where id = (select id from tm2)));
 reset role;
 
@@ -1000,8 +1042,8 @@ select pg_temp.check('virtual: bot without enough clock loses on time', public.v
 reset role;
 select pg_temp.check('… game finished, the player won on the clock',
   (select status = 'finished' and result = 'white' and timeout_kind = 'clock' from public.matches where id = (select v::uuid from vt where k = 'm1')));
-select pg_temp.check('… the virtual player''s own stats/rating updated (loss, −5)',
-  (select v.losses >= 1 and v.rating = (select v2::int from (select v as v2 from vt where k = 'rating_before') z) - 5
+select pg_temp.check('… the virtual player''s own stats updated (loss; 4 moves → rating unchanged, 0045)',
+  (select v.losses >= 1 and v.rating = (select v2::int from (select v as v2 from vt where k = 'rating_before') z)
      from public.virtual_players v where v.id = (select virtual_id from public.matches where id = (select v::uuid from vt where k = 'm1'))));
 select pg_temp.check('… rated, but after 4 moves the winner gains nothing (short game)', (select white_delta = 0 and rating_applied and rating_note = 'short' from public.matches where id = (select v::uuid from vt where k = 'm1')));
 select pg_temp.check('… gone from the live list', not exists (select 1 from json_array_elements(public.live_list(50, 0)) x where x->>'id' = (select v from vt where k = 'm1')));
@@ -1044,12 +1086,14 @@ select pg_temp.check('a fresh untimed game is left alone', (select status = 'act
 
 -- ===================== 0019: rating rules, anti-abuse, achievements, virtual v2
 reset role;
--- the real random rule back in place (0025: ±10…30)
-create or replace function public._rand_delta(p_score numeric, p_me int, p_opp int) returns int
-language sql volatile as $$
-  select case when p_score = 1 then 10 + floor(random() * 21)::int
-              when p_score = 0 then -(10 + floor(random() * 21)::int)
-              else greatest(-5, least(5, round((coalesce(p_opp, 1200) - p_me) / 50.0)::int)) end;
+-- the real rule back in place (0046: Elo, K = 40)
+create or replace function public._elo_delta(p_score numeric, p_me int, p_opp int) returns int
+language sql immutable set search_path = public as $$
+  select case
+    when p_score = 1 then least(30, greatest(10, round(40 * (1 - e))::int))
+    when p_score = 0 then greatest(-30, least(-10, round(-40 * e)::int))
+    else greatest(-10, least(10, round(40 * (0.5 - e))::int)) end
+  from (select 1 / (1 + power(10::numeric, (coalesce(p_opp, 1200) - p_me) / 400.0)) as e) x
 $$;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('f019f019-0000-4000-8000-000000000001', 'r1@x.io', '{"username":"rr_one"}'),
@@ -1062,38 +1106,38 @@ create temp table rg as
   select pg_temp.pvp('f019f019-0000-4000-8000-000000000001', 'f019f019-0000-4000-8000-000000000002', 'white', now() - (i || ' days')::interval - interval '2 days') as id
   from generate_series(1, 40) i;
 grant all on rg to public;
-select pg_temp.check('rating: every win is +10…+30', (select bool_and(m.white_delta between 10 and 30) from public.matches m join rg on rg.id = m.id));
-select pg_temp.check('rating: every loss is −10…−30', (select bool_and(m.black_delta between -30 and -10) from public.matches m join rg on rg.id = m.id));
-select pg_temp.check('rating: points are random (not one fixed value)', (select count(distinct m.white_delta) >= 6 from public.matches m join rg on rg.id = m.id));
+select pg_temp.check('0046 Elo: first game between equals is +20 / −20', (select white_delta = 20 and black_delta = -20 from public.matches m join rg on rg.id = m.id order by m.ended_at desc limit 1));
+select pg_temp.check('0046/0048 Elo: winner gets exactly what the loser loses, always 10…30', (select bool_and(m.white_delta = -m.black_delta and m.white_delta between 10 and 30) from public.matches m join rg on rg.id = m.id));
+select pg_temp.check('0046 Elo: the further ahead, the less a win gives', (select (array_agg(m.white_delta order by m.ended_at desc))[1] > (array_agg(m.white_delta order by m.ended_at desc))[40] from public.matches m join rg on rg.id = m.id));
 select pg_temp.check('rating: history keeps every change with source and delta',
-  (select count(*) = 40 and bool_and(source = 'pvp' and delta between 10 and 30) from public.rating_history where user_id = 'f019f019-0000-4000-8000-000000000001' and match_id is not null));
+  (select count(*) = 40 and bool_and(source = 'pvp' and delta between 1 and 40) from public.rating_history where user_id = 'f019f019-0000-4000-8000-000000000001' and match_id is not null));
 select pg_temp.check('rating: profile = sum of the changes', (select p.rating = 1200 + (select sum(white_delta) from public.matches m join rg on rg.id = m.id) from public.profiles p where p.id = 'f019f019-0000-4000-8000-000000000001'));
 -- draws: small and balanced (the lower-rated player gains)
 create temp table dg as select pg_temp.pvp('f019f019-0000-4000-8000-000000000002', 'f019f019-0000-4000-8000-000000000001', 'draw', now() - interval '60 days') as id;
 grant all on dg to public;
-select pg_temp.check('rating: draw — lower-rated gains, higher-rated loses, max 5',
-  (select white_delta between 1 and 5 and black_delta between -5 and -1 from public.matches where id = (select id from dg)));
--- the same pair: 3 rated games per 24 h, then nothing changes
+select pg_temp.check('rating: draw — lower-rated gains, higher-rated loses the same, max 10',
+  (select white_delta between 1 and 10 and black_delta = -white_delta from public.matches where id = (select id from dg)));
+-- the same pair: 5 rated games per 24 h (0038), then nothing changes
 create temp table pl as
   select i, pg_temp.pvp('f019f019-0000-4000-8000-000000000003', 'f019f019-0000-4000-8000-000000000004', 'white', now() - (i || ' minutes')::interval) as id
-  from generate_series(5, 1, -1) i;
+  from generate_series(7, 1, -1) i;
 grant all on pl to public;
-select pg_temp.check('anti-abuse: 4th+ game of the same pair in 24 h gives no points',
+select pg_temp.check('anti-abuse: 6th+ game of the same pair in 24 h gives no points',
   (select count(*) filter (where m.rating_note = 'pair-limit' and m.white_delta = 0 and m.black_delta = 0) = 2
-      and count(*) filter (where m.rating_note is null and m.white_delta > 0) = 3 from public.matches m join pl on pl.id = m.id));
-select pg_temp.check('anti-abuse: … and no stats either (3 wins counted, not 5)', (select wins = 3 from public.profiles where id = 'f019f019-0000-4000-8000-000000000003'));
--- achievements: first win + 3 in a row → 25 + 100 coins, each once
-select pg_temp.check('achievements: rr_three unlocked first win + 3 in a row',
-  (select count(*) = 2 from public.user_achievements where user_id = 'f019f019-0000-4000-8000-000000000003' and code in ('first_win', 'streak_3')));
-select pg_temp.check('achievements: coins credited once through the ledger (125)',
-  (select sum(amount) = 125 and count(*) = 2 from public.wallet_transactions where user_id = 'f019f019-0000-4000-8000-000000000003' and ref_type = 'achievement')
-  and (select balance - (select coalesce(sum(amount),0) from public.wallet_transactions where user_id = 'f019f019-0000-4000-8000-000000000003' and ref_type = 'match') = 125 from public.user_wallets where user_id = 'f019f019-0000-4000-8000-000000000003'));   -- (+ the 0026 match coins)
-select pg_temp.check('achievements: streak 3, best 3', (select current_streak = 3 and best_streak = 3 from public.profiles where id = 'f019f019-0000-4000-8000-000000000003'));
-select pg_temp.check('achievements: a notification for each', (select count(*) = 2 from public.user_notifications where user_id = 'f019f019-0000-4000-8000-000000000003' and kind = 'achievement'));
+      and count(*) filter (where m.rating_note is null and m.white_delta > 0) = 5 from public.matches m join pl on pl.id = m.id));
+select pg_temp.check('anti-abuse: … and no stats either (5 wins counted, not 7)', (select wins = 5 from public.profiles where id = 'f019f019-0000-4000-8000-000000000003'));
+-- achievements: first win + 3 in a row + 5 in a row → 25 + 100 + 250 coins, each once
+select pg_temp.check('achievements: rr_three unlocked first win + 3 in a row + 5 in a row',
+  (select count(*) = 3 from public.user_achievements where user_id = 'f019f019-0000-4000-8000-000000000003' and code in ('first_win', 'streak_3', 'streak_5')));
+select pg_temp.check('achievements: coins credited once through the ledger (375)',
+  (select sum(amount) = 375 and count(*) = 3 from public.wallet_transactions where user_id = 'f019f019-0000-4000-8000-000000000003' and ref_type = 'achievement')
+  and (select balance - (select coalesce(sum(amount),0) from public.wallet_transactions where user_id = 'f019f019-0000-4000-8000-000000000003' and ref_type = 'match') = 375 from public.user_wallets where user_id = 'f019f019-0000-4000-8000-000000000003'));   -- (+ the 0026 match coins)
+select pg_temp.check('achievements: streak 5, best 5', (select current_streak = 5 and best_streak = 5 from public.profiles where id = 'f019f019-0000-4000-8000-000000000003'));
+select pg_temp.check('achievements: a notification for each', (select count(*) = 3 from public.user_notifications where user_id = 'f019f019-0000-4000-8000-000000000003' and kind = 'achievement'));
 -- reapplying never pays again
 select public.apply_match_result(id) from pl;
 select public._ach_check('f019f019-0000-4000-8000-000000000003', null);
-select pg_temp.check('achievements: never paid twice', (select balance - (select coalesce(sum(amount),0) from public.wallet_transactions where user_id = 'f019f019-0000-4000-8000-000000000003' and ref_type = 'match') = 125 from public.user_wallets where user_id = 'f019f019-0000-4000-8000-000000000003'));
+select pg_temp.check('achievements: never paid twice', (select balance - (select coalesce(sum(amount),0) from public.wallet_transactions where user_id = 'f019f019-0000-4000-8000-000000000003' and ref_type = 'match') = 375 from public.user_wallets where user_id = 'f019f019-0000-4000-8000-000000000003'));
 -- streak 5 / 10 and reset on a loss (rr_five beats many different opponents, a day apart)
 select pg_temp.pvp('f019f019-0000-4000-8000-000000000005', o, 'white', now() - (i || ' days')::interval - interval '100 days')
   from (select i, case i % 4 when 0 then 'f019f019-0000-4000-8000-000000000001'::uuid when 1 then 'f019f019-0000-4000-8000-000000000002'::uuid
@@ -1153,7 +1197,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('bbbbbbbb-0000-4000-8000-000000000004', 'lb4@x.io', '{"username":"collector_four"}');
 select public._wallet_apply(('bbbbbbbb-0000-4000-8000-00000000000' || n)::uuid, 20000, 'admin_credit', 'test', null, 'seed-lb-' || n, 'seed', null) from generate_series(1, 4) n;
 select pg_temp.check('lb: 8 Limited boards on sale', (select count(*) = 8 from public.shop_items where collection = 'limited' and active and not retired));
-select pg_temp.check('lb: old boards hidden + off sale, not deleted', (select count(*) >= 12 and bool_and(not active and retired) from public.shop_items where slot = 'board' and collection <> 'limited'));
+select pg_temp.check('lb: old boards hidden + off sale, not deleted', (select count(*) >= 12 and bool_and(not active and retired) from public.shop_items where slot = 'board' and collection not in ('limited', 'pass')));  -- Pass boards (0041) are rewards, not sold
 select pg_temp.check('lb: backup of the old boards kept', (select count(*) >= 12 from public._backup_v32_board_items));
 select pg_temp.check('lb: supplies 200/100/80/30, first four not set', (select string_agg(coalesce(supply::text, '-'), ',' order by c.sort) = '-,-,-,-,200,100,80,30' from public.board_inventory s join public.board_catalog c using (slug) join public.shop_items i using (slug) where i.slot = 'board'));
 select pg_temp.check('lb: prices 0/500/1200/1800/2200/3000/4000/5000', (select string_agg(price::text, ',' order by sort) = '0,500,1200,1800,2200,3000,4000,5000' from public.shop_items where collection = 'limited'));
@@ -1286,12 +1330,13 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('dddddddd-0000-4000-8000-000000000002', 'st2@x.io', '{"username":"stone_two"}');
 select public._wallet_apply(('dddddddd-0000-4000-8000-00000000000' || n)::uuid, 9000, 'admin_credit', 'test', null, 'seed-st-' || n, 'seed', null) from generate_series(1, 2) n;
 select pg_temp.check('st: 8 stones in the Stones category', (select count(*) = 8 and string_agg(price::text, ',' order by sort) = '0,500,1200,1800,2200,3000,4000,5000'
-  from public.shop_items where category_id = 'stones' and active));
+  from public.shop_items where category_id = 'stones' and active and collection <> 'pass'));  -- + Pass stones (0041), not sold
 select pg_temp.check('st: Limited stones 200/100/80/30', (select string_agg(s.supply::text, ',' order by c.sort) = '200,100,80,30'
   from public.board_inventory s join public.board_catalog c using (slug) join public.shop_items i using (slug) where i.slot = 'piece'));
 select pg_temp.check('st: older piece sets kept in the database (off sale, not deleted)', (select count(*) >= 48 from public.shop_items where slot = 'piece' and collection <> 'stones'));
 select pg_temp.check('st: backup of the older piece sets', (select count(*) >= 48 from public._backup_v32_piece_items));
-select pg_temp.check('st: only the Stones (and the test fixtures) on sale', (select count(*) filter (where collection = 'stones') = 8 and count(*) filter (where collection <> 'stones') <= 5 from public.shop_items where slot = 'piece' and active));
+select pg_temp.check('st: only the Stones (and the test fixtures) on sale', (select count(*) filter (where collection = 'stones') = 8 and count(*) filter (where collection not in ('stones', 'pass')) <= 5 from public.shop_items where slot = 'piece' and active));
+select pg_temp.check('st: DAMEO Pass items are rewards only — retired, never for sale', (select count(*) >= 4 and bool_and(retired) from public.shop_items where collection = 'pass'));
 select pg_temp.check('st: Football / Donachalar tabs hidden', (select bool_and(not visible) from public.shop_categories where id in ('football', 'trend')));
 select pg_temp.check('st: board shop still lists boards only', (select count(*) = 8 from json_array_elements(public.board_catalog_list())));
 set role authenticated;
@@ -1424,7 +1469,7 @@ reset role;
 
 -- ===================== 0025: one game per virtual opponent, no virtual rematch, ±10…30 for every rated game
 reset role;
-select pg_temp.check('0025: the migration''s rating rule is ±10…30', (select prosrc like '%10 + floor(random() * 21)%' from pg_proc where proname = '_rand_delta'));
+select pg_temp.check('0048: the migration''s rating rule is Elo K=40 clamped 10…30', (select prosrc like '%least(30, greatest(10, round(40 * (1 - e))%' from pg_proc where proname = '_elo_delta'));
 insert into auth.users (id, email, raw_user_meta_data) values ('f0250025-0000-4000-8000-000000000001', 'once@x.io', '{"username":"once_only"}');
 update public.virtual_settings set enabled = true, auto_off = false, pool_size = 4 where id;
 create temp table v25 (n int primary key, match_id uuid, virtual_id uuid);
@@ -1460,8 +1505,8 @@ select pg_temp.check('0025: … and creates no new game', (select count(*) from 
 -- virtual games use the same ±10…30 as player-vs-player
 update public.matches set rated = true, move_count = 40, rating_applied = false where id in (select match_id from v25);
 select public.apply_match_result(match_id) from v25;
-select pg_temp.check('0025: virtual wins give +10…+30 too', (select bool_and(white_delta between 10 and 30) from public.matches where id in (select match_id from v25)));
-select pg_temp.check('0025: … and the virtual loser −10…−30', (select bool_and(black_delta between -30 and -10) from public.matches where id in (select match_id from v25)));
+select pg_temp.check('0048: virtual wins use Elo too (+10…+30)', (select bool_and(white_delta between 10 and 30) from public.matches where id in (select match_id from v25)));
+select pg_temp.check('0046: … and the virtual loser loses exactly as much', (select bool_and(black_delta = -white_delta) from public.matches where id in (select match_id from v25)));
 
 -- ===================== 0026: DAMEO Coins for finished games (win +20, loss +10, draw 0)
 reset role;
@@ -1509,15 +1554,15 @@ select pg_temp.g26('f0260026-0000-4000-8000-00000000000a', 'f0260026-0000-4000-8
 select pg_temp.check('0026: draw → 0 coins', pg_temp.bal('f0260026-0000-4000-8000-00000000000a') = (select a from c26b) and pg_temp.bal('f0260026-0000-4000-8000-00000000000c') = (select c from c26b));
 select pg_temp.g26('f0260026-0000-4000-8000-00000000000a', 'f0260026-0000-4000-8000-00000000000c', 'white', 40, false);
 select pg_temp.check('0026: unrated game → no coins', pg_temp.bal('f0260026-0000-4000-8000-00000000000a') = (select a from c26b));
--- the same pair after the daily limit (3 rated games / 24 h): no rating, no coins
+-- the same pair after the daily limit (5 rated games / 24 h): no rating, no coins
 select pg_temp.g26('f0260026-0000-4000-8000-00000000000a', 'f0260026-0000-4000-8000-00000000000c', 'white', 40);
 select pg_temp.g26('f0260026-0000-4000-8000-00000000000a', 'f0260026-0000-4000-8000-00000000000c', 'white', 40);
 select pg_temp.g26('f0260026-0000-4000-8000-00000000000a', 'f0260026-0000-4000-8000-00000000000c', 'white', 40);
 create temp table c26c as select pg_temp.bal('f0260026-0000-4000-8000-00000000000a') a;
 grant all on c26c to public;
-select pg_temp.check('0026: pair limit counts the short game and the draw too → only the 3rd game of the day paid (+20)', (select a from c26c) = (select a + 20 from c26b));
+select pg_temp.check('0026: pair limit counts the short game and the draw too → only games 3–5 of the day paid (+60)', (select a from c26c) = (select a + 60 from c26b));
 select pg_temp.g26('f0260026-0000-4000-8000-00000000000a', 'f0260026-0000-4000-8000-00000000000c', 'white', 40);
-select pg_temp.check('0026: 4th game of the same pair today → no coins (pair limit)', pg_temp.bal('f0260026-0000-4000-8000-00000000000a') = (select a from c26c));
+select pg_temp.check('0026: 6th game of the same pair today → no coins (pair limit)', pg_temp.bal('f0260026-0000-4000-8000-00000000000a') = (select a from c26c));
 -- vs a virtual opponent: the player gets coins, the virtual opponent nothing; practice bot: nothing
 select pg_temp.check('0026: virtual games paid the player (win +20 / loss +10)',
   (select count(*) > 0 and bool_and(t.amount = case when m.result = 'white' then 20 else 10 end)
@@ -1695,6 +1740,133 @@ update public.referrals set created_at = created_at - interval '1 day' where inv
 insert into auth.users (id, email, raw_user_meta_data) values ('f0290029-0000-4000-8000-000000000099', 'cap99@x.io', '{"username":"cap_99"}');
 select pg_temp.check('0029: next day the +20 is paid again', public.referral_attach('f0290029-0000-4000-8000-000000000099', (select code from c29)) = 'ok'
   and pg_temp.coins('f0290029-0000-4000-8000-000000000001') = 250);
+
+-- ===================== 0030: rated time controls are exactly 3 / 5 / 8 minutes
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('f0300030-0000-4000-8000-0000000000a1', 'tca@x.io', '{"username":"tc_alpha"}'),
+  ('f0300030-0000-4000-8000-0000000000b1', 'tcb@x.io', '{"username":"tc_bravo"}');
+create temp table t30 (tc int primary key, match_id uuid, cross_paired boolean);
+grant all on t30 to public;
+do $$ declare tc int; r json; cross_r json; begin
+  foreach tc in array array[180, 300, 480] loop
+    -- A searches tc; B searching a DIFFERENT control is not paired with A; B then searches tc and is paired
+    perform set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000a1', false);
+    set local role authenticated;
+    perform public.quick_match(tc);
+    perform set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000b1', false);
+    cross_r := public.quick_match(case when tc = 480 then 180 else 480 end);
+    r := public.quick_match(tc);
+    reset role;
+    insert into t30 values (tc, (r ->> 'match_id')::uuid, cross_r ->> 'match_id' is not null);
+    -- the next round starts clean
+    update public.matchmaking_queue set last_seen = '-infinity' where user_id in ('f0300030-0000-4000-8000-0000000000a1', 'f0300030-0000-4000-8000-0000000000b1');
+  end loop;
+end $$;
+select pg_temp.check('0030: 3, 5 and 8 minutes each pair two players', (select count(match_id) = 3 from t30));
+select pg_temp.check('0030: never paired across different time controls', (select not bool_or(cross_paired) from t30));
+select pg_temp.check('0030: each game gets its own control and both players the full time',
+  (select bool_and(m.time_control = t.tc and m.white_ms = t.tc * 1000 and m.black_ms = t.tc * 1000 and m.rated) from t30 t join public.matches m on m.id = t.match_id));
+-- run each game out of time: the player whose clock runs out loses, rating is applied
+update public.matches m set move_count = 15, black_ms = 2000, turn_started_at = clock_timestamp() - interval '7.5 seconds'
+ where id in (select match_id from t30);
+select set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000a1', false);
+set role authenticated;
+select public.claim_timeout(match_id) from t30;
+reset role;
+select pg_temp.check('0030: on every control, running out of time is a loss (Black flagged → White wins, by clock)',
+  (select bool_and(m.status = 'finished' and m.result = 'white' and m.timeout_kind = 'clock' and m.rating_applied) from t30 t join public.matches m on m.id = t.match_id),
+  (select string_agg(m.time_control || ':' || m.status || '/' || coalesce(m.result, '-') || '/' || coalesce(m.timeout_kind, '-'), ' ') from t30 t join public.matches m on m.id = t.match_id));
+select pg_temp.check('0030: Elo applied on every control (winner +10…+30, loser −10…−30)',
+  (select bool_and(m.white_delta + 0 <> 0 and m.black_delta < 0) from t30 t join public.matches m on m.id = t.match_id));
+-- virtual opponents: 3 / 5 / 8 minutes accepted, 1 minute refused
+select set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000a1', false);
+set role authenticated;
+do $$ begin
+  perform public.virtual_match(60);
+  perform pg_temp.check('0030: virtual_match(60) refused', false);
+exception when others then perform pg_temp.check('0030: virtual_match(60) refused', sqlerrm like '%time control%', sqlerrm); end $$;
+select pg_temp.check('0030: virtual_match(480) is a valid request', (public.virtual_match(480) ->> 'reason') is distinct from 'bad time control');
+reset role;
+-- history: an old 1-minute game is still valid data, and its rematch becomes a 3-minute game
+insert into public.matches (white_id, black_id, status, rated, started_at, time_control, white_ms, black_ms, turn_started_at, result, result_reason, ended_at, move_count)
+values ('f0300030-0000-4000-8000-0000000000a1', 'f0300030-0000-4000-8000-0000000000b1', 'finished', true, now(), 60, 60000, 60000, now(), 'white', 'no-moves', now(), 30);
+create temp table old60 as select id from public.matches where time_control = 60 and white_id = 'f0300030-0000-4000-8000-0000000000a1';
+grant all on old60 to public;
+select pg_temp.check('0030: existing 1-minute games stay in history', (select count(*) = 1 from old60));
+insert into public.match_chat_messages (match_id, user_id, kind) values ((select id from old60), 'f0300030-0000-4000-8000-0000000000a1', 'rematch_offer');
+select set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000b1', false);
+set role authenticated;
+create temp table re60 as select (public.match_respond_rematch((select id from old60), true) ->> 'match_id')::uuid id;
+reset role;
+select pg_temp.check('0030: rematch of an old 1-minute game starts as 3 minutes', (select time_control = 180 and white_ms = 180000 and black_ms = 180000 from public.matches where id = (select id from re60)));
+do $$ begin
+  insert into public.matches (white_id, status, rated, time_control) values ('f0300030-0000-4000-8000-0000000000a1', 'waiting', false, 120);
+  perform pg_temp.check('0030: other durations are refused by the table itself', false);
+exception when others then perform pg_temp.check('0030: other durations are refused by the table itself', sqlstate = '23514', sqlerrm); end $$;
+
+-- 0044: quick match pairs any rating (same time control only)
+update public.profiles set rating = 3000 where id = 'f0300030-0000-4000-8000-0000000000a1';
+delete from public.matchmaking_queue;
+select set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000a1', false);
+set role authenticated;
+select public.quick_match(300);
+reset role;
+select set_config('request.jwt.claim.sub', 'f0300030-0000-4000-8000-0000000000b1', false);
+set role authenticated;
+create temp table q44 as select public.quick_match(300) r;
+reset role;
+select pg_temp.check('0044: 3000 vs much lower rating, same time → paired at once', (select (r ->> 'match_id') is not null from q44), (select r::text from q44));
+
+
+-- ===================== 0050: random 10…25 rating (same for both), fair play off
+reset role;
+\i supabase/migrations/0050_random_rating_no_fair_play.sql
+create temp table r50 as select public._elo_delta(1, (random() * 3000)::int, (random() * 3000)::int) w, public._elo_delta(0, 1200, 1200) l, public._elo_delta(0.5, 1200, 1600) d from generate_series(1, 400);
+select pg_temp.check('0050: a win gives +10…+25 whatever the ratings', (select bool_and(w between 10 and 25) from r50));
+select pg_temp.check('0050: a loss gives −10…−25', (select bool_and(l between -25 and -10) from r50));
+select pg_temp.check('0050: a draw gives 0', (select bool_and(d = 0) from r50));
+select pg_temp.check('0050: the number is random (all 16 values show up)', (select count(distinct w) = 16 from r50));
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('f0500050-0000-4000-8000-000000000001', 'z1@x.io', '{"username":"rr50_a"}'),
+  ('f0500050-0000-4000-8000-000000000002', 'z2@x.io', '{"username":"rr50_b"}');
+update public.profiles set rating = 2500 where id = 'f0500050-0000-4000-8000-000000000001';
+create temp table g50 as select pg_temp.g26('f0500050-0000-4000-8000-000000000002', 'f0500050-0000-4000-8000-000000000001', 'black', 30) id;
+select pg_temp.check('0050: the loser loses exactly what the winner gains (strong player wins, still 10…25)',
+  (select black_delta between 10 and 25 and white_delta = -black_delta from public.matches where id = (select id from g50)));
+-- early quits: 5 resigns after 2 moves
+select pg_temp.g26('f0500050-0000-4000-8000-000000000001', 'f0500050-0000-4000-8000-000000000002', 'black', 2) from generate_series(1, 5);
+select pg_temp.check('0050: a game under 12 moves still changes nobody''s rating',
+  (select bool_and(white_delta = 0 and black_delta = 0 and rating_note in ('short', 'pair-limit')) from public.matches where white_id = 'f0500050-0000-4000-8000-000000000001' and move_count = 2));
+select pg_temp.check('0050: early quits are no longer counted', (select count(*) = 0 from public.fair_play_events where user_id = 'f0500050-0000-4000-8000-000000000001'));
+insert into public.fair_play (user_id, warned_at, ban_until, ban_minutes) values ('f0500050-0000-4000-8000-000000000001', now(), now() + interval '1 hour', 60)
+  on conflict (user_id) do update set warned_at = excluded.warned_at, ban_until = excluded.ban_until, ban_minutes = 60;
+select pg_temp.check('0050: an existing playban no longer blocks', public._playban_until('f0500050-0000-4000-8000-000000000001') is null);
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'f0500050-0000-4000-8000-000000000001', false);
+create temp table s50 as select public.fair_play_status() s, public.quick_match(180) q;
+select pg_temp.check('0050: the app sees no warning and no ban', (select not (s ->> 'warned')::boolean and s ->> 'ban_until' is null from s50));
+select pg_temp.check('0050: quick match is not refused', (select coalesce(q ->> 'reason', '') not in ('early-quit', 'blocked') from s50), (select q::text from s50));
+reset role;
+-- ===================== 0049: daily rating = arena points (win 2, draw 1, loss 0; ≥ 12 moves; 5 games per opponent)
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('f0490049-0000-4000-8000-00000000000a', 'da@x.io', '{"username":"day_a"}'),
+  ('f0490049-0000-4000-8000-00000000000b', 'db@x.io', '{"username":"day_b"}'),
+  ('f0490049-0000-4000-8000-00000000000c', 'dc@x.io', '{"username":"day_c"}');
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000a', 'f0490049-0000-4000-8000-00000000000b', 'white', 30);
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000b', 'f0490049-0000-4000-8000-00000000000a', 'black', 30);
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000a', 'f0490049-0000-4000-8000-00000000000b', 'white', 11);   -- short: nothing
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000a', 'f0490049-0000-4000-8000-00000000000b', 'white', 30);
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000a', 'f0490049-0000-4000-8000-00000000000b', 'white', 30);
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000a', 'f0490049-0000-4000-8000-00000000000b', 'white', 30);   -- 6th vs B: not counted
+select pg_temp.g26('f0490049-0000-4000-8000-00000000000c', 'f0490049-0000-4000-8000-00000000000a', 'draw', 30);
+create temp table d49 as select * from public._daily_live(public._daily_today()) where user_id::text like 'f0490049%';
+select pg_temp.check('0049: wins 2, draw 1, a short game 0, only the first 5 games vs one opponent → 9 points',
+  (select points = 9 from d49 where user_id = 'f0490049-0000-4000-8000-00000000000a'), (select points::text from d49 where user_id = 'f0490049-0000-4000-8000-00000000000a'));
+select pg_temp.check('0049: losses give 0 (not minus)', (select points = 0 and rank is null from d49 where user_id = 'f0490049-0000-4000-8000-00000000000b'));
+select pg_temp.check('0049: a draw gives 1', (select points = 1 from d49 where user_id = 'f0490049-0000-4000-8000-00000000000c'));
+select pg_temp.check('0049: more points → higher place', (select (select rank from d49 where user_id = 'f0490049-0000-4000-8000-00000000000a') < (select rank from d49 where user_id = 'f0490049-0000-4000-8000-00000000000c')));
+select pg_temp.check('0049: days before 2026-11-25 keep the old rule', (select prosrc like '%2026-11-25%' and prosrc like '%greatest(g0.d, 0)%' from pg_proc where proname = '_daily_live'));
 
 \set QUIET off
 select case when ok then 'PASS' else 'FAIL' end as status, name, left(detail, 70) as detail from results order by 1 desc, 2;

@@ -156,8 +156,6 @@ function ProfileView({ view }: { view: View }) {
 
       <section className={`card pf2-hero ${worn.background ? 'has-pbg' : ''}`}>
         <ProfileBg id={worn.background} />
-        <span className="pf2-cabin" aria-hidden="true" />
-        <span className="pf2-frost" aria-hidden="true" />
         <div className="pf2-top">
           <div className={`pf2-avatar ${worn.frame ? 'has-frame' : ''}`}>
             <PassFrame id={worn.frame} size={worn.frame ? 78 : 84}>

@@ -1,8 +1,7 @@
 import { db } from './supabase.ts';
-import { botUsername, tg } from './telegram.ts';
+import { botUsername, DAMEO_BOT, tg } from './telegram.ts';
 
-/** The bot that hosts the Mini App (read from Telegram at sign-in; @Dameo_game). */
-export const DAMEO_BOT = 'Dameo_game';
+export { DAMEO_BOT };
 
 export interface ReferralFriend {
   username: string;
@@ -38,7 +37,7 @@ export async function referralOverview(): Promise<ReferralOverview> {
 
 /** Telegram Mini App deep link — the only way a referral works (no web URL). */
 export function referralLink(code: string): string {
-  return `https://t.me/${botUsername() || DAMEO_BOT}?startapp=ref_${code}`;
+  return `https://t.me/${botUsername() || DAMEO_BOT}?start=ref_${code}`;
 }
 
 /** "ref_<CODE>" from the Telegram launch (start_param), or null. */

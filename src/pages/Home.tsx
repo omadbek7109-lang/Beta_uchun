@@ -1,4 +1,4 @@
-import { LuArrowRight, LuBot, LuChartColumn, LuFlame, LuGift, LuGraduationCap, LuStar, LuTrophy, LuUsers, LuZap, LuMessagesSquare } from 'react-icons/lu';
+import { LuArrowRight, LuBot, LuChartColumn, LuFlame, LuGift, LuGraduationCap, LuStar, LuTrophy, LuUsers, LuZap } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { levelOf } from '../services/levels.ts';
@@ -10,7 +10,6 @@ import { useI18n } from '../i18n/index.tsx';
 import { backendConfigured } from '../services/config.ts';
 import { demoLiveMatches } from '../services/demoData.ts';
 import { fetchLeaderboard } from '../services/leaderboard.ts';
-import { onlineCount } from '../services/arenaChat.ts';
 import { Link } from '../router.tsx';
 import { MissionsHomeCard } from './Missions.tsx';
 import { PassHomeCard } from './Pass.tsx';
@@ -38,7 +37,6 @@ export function Home() {
   const lv = levelOf(me?.rating ?? 1200);
   const firstLive = (live.data ?? [])[0];
 
-  const chatOnline = onlineCount();
   return (
     <div className="page page-home">
       <PromoCarousel />
@@ -112,19 +110,6 @@ export function Home() {
           <span>{t('home.qPractice')}</span>
         </Link>
       </nav>
-
-      <Link to="/chat" className="arena-chat-card">
-        <span className="arena-chat-ico" aria-hidden="true">
-          <LuMessagesSquare />
-        </span>
-        <span className="arena-chat-text">
-          <span className="arena-chat-title">
-            {t('home.chatTitle')} <span className="arena-chat-on"><span className="dot dot-on" /> {t('achat.online', { n: chatOnline })}</span>
-          </span>
-          <span className="arena-chat-sub">{t('home.chatSub')}</span>
-        </span>
-        <LuArrowRight className="arena-chat-go" aria-hidden="true" />
-      </Link>
 
       <PassHomeCard />
       <MissionsHomeCard />

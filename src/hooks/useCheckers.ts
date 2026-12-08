@@ -4,8 +4,6 @@ import { requestBotMove, requestHint } from '../bot/botClient.ts';
 import { colorOf, initialBoard, initialState, legalMoves, playMove, resign as resignState, agreeDraw, type Color, type GameState, type Move } from '../engine/index.ts';
 import type { TKey } from '../i18n/index.tsx';
 import { haptic } from '../services/telegram.ts';
-import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
-import { fxOf } from '../services/skins.ts';
 
 export type GameKind = 'bot' | 'practice' | 'local' | 'demo-rated' | 'online';
 
@@ -41,9 +39,9 @@ export function useCheckers(cfg: GameConfig, hooks: { onHumanMove?: (m: Move) =>
   const [prefix, setPrefix] = useState<number[]>([]);
   const [message, setMessage] = useState<UiMessage | null>(null);
   const [thinking, setThinking] = useState(false);
-  const [hint, setHint] = useState<{ from: number; to: number } | null>(null);
+  const [hint, setHint] = useState<{ from: number; to: number; path: number[] } | null>(null);
   const [shake, setShake] = useState(0);
-  const [lastMove, setLastMove] = useState<{ from: number; to: number } | null>(null);
+  const [lastMove, setLastMove] = useState<{ from: number; to: number; path: number[] } | null>(null);
   const undoStack = useRef<Snapshot[]>([]);
   const token = useRef(0); // invalidates in-flight bot moves on restart / unmount
   const gameRef = useRef(game);
@@ -79,30 +77,22 @@ export function useCheckers(cfg: GameConfig, hooks: { onHumanMove?: (m: Move) =>
     setSelected(null);
     setPrefix([]);
     setHint(null);
-    setLastMove({ from, to: out.move.to });
+    setLastMove({ from, to: out.move.to, path: out.move.path });
     setMessage(null);
     haptic(out.move.captures.length > 0 ? 'capture' : 'move');
     return true;
   }, []);
 
   /* ------------------------------ bot ------------------------------ */
-  // the bot waits until the player's move effect / combo has played out (a reply would cut it short)
-  const cos = useCosmetics();
-  const fxKind = cos?.equipped.effect ? fxOf(cos.equipped.effect.style) : null;
-  const fxRef = useRef(fxKind);
-  fxRef.current = fxKind;
   useEffect(() => {
     if (!botEnabled || !playing || game.turn !== botColor) return;
     const my = ++token.current;
     setThinking(true);
     const started = Date.now();
-    const lastRec = game.history[game.history.length - 1];
-    const fx = fxRef.current;
-    const fxMs = fx === 'frostp' ? 2600 : fx === 'frost' ? 2100 : fx ? 1300 : 520;
-    const comboMs = lastRec && lastRec.captures.length >= 2 ? lastRec.captures.length * 800 + 1600 : 0;
-    const minWait = lastRec ? Math.max(fxMs, comboMs) : 520;
     requestBotMove(game, cfg.difficulty ?? 'medium').then((m) => {
-      const wait = Math.max(0, minWait - (Date.now() - started)); // never instant: lets the player see the move and its effect
+      // never instant: lets the player see the move (a capture plays hop by hop on the board, ~0.36 s per hop)
+      const hops = game.history.length ? game.history[game.history.length - 1].path.length : 1;
+      const wait = Math.max(0, 520 + 360 * (hops - 1) - (Date.now() - started));
       window.setTimeout(() => {
         if (token.current !== my) return;
         setThinking(false);

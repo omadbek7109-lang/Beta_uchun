@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuBot, LuBookMarked, LuCheck, LuClock, LuCopy, LuLayers, LuSend, LuGraduationCap, LuLoader, LuLink, LuSwords, LuTrophy, LuUsers, LuWifiOff, LuBookOpen, LuZap } from 'react-icons/lu';
+import { LuBot, LuCheck, LuCopy, LuSend, LuGraduationCap, LuLoader, LuLink, LuSwords, LuUsers, LuWifiOff, LuBookOpen } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { Difficulty } from '../bot/ai.ts';
 import { Avatar } from '../components/Avatar.tsx';
@@ -9,21 +9,19 @@ import { SignInPrompt } from '../components/ui.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { backendConfigured } from '../services/config.ts';
-import { DEMO_PLAYERS, isOnline } from '../services/demoData.ts';
-import { DEFAULT_TIME_CONTROL, TIME_CONTROLS, type TimeControl } from '../services/clock.ts';
-import { cancelQuickMatch, createRoom, joinRoom, quickMatch, startBotMatch, watchPairing } from '../services/online.ts';
-import { inTelegram, shareRoomInTelegram } from '../services/telegram.ts';
+import { DEMO_PLAYERS } from '../services/demoData.ts';
+import { cancelQuickMatch, createRoom, joinRoom, myOpenGame, quickMatch, startBotMatch, watchPairing } from '../services/online.ts';
+import { inTelegram, roomInviteLink, shareRoomInTelegram } from '../services/telegram.ts';
 import { LiveQuickPanel } from '../components/Lobby.tsx';
 import type { Player } from '../types/models.ts';
 
 type PanelId = 'quick' | 'friends' | 'bot' | 'practice';
 
-// v5 tiles: a short subtitle and a picture each (boards/play/*.svg)
 const MODES: Array<{ id: PanelId; icon: typeof LuSwords; title: TKey; desc: TKey }> = [
-  { id: 'quick', icon: LuSwords, title: 'mode.quick', desc: 'play.tile.quick' },
-  { id: 'friends', icon: LuUsers, title: 'mode.friendsPlay', desc: 'play.tile.friends' },
-  { id: 'bot', icon: LuBot, title: 'mode.bot', desc: 'play.tile.bot' },
-  { id: 'practice', icon: LuGraduationCap, title: 'mode.practice', desc: 'play.tile.practice' },
+  { id: 'quick', icon: LuSwords, title: 'mode.quick', desc: 'mode.quickDesc' },
+  { id: 'friends', icon: LuUsers, title: 'mode.friends', desc: 'mode.friendsDesc' },
+  { id: 'bot', icon: LuBot, title: 'mode.bot', desc: 'mode.botDesc' },
+  { id: 'practice', icon: LuGraduationCap, title: 'mode.practice', desc: 'mode.practiceDesc' },
 ];
 
 export function Play() {
@@ -63,7 +61,7 @@ export function Play() {
           {MODES.map((m) => {
             const Icon = m.icon;
             return (
-              <button key={m.id} role="tab" aria-selected={panel === m.id} className={`mode-tab mode-tab-${m.id} ${panel === m.id ? 'mode-tab-active' : ''}`} onClick={() => {
+              <button key={m.id} role="tab" aria-selected={panel === m.id} className={`mode-tab ${panel === m.id ? 'mode-tab-active' : ''}`} onClick={() => {
                   picked.current = true;
                   setPanel(m.id);
                   if (m.id === 'quick') setQuickStart((n) => n + 1);
@@ -75,12 +73,6 @@ export function Play() {
                   <span className="mode-title">{t(m.title)}</span>
                   <span className="mode-desc">{t(m.desc)}</span>
                 </span>
-                <span className="mode-art" aria-hidden="true" />
-                {m.id === 'quick' && (
-                  <span className="mode-zap" aria-hidden="true">
-                    <LuZap />
-                  </span>
-                )}
               </button>
             );
           })}
@@ -91,39 +83,9 @@ export function Play() {
           {panel === 'bot' && <BotPanel practice={false} />}
           {panel === 'practice' && <BotPanel practice />}
         </div>
-        {panel === 'quick' && !backendConfigured && <DemoSearchers />}
       </div>
       <RulesDialog open={rules} onClose={() => setRules(false)} />
     </div>
-  );
-}
-
-/** v5 "who is searching" card (demo numbers; the live lobby shows the real ones) */
-function DemoSearchers() {
-  const { t, num } = useI18n();
-  const on = DEMO_PLAYERS.filter((p) => isOnline(p));
-  return (
-    <section className="card qp-searchers" aria-label={t('play.searchers')}>
-      <div className="qp-searchers-head">
-        <LuUsers aria-hidden="true" />
-        <h3>{t('play.searchers')}</h3>
-        <span className="qp-faces">
-          {on.slice(0, 3).map((p) => (
-            <Avatar key={p.id} name={p.username} seed={p.avatar} size={26} />
-          ))}
-          {on.length > 3 && <span className="qp-more">+{on.length - 3}</span>}
-        </span>
-      </div>
-      <div className="qp-searchers-row">
-        <span>
-          <span className="dot dot-on" /> {num(on.length)} {t('lobby.online')}
-        </span>
-        <span>
-          <LuUsers aria-hidden="true" /> 0 {t('lobby.searching')}
-        </span>
-        <span className="qp-pulse" aria-hidden="true" />
-      </div>
-    </section>
   );
 }
 
@@ -142,7 +104,6 @@ function QuickPanel({ autoStart = 0 }: { autoStart?: number }) {
   const { toast } = useToast();
   const [state, setState] = useState<'idle' | 'searching' | 'found'>('idle');
   const [opp, setOpp] = useState<Player | null>(null);
-  const [tc, setTc] = useState<TimeControl>(DEFAULT_TIME_CONTROL);
   const botFallback = false;
   const cancelled = useRef(false);
   const stopWatch = useRef<() => void>(() => {});
@@ -182,11 +143,9 @@ function QuickPanel({ autoStart = 0 }: { autoStart?: number }) {
     setOpp(null);
   };
 
-  const online = DEMO_PLAYERS.filter((p) => isOnline(p)).length + 1;
-
   return (
     <div className="pp">
-      <QuickHead online={online} />
+      <p className="pp-desc">{t('mode.quickDesc')}</p>
       {mode === 'demo' && (
         <span className="pp-chip">
           <LuWifiOff /> {t('quick.demoChip')}
@@ -194,10 +153,9 @@ function QuickPanel({ autoStart = 0 }: { autoStart?: number }) {
       )}
       <div className="match-stage" aria-live="polite">
         {state === 'idle' && (
-          <>
-            <TimeCards value={tc} onPick={(n) => { setTc(n); startDemo(); }} />
-            <QuickRules />
-          </>
+          <button className="btn btn-primary btn-lg btn-block" onClick={startDemo}>
+            <LuSwords /> {t('quick.startDemo')}
+          </button>
         )}
         {state === 'searching' && (
           <div className="searching">
@@ -241,82 +199,6 @@ function QuickPanel({ autoStart = 0 }: { autoStart?: number }) {
   );
 }
 
-
-/** v5 quick-match header: swords, title, "60 s" line and an online pill */
-export function QuickHead({ online }: { online: number | null }) {
-  const { t, num } = useI18n();
-  return (
-    <div className="qp-head">
-      <LuSwords className="qp-head-ico" aria-hidden="true" />
-      <div className="qp-head-text">
-        <h2 className="qp-title">{t('mode.quick')}</h2>
-        <p className="qp-sub">{t('play.quickSub')}</p>
-      </div>
-      {online !== null && (
-        <span className="qp-online">
-          <span className="dot dot-on" /> {t('play.onlineN', { n: num(online) })}
-        </span>
-      )}
-    </div>
-  );
-}
-
-/** v5 time cards: 3 / 5 / 8 minutes, the chosen one ticked; a tap starts the search */
-export function TimeCards({ value, onPick }: { value: TimeControl; onPick: (n: TimeControl) => void }) {
-  const { t } = useI18n();
-  return (
-    <div className="qp-time">
-      <p className="qp-time-title">
-        <LuClock aria-hidden="true" /> {t('play.pickTime')}
-      </p>
-      <div className="tc-options qp-tc" role="group" aria-label={t('play.pickTime')}>
-        {TIME_CONTROLS.map((n) => (
-          <button key={n} type="button" className={`tc-option ${n === value ? 'tc-last' : ''}`} onClick={() => onPick(n)}>
-            {n === value && (
-              <span className="qp-tick" aria-hidden="true">
-                <LuCheck />
-              </span>
-            )}
-            <LuClock />
-            <strong>{n / 60}</strong>
-            <span>{t('tc.minLabel')}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** v5 rules row: 30 s per move · rated · fair play */
-export function QuickRules() {
-  const { t } = useI18n();
-  return (
-    <ul className="qp-rules">
-      <li>
-        <LuLayers aria-hidden="true" />
-        <span>
-          {t('play.rule.move')}
-          <b>{t('play.rule.moveV')}</b>
-        </span>
-      </li>
-      <li>
-        <LuTrophy aria-hidden="true" />
-        <span>
-          {t('play.rule.rated')}
-          <b>{t('play.rule.ratedV')}</b>
-        </span>
-      </li>
-      <li>
-        <LuBookMarked aria-hidden="true" />
-        <span>
-          {t('play.rule.fair')}
-          <b>{t('play.rule.fairV')}</b>
-        </span>
-      </li>
-    </ul>
-  );
-}
-
 /* ------------------------------ Friends ------------------------------ */
 
 function FriendsPanel() {
@@ -331,6 +213,28 @@ function FriendsPanel() {
   const stop = useRef<() => void>(() => {});
 
   useEffect(() => () => stop.current(), []);
+
+  // 0062: back after leaving the app (sharing the link in Telegram closes it) — show my waiting room again,
+  // or go into the game if the friend has already joined
+  useEffect(() => {
+    if (mode !== 'live' || !signedIn || !me || route.query.get('join')) return;
+    let alive = true;
+    myOpenGame()
+      .then((g) => {
+        if (!alive || !g) return;
+        if (g.status === 'active') return navigate(`/game?online=${g.match_id}`);
+        if (g.code) {
+          setCode(g.code);
+          stop.current();
+          stop.current = watchPairing(me.id, (id) => navigate(`/game?online=${id}`));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, signedIn, me?.id]);
 
   // Opened from an invitation link (?join=CODE or Telegram startapp): join automatically once signed in.
   const autoJoined = useRef(false);
@@ -385,7 +289,7 @@ function FriendsPanel() {
       setBusy(null);
     }
   };
-  const inviteText = code ? `${t('room.inviteText', { code })} ${window.location.origin}${window.location.pathname}#/play?mode=friends&join=${code}` : '';
+  const inviteText = code ? `${t('room.inviteText', { code })} ${roomInviteLink(code)}` : '';
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(inviteText);

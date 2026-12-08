@@ -1,6 +1,9 @@
 // Edge Function `telegram-bot` (Deno): the bot's chat side.
 //  - POST from Telegram (webhook): answers /start (and /play, /help) with a welcome text + "open the game" button,
 //    and records the chat in bot_subscribers (for admin broadcasts).
+//  - "/start room_<CODE>" (room invitation link t.me/<bot>?start=room_<CODE>): checks that the room exists and is still
+//    waiting, then sends one button that opens the Mini App straight into the room (the app joins it automatically).
+//  - my_chat_member: remembers channels/groups the bot was made admin of (bot_chats) for the gift-orders channel.
 //  - GET ?setup=1: registers this function as the bot's webhook (with a secret header), sets the menu button
 //    and the command list. Safe to call repeatedly; it only points the bot at this same function.
 //  - Telegram Stars payments: answers pre_checkout_query (SQL payment_precheck decides) and, on successful_payment,
@@ -32,7 +35,7 @@ function welcome(lang: string | undefined, name: string) {
   if (lang?.startsWith('en')) {
     return (
       `♟ <b>DAMEO</b> — online checkers\n\n` +
-      `Hi, ${name}! Play friends or the bot, climb the leaderboard and reach Level 10 🏆\n\n` +
+      `Hi, ${name}! Play friends or the bot, climb the leaderboard and reach Level 100 🏆\n\n` +
       `Tap the button below to start 👇\n\n` +
       `━━━━━━━━━━━━\n` +
       `Cheap Premium and Stars: @Flect_starsBot ✨`
@@ -40,7 +43,7 @@ function welcome(lang: string | undefined, name: string) {
   }
   return (
     `♟ <b>DAMEO</b> — onlayn shashka\n\n` +
-    `Salom, ${name}! Do'stlaring yoki bot bilan o'yna, reytingda ko'taril va Level 10 ga yet 🏆\n\n` +
+    `Salom, ${name}! Do'stlaring yoki bot bilan o'yna, reytingda ko'taril va Level 100 ga yet 🏆\n\n` +
     `O'yinni boshlash uchun pastdagi tugmani bosing 👇\n\n` +
     `━━━━━━━━━━━━\n` +
     `Arzon Premium va Stars olish uchun @Flect_starsBot ✨`
@@ -66,7 +69,7 @@ Deno.serve(async (req) => {
     const results = {
       bot: me?.result?.username,
       previous_webhook: current || null,
-      webhook: await tg(token, 'setWebhook', { url: self, secret_token: secret, allowed_updates: ['message', 'pre_checkout_query'], drop_pending_updates: false }),
+      webhook: await tg(token, 'setWebhook', { url: self, secret_token: secret, allowed_updates: ['message', 'pre_checkout_query', 'my_chat_member'], drop_pending_updates: false }),
       menu: await tg(token, 'setChatMenuButton', { menu_button: { type: 'web_app', text: "O'ynash", web_app: { url: WEBAPP_URL } } }),
       commands: await tg(token, 'setMyCommands', { commands: [{ command: 'start', description: "DAMEO — o'yinni ochish" }] }),
       commands_en: await tg(token, 'setMyCommands', { commands: [{ command: 'start', description: 'DAMEO — open the game' }], language_code: 'en' }),
@@ -74,6 +77,11 @@ Deno.serve(async (req) => {
     return Response.json(results);
   }
 
+  if (req.method === 'GET' && url.searchParams.get('me') === '1') {
+    const me = await tg(token, 'getMe', {});
+    const r = me?.result ?? {};
+    return Response.json({ username: r.username, has_main_web_app: r.has_main_web_app ?? null });
+  }
   if (req.method !== 'POST') return new Response('ok');
   if (req.headers.get('x-telegram-bot-api-secret-token') !== secret) return new Response('forbidden', { status: 403 });
 
@@ -102,6 +110,21 @@ Deno.serve(async (req) => {
       error = e ? 'Server error, please try again' : (data as string | null);
     }
     await tg(token, 'answerPreCheckoutQuery', error ? { pre_checkout_query_id: pcq.id, ok: false, error_message: error } : { pre_checkout_query_id: pcq.id, ok: true });
+    return new Response('ok');
+  }
+
+  // ---- the bot was added to / removed from a channel or group: remember it (admin panel picks the orders channel)
+  const mcm = update?.my_chat_member;
+  if (mcm?.chat?.id && mcm.chat.type !== 'private') {
+    const st = mcm.new_chat_member ?? {};
+    await db().rpc('bot_chat_upsert', {
+      p_chat_id: mcm.chat.id,
+      p_title: String(mcm.chat.title ?? mcm.chat.username ?? mcm.chat.id).slice(0, 128),
+      p_username: mcm.chat.username ?? null,
+      p_type: String(mcm.chat.type),
+      p_status: String(st.status ?? ''),
+      p_can_post: st.status === 'administrator' ? (mcm.chat.type === 'channel' ? st.can_post_messages === true : true) : false,
+    });
     return new Response('ok');
   }
 
@@ -168,8 +191,50 @@ Deno.serve(async (req) => {
       .then(() => {}, () => {});
     const name = escapeHtml(from.first_name || from.username || "o'yinchi");
     const lang: string | undefined = from.language_code;
+    const en = lang?.startsWith('en');
+
+    // "/start room_ABC123" (room invitation): check the room, then one button opens the Mini App straight into it
+    const roomCode = /^room_([A-Z0-9]{4,8})$/i.exec(text.split(' ')[1] ?? '')?.[1]?.toUpperCase();
+    if (roomCode) {
+      const { data: room } = await db().from('matches').select('id, status, white_id, black_id').eq('code', roomCode)
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      const { data: owner } = room ? await db().from('profiles').select('username, tg_id').eq('id', room.white_id).maybeSingle() : { data: null };
+      const open = (hash: string, label: string) => ({ text: label, web_app: { url: `${WEBAPP_URL}${hash}` }, style: 'success' });
+      let reply: { text: string; button: Record<string, unknown> };
+      if (room?.status === 'waiting' && owner?.tg_id != null && String(owner.tg_id) === String(msg.chat.id)) {
+        reply = {
+          text: en ? `♟ This is your own room <b>${roomCode}</b>. Waiting for your friend to join…` : `♟ Bu sizning xonangiz: <b>${roomCode}</b>. Do'stingiz qo'shilishini kuting…`,
+          button: open('#/play?mode=friends', en ? '♟ Open the game' : "♟ O'yinni ochish"),
+        };
+      } else if (room?.status === 'waiting') {
+        const who = escapeHtml(owner?.username ?? (en ? 'A friend' : "Do'stingiz"));
+        reply = {
+          text: en
+            ? `♟ <b>${who}</b> invites you to a game of checkers on DAMEO!\n\nRoom: <b>${roomCode}</b>\nTap the button below to join 👇`
+            : `♟ <b>${who}</b> sizni DAMEO'da shashka o'ynashga taklif qildi!\n\nXona: <b>${roomCode}</b>\nQo'shilish uchun pastdagi tugmani bosing 👇`,
+          button: open(`#/play?mode=friends&join=${roomCode}`, en ? '♟ Join the room' : "♟ Xonaga qo'shilish"),
+        };
+      } else {
+        reply = {
+          text: en
+            ? `⚠️ Room <b>${roomCode}</b> is not available: it was not found, or the game has already started or ended.\n\nAsk your friend for a new invitation, or start a game yourself 👇`
+            : `⚠️ <b>${roomCode}</b> xonasi mavjud emas: topilmadi yoki o'yin allaqachon boshlangan/tugagan.\n\nDo'stingizdan yangi taklif so'rang yoki o'zingiz o'yin boshlang 👇`,
+          button: open('#/play?mode=friends', en ? '♟ Open the game' : "♟ O'yinni ochish"),
+        };
+      }
+      const roomMsg = { chat_id: msg.chat.id, text: reply.text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
+      const sentRoom = await tg(token, 'sendMessage', { ...roomMsg, reply_markup: { inline_keyboard: [[reply.button]] } });
+      if (!sentRoom?.ok) {
+        const { style: _s, ...plain } = reply.button;
+        await tg(token, 'sendMessage', { ...roomMsg, reply_markup: { inline_keyboard: [[plain]] } });
+      }
+      return new Response('ok');
+    }
     // "/start join_ABC123" (deep link) opens the game straight into that room
     const param = text.split(' ')[1] ?? '';
+    // "/start ref_CODE" (invite link): remember the code; the Mini App sign-in links the friend (referral_pending)
+    const refStart = /^ref_([A-Za-z2-9]{8})$/.exec(param)?.[1];
+    if (refStart) await db().rpc('referral_pending_set', { p_tg: msg.chat.id, p_code: refStart }).then(() => {}, () => {});
     const appUrl = /^join_[A-Z0-9]{4,8}$/i.test(param) ? `${WEBAPP_URL}#/play?mode=friends&join=${param.slice(5).toUpperCase()}` : WEBAPP_URL;
     // coloured buttons (Bot API `style`): green = play, blue = channel; older apps show them in the default colour
     const buttons = [

@@ -1,11 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import { backendConfigured } from '../services/config.ts';
-import { DEMO_WALLET_EVENT } from '../services/demoWallet.ts';
-import { DEMO_ME, cosmeticsOf, myNotifications, walletMe, type Cosmetic } from '../services/shop.ts';
+import { cosmeticsOf, myNotifications, walletMe, type Cosmetic } from '../services/shop.ts';
 import { fxOf, matchSkin, registerSkins, skinClasses, type Loadout, type Slot } from '../services/skins.ts';
 import { readJSON, writeJSON } from '../services/localStore.ts';
-import { subscribeChanges } from '../services/supabase.ts';
+import { onMyTopic, subscribeChanges, subscribeLive } from '../services/supabase.ts';
 
 /**
  * Player's DAMEO Coins balance + equipped cosmetics, kept in sync with the server:
@@ -28,12 +26,11 @@ interface Ctx {
 }
 const EMPTY: Equip = { piece: null, board: null, effect: null };
 const C = createContext<Ctx | null>(null);
-const CACHE = 'dameobeta.cosmetics';
+const CACHE = 'dameo.cosmetics';
 
 export function CosmeticsProvider({ children }: { children: ReactNode }) {
   const { me, mode, signedIn, notify } = useAuth();
-  // DAMEO BETA (no backend): the on-device test wallet and loadout
-  const uid = !backendConfigured ? DEMO_ME : mode === 'live' && signedIn ? (me?.id ?? null) : null;
+  const uid = mode === 'live' && signedIn ? (me?.id ?? null) : null;
   const [balance, setBalance] = useState<number | null>(null);
   const [equipped, setEq] = useState<Equip>(() => readJSON<Equip>(CACHE, EMPTY));
   const seenNotes = useRef(new Set<number>());
@@ -68,14 +65,6 @@ export function CosmeticsProvider({ children }: { children: ReactNode }) {
         writeJSON(CACHE, next);
       })
       .catch(() => {});
-    if (!backendConfigured) {
-      const onWallet = () => void refreshWallet();
-      window.addEventListener(DEMO_WALLET_EVENT, onWallet);
-      return () => {
-        alive = false;
-        window.removeEventListener(DEMO_WALLET_EVENT, onWallet);
-      };
-    }
     // unread server notifications → bell (once each)
     myNotifications()
       .then((list) => {
@@ -86,20 +75,30 @@ export function CosmeticsProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch(() => {});
-    const sub = subscribeChanges(
-      `public:wallet:${uid}`,
-      [
-        { table: 'user_wallets', event: 'UPDATE', filter: `user_id=eq.${uid}` },
-        { table: 'user_notifications', event: 'INSERT', filter: `user_id=eq.${uid}` },
-      ],
-      (e) => {
-        if (e.table === 'user_wallets') setBalance(Number(e.record.balance));
-        else if (!seenNotes.current.has(e.record.id)) {
-          seenNotes.current.add(e.record.id);
-          notify('system', `${e.record.title}: ${e.record.body}`, String(e.record.kind).startsWith('wallet') ? '/wallet' : undefined);
-        }
-      },
-    );
+    const note = (n: { id: number; title: string; body: string; kind: string }) => {
+      if (seenNotes.current.has(n.id)) return;
+      seenNotes.current.add(n.id);
+      notify('system', `${n.title}: ${n.body}`, String(n.kind).startsWith('wallet') ? '/wallet' : undefined);
+    };
+    const sub = subscribeLive({
+      changes: () =>
+        subscribeChanges(
+          `public:wallet:${uid}`,
+          [
+            { table: 'user_wallets', event: 'UPDATE', filter: `user_id=eq.${uid}` },
+            { table: 'user_notifications', event: 'INSERT', filter: `user_id=eq.${uid}` },
+          ],
+          (e) => {
+            if (e.table === 'user_wallets') setBalance(Number(e.record.balance));
+            else note(e.record);
+          },
+        ),
+      broadcast: () =>
+        onMyTopic((ev, d) => {
+          if (ev === 'wallet' && d?.balance != null) setBalance(Number(d.balance));
+          else if (ev === 'notif' && d?.id) note({ ...d, id: Number(d.id) });
+        }),
+    });
     return () => {
       alive = false;
       sub.close();

@@ -11,7 +11,7 @@ interface ThemeCtx {
 const Ctx = createContext<ThemeCtx | null>(null);
 
 function initialTheme(): Theme {
-  const saved = readString('dameobeta.theme');
+  const saved = readString('dameo.theme');
   if (saved === 'light' || saved === 'dark') return saved;
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
@@ -23,14 +23,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
     setTelegramColors(theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a1020' : '#f3f5fa');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#08061a' : '#f4f1fc');
   }, [theme]);
 
   const setTheme = useCallback((t: Theme) => {
     const root = document.documentElement;
     root.classList.add('theme-anim'); // CSS transition only while switching
     setThemeState(t);
-    writeString('dameobeta.theme', t);
+    writeString('dameo.theme', t);
     window.setTimeout(() => root.classList.remove('theme-anim'), 450);
   }, []);
   const toggle = useCallback(() => setTheme(theme === 'dark' ? 'light' : 'dark'), [theme, setTheme]);

@@ -161,23 +161,3 @@ export function playSound(kind: SoundKind) {
 /** sound for a played move, from the engine's move record */
 export const moveSound = (rec: { captures: number[]; promotes: boolean } | undefined, mine: boolean): SoundKind =>
   !rec ? (mine ? 'move' : 'opponent') : rec.promotes ? 'king' : rec.captures.length > 0 ? 'capture' : mine ? 'move' : 'opponent';
-
-/* ------------------------------------------------------------------ voice lines (Winter Festival bots) */
-let voiceEl: HTMLAudioElement | null = null;
-/** play a short recorded line (mp3); a new line cuts the previous one; follows the sound switch and volume */
-export function playVoice(url: string) {
-  if (!enabled || typeof Audio === 'undefined') return;
-  try {
-    voiceEl?.pause();
-    const a = new Audio(url);
-    a.volume = Math.min(1, volume * 1.15);
-    voiceEl = a;
-    void a.play().catch(() => {});
-  } catch {
-    /* no audio here */
-  }
-}
-export function stopVoice() {
-  voiceEl?.pause();
-  voiceEl = null;
-}

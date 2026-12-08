@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LuCheck, LuChevronRight, LuCoins, LuCrown, LuLayoutGrid, LuLoader, LuPlus, LuShoppingBag, LuSparkles, LuSquare, LuTreePine, LuZap } from 'react-icons/lu';
-import type { IconType } from 'react-icons';
-
-// v5: an icon on every category tab
-const CAT_ICONS: Record<string, IconType> = { newyear: LuTreePine, stones: LuCoins, boards: LuLayoutGrid, animations: LuSparkles, frames: LuSquare };
+import { LuCheck, LuLoader, LuPlus, LuShoppingBag, LuSparkles } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useAuthDialog } from '../components/AuthDialog.tsx';
 import { Modal } from '../components/Modal.tsx';
@@ -16,16 +12,12 @@ import { navigate, useRoute } from '../router.tsx';
 import { FramePicker } from '../components/FramePicker.tsx';
 import { LimitedShop } from '../components/LimitedBoards.tsx';
 import { StonesShop } from '../components/StonesShop.tsx';
+import { GiftShop } from '../components/GiftShop.tsx';
 import { boardStock, limitedStock, coins, equipItem, itemDesc, itemName, newKey, pricingSettings, shopBuy, shopCatalog, type BoardStock, type Catalog, type ShopItem } from '../services/shop.ts';
-import { backendConfigured } from '../services/config.ts';
 import { registerSkins } from '../services/skins.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
-import { useTilt3D } from '../components/Tilt3D.ts';
-import { Avatar } from '../components/Avatar.tsx';
-import { PassFrame, useWorn } from '../components/PassArt.tsx';
-import { equipCosmetic } from '../services/pass/index.ts';
-import { NY_FRAMES } from '../services/newYear.ts';
+import { PASS_EVENT } from '../services/pass/index.ts';
 
 const COLLECTION_ORDER = ['football', 'signature', 'classic', 'girls', 'boys', 'chess', 'trend', 'premium', 'fx'];
 
@@ -42,8 +34,6 @@ export function Shop() {
   const [stock, setStock] = useState<BoardStock[] | null>(null);
   const [stoneStock, setStoneStock] = useState<BoardStock[]>([]);
   const [rate, setRate] = useState(25); // Telegram Stars per 1 000 coins
-  const page = useRef<HTMLDivElement>(null);
-  useTilt3D(page);
 
   const load = async () => {
     try {
@@ -69,7 +59,8 @@ export function Shop() {
   // the Football tab shows the football collection (those sets also stay on the main pieces page)
   // default tab: the server's first category (Toshlar)
   const cat = picked ?? data?.categories[0]?.id ?? 'stones';
-  const items = useMemo(() => (data?.items ?? []).filter((i) => (cat === 'football' ? i.collection === 'football' : i.category_id === cat)), [data, cat]);
+  // DAMEO Pass items (collection 'pass') are not sold: they only come from the Pass and live in the inventory
+  const items = useMemo(() => (data?.items ?? []).filter((i) => i.collection !== 'pass' && (cat === 'football' ? i.collection === 'football' : i.category_id === cat)), [data, cat]);
   const groups = useMemo(() => {
     const m = new Map<string, ShopItem[]>();
     for (const i of items) m.set(i.collection, [...(m.get(i.collection) ?? []), i]);
@@ -79,9 +70,9 @@ export function Shop() {
   // the open item always reflects the latest server state (owned / equipped after a purchase)
   const open = openSlug ? (data?.items.find((i) => i.slug === openSlug) ?? null) : null;
 
-  if (mode !== 'live' && backendConfigured) return <div className="page"><EmptyState title={t('shop.needOnline')} /></div>;
+  if (mode !== 'live') return <div className="page"><EmptyState title={t('shop.needOnline')} /></div>;
   return (
-    <div className="page shop-page shop-3d" ref={page}>
+    <div className="page shop-page">
       <div className="page-head">
         <div>
           <h1 className="h1">
@@ -99,44 +90,23 @@ export function Shop() {
         )}
       </div>
 
-      {!backendConfigured && <p className="beta-note">{t('shop.betaNote')}</p>}
-      {cat === 'newyear' && (
-        <div className="ny-hero" aria-label={t('shop.ny.title')}>
-          <i className="ny-hero-snow" aria-hidden="true" />
-          <strong>❄️ {t('shop.ny.title')}</strong>
-          <span>{t('shop.ny.sub')}</span>
-        </div>
-      )}
-
       <div className="chip-tabs" role="tablist" aria-label={t('shop.categories')}>
         {(data?.categories ?? []).map((c) => (
           <button key={c.id} role="tab" aria-selected={cat === c.id} className={`chip-tab ${cat === c.id ? 'chip-tab-on' : ''}`} onClick={() => setCat(c.id)}>
-            {(() => {
-              const Ico = CAT_ICONS[c.id];
-              return Ico ? <Ico className="chip-tab-ico" aria-hidden="true" /> : null;
-            })()}
-            {(lang === 'uz' ? c.name_uz : c.name_en).replace(/^🎄\s*/, '')}
+            {lang === 'uz' ? c.name_uz : c.name_en}
           </button>
         ))}
+        <button role="tab" aria-selected={cat === 'gifts'} className={`chip-tab chip-tab-gift ${cat === 'gifts' ? 'chip-tab-on' : ''}`} onClick={() => setCat('gifts')}>
+          {t('gift.tab')}
+        </button>
       </div>
-
-      <button type="button" className="shop-premium" onClick={() => navigate('/pass')}>
-        <span className="shop-premium-text">
-          <span className="shop-premium-title">
-            <LuCrown className="pf2-gold" aria-hidden="true" /> {t('shop.premium.title')}
-          </span>
-          <span className="shop-premium-sub">{t('shop.premium.sub')}</span>
-        </span>
-        <span className="shop-premium-art" aria-hidden="true" />
-        <span className="shop-premium-go">
-          {t('shop.premium.go')} <LuChevronRight aria-hidden="true" />
-        </span>
-      </button>
 
       {error && !data ? (
         <ErrorState onRetry={load} />
       ) : !data ? (
         <Spinner />
+      ) : cat === 'gifts' ? (
+        <GiftShop balance={cos?.balance ?? null} onBalance={() => void cos?.refreshWallet()} />
       ) : cat === 'frames' ? (
         <FramePicker variant="shop" />
       ) : cat === 'stones' ? (
@@ -174,22 +144,6 @@ export function Shop() {
             </div>
           </section>
         ))
-      )}
-      {cat === 'newyear' && data && <NyFrames />}
-      {data && data.items.some((i) => i.discount_percent > 0 && !i.owned) && (
-        <section className="shop-group shop-offers" aria-label={t('shop.offers')}>
-          <h2 className="shop-group-title shop-offers-title">
-            <LuZap aria-hidden="true" /> {t('shop.offers')}
-          </h2>
-          <div className="shop-grid">
-            {data.items
-              .filter((i) => i.discount_percent > 0 && !i.owned)
-              .slice(0, 4)
-              .map((i) => (
-                <ItemCard key={i.slug} item={i} equipped={false} onOpen={() => setOpenSlug(i.slug)} />
-              ))}
-          </div>
-        </section>
       )}
       {open && (
         <ItemModal
@@ -277,7 +231,9 @@ function ItemModal({ item, equipped, onClose, onChanged }: { item: ShopItem; equ
     setBusy('equip');
     try {
       await equipItem(item.slot, on ? item.slug : null);
-      cos?.setEquipped(item.slot, on ? { slug: item.slug, style: item.style } : null);
+      // a profile background is not a board/piece skin: the profile reloads what is worn instead
+      if ((item.slot as string) === 'background') window.dispatchEvent(new Event(PASS_EVENT));
+      else cos?.setEquipped(item.slot, on ? { slug: item.slug, style: item.style } : null);
       haptic('move');
       toast('success', t(on ? 'shop.equippedOk' : 'shop.unequippedOk'));
       await onChanged();
@@ -355,48 +311,5 @@ function ItemModal({ item, equipped, onClose, onChanged }: { item: ShopItem; equ
         </div>
       </div>
     </Modal>
-  );
-}
-
-/** New Year avatar frames (beta: everyone owns them) — worn here or in DAMEO Pass → My style. */
-function NyFrames() {
-  const { t, lang } = useI18n();
-  const { me } = useAuth();
-  const worn = useWorn(me?.id);
-  const [busy, setBusy] = useState<string | null>(null);
-  const wear = async (id: string | null) => {
-    setBusy(id ?? 'off');
-    if (await equipCosmetic('frame', id)) haptic('move');
-    setBusy(null);
-  };
-  return (
-    <section className="shop-group ny-frames" aria-label={t('shop.ny.frames')}>
-      <h2 className="shop-group-title">{t('shop.ny.frames')}</h2>
-      <div className="shop-grid">
-        {NY_FRAMES.map((f) => {
-          const on = worn.frame === f.id;
-          return (
-            <div key={f.id} className={`shop-card ny-frame-card rarity-edge-${f.tier === 'free' ? 'rare' : f.tier === 'limited' ? 'mythic' : 'legendary'} ${on ? 'shop-card-on' : ''}`}>
-              <span className="ny-frame-pic">
-                <PassFrame id={f.id} size={86}>
-                  <Avatar name={me?.username ?? 'DAMEO'} seed={me?.avatar} size={86} userId={me?.id} frame={null} />
-                </PassFrame>
-              </span>
-              <span className="shop-card-name">{lang === 'en' ? f.name_en : f.name_uz}</span>
-              <span className={`ny-tier ny-tier-${f.tier}`}>{f.tier === 'free' ? t('shop.free') : f.tier === 'limited' ? '💎 Limited' : 'Premium'}</span>
-              {on ? (
-                <button className="btn btn-secondary btn-sm btn-block" onClick={() => wear(null)} disabled={busy !== null}>
-                  <LuCheck /> {t('shop.unequip')}
-                </button>
-              ) : (
-                <button className="btn btn-primary btn-sm btn-block" onClick={() => wear(f.id)} disabled={busy !== null}>
-                  {busy === f.id ? <LuLoader className="spin" /> : <LuSparkles />} {t('shop.equip')}
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }

@@ -85,7 +85,7 @@ export function everyActive(fn: () => void, ms: number): () => void {
 
 export function setTelegramColors(theme: 'light' | 'dark') {
   if (!tg) return;
-  const bg = theme === 'dark' ? '#0a1020' : '#f2f5fb';
+  const bg = theme === 'dark' ? '#08061a' : '#f4f1fc';
   try {
     tg.setHeaderColor?.(bg);
     tg.setBackgroundColor?.(bg);
@@ -114,7 +114,9 @@ export function startJoinCode(): string | null {
   return m ? m[1].toUpperCase() : null;
 }
 
-const BOT_KEY = 'dameobeta.tg.bot';
+const BOT_KEY = 'dameo.tg.bot';
+/** the DAMEO bot (@Dameo_game); the name Telegram reports at sign-in wins, this is the fallback */
+export const DAMEO_BOT = 'Dameo_game';
 export const botUsername = () => readString(BOT_KEY);
 export const rememberBotUsername = (u: string | null) => u && writeString(BOT_KEY, u);
 
@@ -129,17 +131,20 @@ export function openTelegramUrl(url: string): boolean {
   }
 }
 
-/** Share a room invitation inside Telegram. Returns false when not possible. */
-export function shareRoomInTelegram(code: string, text: string): boolean {
-  const bot = botUsername();
-  if (!tg?.openTelegramLink || !bot) return false;
-  const link = `https://t.me/${bot}?startapp=join_${code}`;
-  tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
-  return true;
+/** Room invitation link: the bot's /start deep link — the bot checks the room and opens the Mini App into it. */
+export function roomInviteLink(code: string): string {
+  return `https://t.me/${botUsername() || DAMEO_BOT}?start=room_${code.toUpperCase()}`;
 }
 
-export function telegramLanguageCode(): string | null {
-  return tg?.initDataUnsafe?.user?.language_code ?? null;
+/** Share a room invitation inside Telegram (pick a chat). Returns false outside Telegram. */
+export function shareRoomInTelegram(code: string, text: string): boolean {
+  if (!tg?.openTelegramLink) return false;
+  try {
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(roomInviteLink(code))}&text=${encodeURIComponent(text)}`);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function telegramLanguage(): 'uz' | 'en' | null {

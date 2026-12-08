@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { IconType } from 'react-icons';
-import { NameEmoji, PassFrame, useWorn } from './PassArt.tsx';
+import { NameEmoji, useWorn } from './PassArt.tsx';
 import {
   LuArchive, LuBackpack, LuBan, LuChevronRight, LuCircleHelp, LuFrame, LuInfo, LuLogIn, LuLogOut,
   LuMessageSquareWarning, LuMoon, LuPlus, LuRadio, LuSettings, LuShieldCheck, LuSun, LuUsers, LuX,
-  LuGift, LuListChecks, LuCrown, LuMessagesSquare } from 'react-icons/lu';
+  LuGift, LuListChecks, LuCrown } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { LANGS, useI18n, type TKey } from '../i18n/index.tsx';
@@ -58,12 +58,10 @@ export function MenuSheet() {
   if (!open) return null;
 
   const live = mode === 'live';
-  // beta runs in demo mode: every local feature works there too, so the menu shows it
   const account = (live && signedIn) || mode === 'demo';
   // quick places — round tiles (8 = two rows; training lives on Home's quick row); the shop, rating and play live in the bottom bar, so they are not repeated here
   const tiles: Item[] = [
     { to: '/pass', key: 'menu.pass', icon: LuCrown },
-    { to: '/chat', key: 'menu.chat', icon: LuMessagesSquare },
     { to: '/missions', key: 'menu.missions', icon: LuListChecks },
     { to: '/referral', key: 'menu.referral', icon: LuGift },
     { to: '/friends', key: 'nav.friends', icon: LuUsers },
@@ -100,9 +98,7 @@ export function MenuSheet() {
         <header className="sheet-head">
           {me && (live ? signedIn : true) ? (
             <Link to="/profile" className="sheet-me sheet-me-link" onClick={onClose}>
-              <PassFrame id={worn.frame} size={worn.frame ? 46 : 56}>
-                <Avatar name={me.username} seed={me.avatar} size={worn.frame ? 46 : 56} userId={me.id} />
-              </PassFrame>
+              <Avatar name={me.username} seed={me.avatar} size={56} userId={me.id} frame={worn.frame ?? undefined} />
               <span className="sheet-me-text">
                 <strong>
                   {me.username}
