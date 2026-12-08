@@ -46,12 +46,12 @@ describe('seasons', () => {
 });
 
 describe('levels', () => {
-  test('fast start, slow end: 100 / 250 / 450 / 800, total 7 900', () => {
+  test('fast start, slow end: 100 / 200 / 300 / 400, total 4 900', () => {
     expect(levelOf(0).level).toBe(1);
     expect(LEVEL_XP[5]).toBe(400);
-    expect(LEVEL_XP[10]).toBe(1650);
-    expect(LEVEL_XP[15]).toBe(3900);
-    expect(LEVEL_XP[MAX_LEVEL]).toBe(7900);
+    expect(LEVEL_XP[10]).toBe(1400);
+    expect(LEVEL_XP[15]).toBe(2900);
+    expect(LEVEL_XP[MAX_LEVEL]).toBe(4900);
     expect(levelOf(LEVEL_XP[2] - 1).level).toBe(1);
     expect(levelOf(LEVEL_XP[2]).level).toBe(2);
     expect(levelOf(99_999)).toEqual({ level: 20, into: 0, step: 0, nextAt: null });
@@ -175,11 +175,12 @@ describe('rewards and claims', () => {
     expect(rewardCoins(item, false)).toBe(0);
     expect(rewardCoins(item, true)).toBe(item.fallbackCoins);
   });
-  test('pace: a casual player sees Lv.10 in about 6 days, an active one ends in about 12', () => {
+  test('pace: a casual player sees Lv.10 in about 6 days and finishes Lv.20 inside the season, an active one in about 8', () => {
     const casual = 5 * 15 + 2 * 25 + 50 + 25 + 3 * 20; // 5 games, 2 wins, first win, check-in, 3 missions = 260
     const active = 15 * 15 + 7 * 25 + 50 + 25 + 7 * 20 + 40; // 655
-    expect(Math.ceil(LEVEL_XP[10] / casual)).toBe(7);
-    expect(Math.ceil(LEVEL_XP[MAX_LEVEL] / active)).toBe(13);
-    expect(levelOf(casual * 21).level).toBeGreaterThanOrEqual(15);
+    expect(Math.ceil(LEVEL_XP[10] / casual)).toBe(6);
+    expect(Math.ceil(LEVEL_XP[MAX_LEVEL] / active)).toBe(8);
+    expect(Math.ceil(LEVEL_XP[MAX_LEVEL] / casual)).toBe(19);
+    expect(levelOf(casual * 19).level).toBe(MAX_LEVEL);
   });
 });

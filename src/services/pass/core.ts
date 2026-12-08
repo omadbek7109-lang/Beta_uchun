@@ -73,10 +73,14 @@ export function seasonAt(ts: number, list: SeasonDef[] = SEASONS): Season {
 
 /* ------------------------------------------------------------------ levels */
 export const MAX_LEVEL = 20;
-/** XP needed to go from level n-1 to level n (index = n). Level 1 is reached at 0 XP. Fast start, slow end: total 7 900. */
+/**
+ * XP needed to go from level n-1 to level n (index = n). Level 1 is reached at 0 XP.
+ * Season 02: easier, so an everyday player finishes the whole Free track inside the season and sees every locked
+ * Premium reward: steps 100 / 200 / 300 / 400, total 4 900 (Season 01 was 100 / 250 / 450 / 800, total 7 900).
+ */
 export const LEVEL_STEP: number[] = [0, 0, ...Array.from({ length: MAX_LEVEL - 1 }, (_, i) => {
   const n = i + 2;
-  return n <= 5 ? 100 : n <= 10 ? 250 : n <= 15 ? 450 : 800;
+  return n <= 5 ? 100 : n <= 10 ? 200 : n <= 15 ? 300 : 400;
 })];
 /** Cumulative XP at which level n is reached. */
 export const LEVEL_XP: number[] = LEVEL_STEP.reduce<number[]>((acc, step, n) => {
