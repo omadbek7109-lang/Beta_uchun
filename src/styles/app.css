@@ -8742,3 +8742,14 @@ main:has(> .page-achat), main:has(.page-achat) { animation: none !important; tra
 html.achat-typing .page-achat { bottom: calc(var(--kb, 0px) + 8px); }
 /* profile card: rating strip inside the card, at its bottom, with open space above (the profile background shows) */
 .pf2-hero .pf2-strip { margin-top: 30px; }
+/* rating strip as its own row under the profile card; the card keeps its height (the open space stays) */
+.pf2-hero { min-height: 197px; }
+.pf2-strip-card { display: block; }
+.pf2-strip-card .pf2-strip {
+  margin-top: 0;
+  padding: 10px 4px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #3a1d78, #1f0e4d);
+  border: 1px solid rgba(170, 140, 255, 0.35);
+}
