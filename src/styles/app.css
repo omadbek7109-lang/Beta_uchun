@@ -8598,6 +8598,15 @@ img.league-shield { object-fit: contain; }
 .pf2-name .pf2-name-text { min-width: 0; flex: 0 1 auto; }
 .pf2-name .pa-name-emoji { flex: none; margin-left: 2px; }
 .pf2-badge-chip { display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; min-height: 26px; flex: none; }
+/* rating · place · league strip: its own row under the profile card, above the game statistics */
+.pf2-strip-card { display: block; }
+.pf2-strip-card .pf2-strip {
+  margin-top: 0;
+  padding: 10px 4px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #3a1d78, #1f0e4d);
+  border: 1px solid rgba(170, 140, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(40, 10, 100, 0.25);
+}
 .card.pr-card { width: 100%; box-sizing: border-box; justify-self: stretch; }
-/* profile card: the rating · place · league strip sits lower, leaving open space (the profile background shows through) */
-.pf2-hero .pf2-strip { margin-top: 34px; }
