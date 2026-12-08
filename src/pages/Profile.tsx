@@ -203,6 +203,27 @@ function ProfileView({ view }: { view: View }) {
             )}
           </div>
         </div>
+        <div className="pf2-strip">
+          <div className="pf2-strip-cell">
+            <img className="pf2-strip-ico" src="boards/v6/trophy.webp" alt="" width={24} height={24} />
+            <span className="pf2-strip-main">
+              <span className="pf2-strip-val">{num(p.rating)}</span>
+              <span className="pf2-strip-lbl">
+                {t('common.rating')} {delta !== undefined && delta !== 0 && <Delta value={delta} />}
+              </span>
+            </span>
+          </div>
+          <div className="pf2-strip-cell">
+            <LuChartColumn className="pf2-strip-ico pf2-violet" />
+            <span className="pf2-strip-main">
+              <span className="pf2-strip-val">{rank ? `#${num(rank)}` : '—'}</span>
+              <span className="pf2-strip-lbl">{t('common.rank')}</span>
+            </span>
+          </div>
+          <div className="pf2-strip-cell pf2-strip-league">
+            <LeagueBadge rating={p.rating} topPct={pct} size={34} />
+          </div>
+        </div>
       </section>
 
       {own && (
@@ -215,30 +236,6 @@ function ProfileView({ view }: { view: View }) {
           ))}
         </nav>
       )}
-
-      <section className="pf2-strip-card" aria-label={t('common.rating')}>
-      <div className="pf2-strip">
-        <div className="pf2-strip-cell">
-          <img className="pf2-strip-ico" src="boards/v6/trophy.webp" alt="" width={24} height={24} />
-          <span className="pf2-strip-main">
-            <span className="pf2-strip-val">{num(p.rating)}</span>
-            <span className="pf2-strip-lbl">
-              {t('common.rating')} {delta !== undefined && delta !== 0 && <Delta value={delta} />}
-            </span>
-          </span>
-        </div>
-        <div className="pf2-strip-cell">
-          <LuChartColumn className="pf2-strip-ico pf2-violet" />
-          <span className="pf2-strip-main">
-            <span className="pf2-strip-val">{rank ? `#${num(rank)}` : '—'}</span>
-            <span className="pf2-strip-lbl">{t('common.rank')}</span>
-          </span>
-        </div>
-        <div className="pf2-strip-cell pf2-strip-league">
-          <LeagueBadge rating={p.rating} topPct={pct} size={34} />
-        </div>
-      </div>
-      </section>
 
       <section id="pf2-stats" className="card pf2-card pf2-stats" aria-label={t('pf.statsTitle')}>
         <div className="pf2-card-head">
