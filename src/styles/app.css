@@ -8594,3 +8594,7 @@ img.league-shield { object-fit: contain; }
 .lb-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .lb-tabs .tab { padding: 10px 2px; font-size: 0.8rem; }
 .card.pr-card .pr-card-title, .card.pr-card .pr-facts b, .card.pr-card .pr-prog-head b { color: var(--text); }
+/* profile name row: the name keeps its room; the Pass emoji sits right after it, the Pass badge moves to the chips */
+.pf2-name .pf2-name-text { min-width: 0; flex: 0 1 auto; }
+.pf2-name .pa-name-emoji { flex: none; margin-left: 2px; }
+.pf2-badge-chip { display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; min-height: 26px; flex: none; }

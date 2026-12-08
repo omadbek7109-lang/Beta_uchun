@@ -166,12 +166,7 @@ function ProfileView({ view }: { view: View }) {
           <div className="pf2-id">
             <h1 className="pf2-name">
               <span className="pf2-name-text">{p.username}</span>
-              <NameEmoji worn={worn} size={20} />
-              {worn.badge && (
-                <span className="pf2-name-badge">
-                  <BadgeArt id={worn.badge} size={20} />
-                </span>
-              )}
+              <NameEmoji worn={worn} size={24} />
               {p.demo && !own && <span className="badge badge-demo">{t('demo.badge')}</span>}
             </h1>
             <div className="pf2-chips">
@@ -179,6 +174,11 @@ function ProfileView({ view }: { view: View }) {
                 ID: {shortId} <LuCopy />
               </button>
               <LevelBadge rating={p.rating} legend={!!legend} label={(n) => t('level.short', { n })} />
+              {worn.badge && (
+                <span className="pf2-chip pf2-badge-chip">
+                  <BadgeArt id={worn.badge} size={22} />
+                </span>
+              )}
             </div>
             <div className="pf2-chips pf2-chips2">
               <span className={`pf2-chip pf2-online ${online ? 'is-on' : ''}`}>
