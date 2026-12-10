@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isWinter } from './services/season.ts';
 import { useAuth } from './auth/AuthProvider.tsx';
 import { Header, BottomNav } from './components/Header.tsx';
 import { SplashLoader } from './components/States.tsx';
@@ -51,6 +52,11 @@ export function App() {
   useEffect(() => {
     document.title = `DAMEO — ${t('brand.tagline')}`;
   }, [t]);
+
+  // Winter Season 02 look (1 Dec – 10 Jan); outside the dates the usual purple DAMEO
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-winter', isWinter());
+  }, []);
 
   if (!ready) return <SplashLoader />;
 

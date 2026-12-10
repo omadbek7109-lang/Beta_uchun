@@ -1346,4 +1346,13 @@ export const en: Record<TKey, string> = {
   "home.chatSub": "Talk to players and invite them to a game",
   'achat.noCards': "Card numbers can't be sent in the chat",
   'achat.rule5': 'No card numbers and no asking for money',
+  // beta: Winter Season 02 Arena
+  'wn.badge': 'Winter Season 02',
+  'wn.title': 'The winter season is here!',
+  'wn.sub': 'New boards, the Pass and special rewards are waiting for you.',
+  'wn.more': 'Details',
+  'wn.chat': 'Arena chat',
+  'wn.pass': 'DAMEO Pass',
+  'wn.tasks': 'Tasks',
+  'wn.shop': 'Shop',
 };

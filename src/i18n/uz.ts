@@ -1344,6 +1344,15 @@ export const uz = {
   "home.chatSub": "O'yinchilar bilan suhbat va o'yinga taklif",
   'achat.noCards': "Chatda karta raqamini yuborib bo'lmaydi",
   'achat.rule5': "Karta raqami yuborish va pul so'rash taqiqlangan",
+  // beta: Winter Season 02 Arena
+  'wn.badge': 'Winter Season 02',
+  'wn.title': 'Qishki mavsum boshlandi!',
+  'wn.sub': 'Yangi taxtalar, Pass va maxsus mukofotlar seni kutmoqda.',
+  'wn.more': 'Batafsil',
+  'wn.chat': 'Arena chat',
+  'wn.pass': 'DAMEO Pass',
+  'wn.tasks': 'Vazifalar',
+  'wn.shop': "Do'kon",
 } as const;
 
 export type TKey = keyof typeof uz;
