@@ -9702,3 +9702,12 @@ html.theme-winter .wlb-page .lb-tabs .tab { display: flex; flex-direction: colum
 .wlb-other > summary::-webkit-details-marker { display: none; }
 .wlb-other > summary::after { content: ' ›'; }
 .wlb-other[open] > summary::after { content: ' ⌄'; }
+
+/* ===================== beta: Winter — Umumiy compact (your place → podium right under it) ===================== */
+html.theme-winter .wlb-page .lb-me { padding: 12px 14px; gap: 8px 10px; }
+html.theme-winter .wlb-page .lb-me-rank { font-size: 1.9rem; }
+html.theme-winter .wlb-page .lb-me-label,
+html.theme-winter .wlb-page .lb-me-of { font-size: 0.74rem; }
+html.theme-winter .wlb-page .lb-me-chip { padding: 5px 10px; font-size: 0.82rem; }
+html.theme-winter .wlb-page .lb-me-foot { padding: 7px 10px; font-size: 0.8rem; margin-top: 0; }
+html.theme-winter .wlb-page .wlb-podium { margin-top: -6px; }

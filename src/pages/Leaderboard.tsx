@@ -14,7 +14,7 @@ import type { ConnectionState } from '../services/supabase.ts';
 import { LegendsBoard } from '../components/LegendsBoard.tsx';
 import { legendOf } from '../services/legends.ts';
 import { LegendChip } from '../components/Legend.tsx';
-import { SeasonBanner, SeasonTab, WinterPodium, WinterTourneys } from '../components/WinterBoards.tsx';
+import { SeasonTab, WinterPodium, WinterTourneys } from '../components/WinterBoards.tsx';
 import { isWinter } from '../services/season.ts';
 
 const PAGE_SIZE = 10;
@@ -167,7 +167,6 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         ))}
       </div>
 
-      {winter && view === 'all' && !search && page === 0 && <SeasonBanner compact />}
       {winter && meRow && signedIn && view === 'all' && (
         <div ref={meCardRef}>
           <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
