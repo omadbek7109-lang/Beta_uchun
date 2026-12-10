@@ -8771,12 +8771,35 @@ html.theme-winter .header {
   background: linear-gradient(180deg, rgba(7, 11, 28, 0.78), rgba(7, 11, 28, 0.35)) !important;
   border-bottom-color: transparent !important;
 }
+/* winter logo: only the DAMEO word, centred inside the gold crown-and-laurel frame, sitting high —
+   in Telegram fullscreen it sits in the row of Telegram's own buttons, between "Yopish" and "⌄ ⋮" */
+@font-face {
+  font-family: 'DAMEO Logo';
+  src: url('winter/dameo-logo.woff') format('woff');
+  font-weight: 800;
+  font-display: block;
+}
+html.theme-winter .header { position: sticky; }
+html.theme-winter .header-inner { position: relative; }
+html.theme-winter .header .brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+html.in-telegram.theme-winter .header .brand {
+  position: fixed;
+  top: calc(var(--tg-safe-top, 0px) + var(--tg-content-top, 0px) / 2);
+}
 html.theme-winter .header .logo {
   position: relative;
-  width: 170px;
-  height: 62px;
+  width: 136px;
+  height: 56px;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding-top: 15px;
+  padding: 10px 0 0;
 }
 html.theme-winter .header .logo::before {
   content: '';
@@ -8786,25 +8809,19 @@ html.theme-winter .header .logo::before {
   pointer-events: none;
 }
 html.theme-winter .header .logo-mark { display: none; }
+html.theme-winter .header .logo-text { position: relative; line-height: 1; }
+html.theme-winter .header .logo-text::after { content: none; }
 html.theme-winter .header .logo-word {
+  font-family: 'DAMEO Logo', var(--font-display), sans-serif !important;
+  font-weight: 800;
   font-size: 17px;
+  letter-spacing: 0.08em;
   line-height: 1;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: linear-gradient(180deg, #fff, #d9e2ff);
+  background: linear-gradient(180deg, #fff9e6 0%, #ffe08a 55%, #d99a2b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-html.theme-winter .header .logo-text::after {
-  content: 'ONLINE SHASHKA';
-  display: block;
-  font-size: 6.5px;
-  letter-spacing: 0.2em;
-  text-align: center;
-  color: #d9e2ff;
-  margin-top: -2px;
+  filter: drop-shadow(0 1px 0 rgba(60, 30, 0, 0.9)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
 }
 html.theme-winter .header .icon-btn,
 html.theme-winter .header .header-menu-btn {
@@ -8828,7 +8845,6 @@ html.theme-winter .header .header-menu-btn {
   font-display: swap;
 }
 html.theme-winter { --wn-serif: 'DAMEO Serif', Georgia, 'Times New Roman', serif; }
-html.theme-winter .header .logo-word { font-family: var(--wn-serif); }
 /* on the Arena the header floats over the banner */
 html.theme-winter body:has(.wn-home) .header { background: linear-gradient(180deg, rgba(7, 11, 28, 0.55), rgba(7, 11, 28, 0)) !important; border-bottom: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .wn-home { display: flex; flex-direction: column; gap: 10px; padding-top: 0; overflow-x: clip; }
@@ -9012,3 +9028,23 @@ html.theme-winter body:has(.wn-home) .header { background: linear-gradient(180de
     box-shadow: inset 0 0 0 1px rgba(243, 195, 90, 0.35) !important;
   }
 }
+
+/* winter: snowy pine branch over the top-left corner (like the mockup) */
+html.theme-winter body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(58vw, 260px);
+  aspect-ratio: 700 / 475;
+  background: url('winter/pine.webp') left top / contain no-repeat;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.95;
+}
+html.theme-winter .header { z-index: 60; }
+/* winter Arena chat: its own darker, softly blurred night background so it stands apart from the Arena */
+html.theme-winter body:has(.page-achat) {
+  background: #0a1028 url('winter/chat-bg.webp') center / cover no-repeat fixed !important;
+}
+html.theme-winter body:has(.page-achat)::before { display: none; }

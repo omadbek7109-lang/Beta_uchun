@@ -53,6 +53,9 @@ export function initTelegram(theme: 'light' | 'dark') {
     const root = document.documentElement.style;
     root.setProperty('--tg-top', `${(s.top ?? 0) + (c.top ?? 0)}px`);
     root.setProperty('--tg-bottom', `${(s.bottom ?? 0) + (c.bottom ?? 0)}px`);
+    // separately: the phone's status bar and Telegram's own button row (the winter logo sits in that row)
+    root.setProperty('--tg-safe-top', `${s.top ?? 0}px`);
+    root.setProperty('--tg-content-top', `${c.top ?? 0}px`);
   };
   applyInsets();
   tg.onEvent('safeAreaChanged', applyInsets);
