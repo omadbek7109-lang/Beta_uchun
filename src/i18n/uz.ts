@@ -1418,6 +1418,17 @@ export const uz = {
   'lg.reward6': "DAMEO loyihasidan maxsus sovg'a",
   'lg.rewardsTitle': "Bosqich sovg'alari",
   'lg.rule5': "Afsonalar umumiy reytingda qoladi, lekin Kunlik reyting va Mavsum jadvallarida qatnashmaydi. XP va Pass avvalgidek ishlaydi.",
+  // beta: winter Arena hero slides (ads)
+  'wnb.booklyBadge': "📖 Bookly",
+  'wnb.bookly1': "Hikoyangiz —",
+  'wnb.bookly2': "kitob bo'lsin!",
+  'wnb.booklySub': "Muqovasi bilan tayyor kitob — Telegram ichida, bir necha daqiqada.",
+  'wnb.booklyBtn': "Kitob yaratish",
+  'wnb.flectBadge': "⭐ FLECT STARS",
+  'wnb.flect1': "Yangi yilga —",
+  'wnb.flect2': "Stars sovg'a!",
+  'wnb.flectSub': "Telegram Stars, Premium va Gifts — so'mda, tez va qulay.",
+  'wnb.flectBtn': "Sovg'a tanlash",
 } as const;
 
 export type TKey = keyof typeof uz;

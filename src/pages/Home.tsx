@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { levelOf } from '../services/levels.ts';
 import { PromoCarousel } from '../components/PromoCarousel.tsx';
+import { WinterHero } from '../components/WinterHero.tsx';
 import { Spinner } from '../components/States.tsx';
 import { Delta, winRate } from '../components/ui.tsx';
 import { useAsync } from '../hooks/useAsync.ts';
@@ -43,17 +44,7 @@ export function Home() {
     // Winter Season 02 Arena — the realistic winter mockup: banner, search plate, 4 tiles, player row, level row
     return (
       <div className="page page-home wn-home">
-        <Link to="/pass" className="wn-hero">
-          <span className="wn-hero-badge">❄ {t('wn.badge')}</span>
-          <span className="wn-hero-title">
-            <span>{t('wn.title1')}</span>
-            <span>{t('wn.title2')}</span>
-          </span>
-          <span className="wn-hero-sub">{t('wn.sub')}</span>
-          <span className="wn-hero-btn">
-            {t('wn.more')} <LuArrowRight aria-hidden="true" />
-          </span>
-        </Link>
+        <WinterHero />
 
         <Link to="/play?mode=quick&go=1" className="wn-find">
           <span className="wn-find-text">

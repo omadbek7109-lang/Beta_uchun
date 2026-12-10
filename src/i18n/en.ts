@@ -1420,4 +1420,15 @@ export const en: Record<TKey, string> = {
   'lg.reward6': "A special gift from the DAMEO team",
   'lg.rewardsTitle': "Rewards per level",
   'lg.rule5': "Legends stay on the overall board but are left out of the Daily and Season boards. XP and the Pass work as before.",
+  // beta: winter Arena hero slides (ads)
+  'wnb.booklyBadge': "📖 Bookly",
+  'wnb.bookly1': "Turn your story",
+  'wnb.bookly2': "into a book!",
+  'wnb.booklySub': "A finished book with its own cover — right in Telegram, in minutes.",
+  'wnb.booklyBtn': "Create a book",
+  'wnb.flectBadge': "⭐ FLECT STARS",
+  'wnb.flect1': "Give Stars",
+  'wnb.flect2': "for New Year!",
+  'wnb.flectSub': "Telegram Stars, Premium and Gifts — fast and easy, in so'm.",
+  'wnb.flectBtn': "Pick a gift",
 };

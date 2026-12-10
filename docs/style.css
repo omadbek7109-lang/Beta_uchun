@@ -9757,3 +9757,25 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .lg-chip .prestige-badge { vertical-align: -4px; margin-right: 2px; }
 .pr-tiers li .pr-reward { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 700; color: #ffd76a; }
 .pr-tiers li { padding-bottom: 6px; border-bottom: 1px solid rgba(196, 160, 255, 0.12); }
+
+/* ===================== beta: winter Arena hero = slides (season · Bookly · FLECT STARS) ===================== */
+.wn-hero-car { touch-action: pan-y; }
+.wn-hero-bgs { position: absolute !important; inset: 0 0 -150px 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.wn-hero-bg {
+  position: absolute;
+  inset: 0;
+  background: #0b1024 right top / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  /* melt into the page below */
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+}
+.wn-hero-bg.is-on { opacity: 1; }
+.wn-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; animation: wnCopyIn 0.5s ease both; }
+@keyframes wnCopyIn { from { opacity: 0; transform: translateX(-10px); } }
+.wn-hero-car .wn-hero-btn { border: 0; cursor: pointer; }
+.wn-hero-car .wn-hero-sub { max-width: 58%; }
+.wn-hero-dots { position: absolute !important; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; }
+.wn-hero-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.4); cursor: pointer; transition: width 0.3s ease, background 0.3s ease; }
+.wn-hero-dots button.is-on { width: 20px; background: linear-gradient(90deg, #ffe39a, #e8b04a); }
