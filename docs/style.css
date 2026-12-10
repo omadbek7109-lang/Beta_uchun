@@ -9053,13 +9053,13 @@ html.theme-winter body:has(.page-achat) {
 html.theme-winter body:has(.page-achat)::before { display: none; }
 
 /* ===================================================== Winter Season 02: O'yinlar (Play) page */
-.wp-page { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
-.wp-head { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 22vh; padding-top: 4px; }
+.wp-page { display: flex; flex-direction: column; gap: 12px; padding-top: 0; }
+.wp-head { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 0; }
 .wp-title {
   margin: 0;
   font-family: var(--wn-serif);
   font-weight: 700;
-  font-size: min(10vw, 40px);
+  font-size: min(8.4vw, 34px);
   line-height: 1.05;
   background: linear-gradient(180deg, #fff3d2 0%, #f2c766 60%, #c98a26 100%);
   -webkit-background-clip: text;
@@ -9122,21 +9122,21 @@ html.theme-winter body:has(.page-achat)::before { display: none; }
   pointer-events: none;
 }
 
-.wp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .wp-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 100px;
-  padding: 14px 8px 12px;
+  min-height: 84px;
+  padding: 12px 8px 10px;
   color: #f4ecd8;
   font: inherit;
   cursor: pointer;
 }
-.wp-tile-ico { display: grid; place-items: center; height: 42px; font-size: 34px; color: #f2c766; filter: drop-shadow(0 2px 6px rgba(242, 199, 102, 0.35)); }
-.wp-tile-main .wp-tile-ico { width: 88px; background: url('winter/laurels.webp') center / contain no-repeat; font-size: 30px; }
+.wp-tile-ico { display: grid; place-items: center; height: 34px; font-size: 28px; color: #f2c766; filter: drop-shadow(0 2px 6px rgba(242, 199, 102, 0.35)); }
+.wp-tile-main .wp-tile-ico { width: 76px; background: url('winter/laurels.webp') center / contain no-repeat; font-size: 30px; }
 .wp-tile-name { font-family: var(--wn-serif); font-weight: 700; font-size: min(4.2vw, 17px); line-height: 1.15; text-align: center; }
 .wp-tile.is-on {
   border-color: rgba(255, 196, 90, 0.95);
@@ -9145,7 +9145,7 @@ html.theme-winter body:has(.page-achat)::before { display: none; }
 }
 .wp-tile.is-on .wp-tile-name { color: #ffd77a; }
 
-.wp-info { padding: 14px 14px 12px; }
+.wp-info { padding: 12px 14px 12px; }
 .wp-info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .wp-info-head h2 {
   margin: 0;
@@ -9156,12 +9156,12 @@ html.theme-winter body:has(.page-achat)::before { display: none; }
   background-clip: text;
   color: transparent;
 }
-.wp-flake { flex: none; width: 40px; height: 40px; color: #cfe0ff; opacity: 0.9; }
-.wp-info-desc { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.45; color: #dfe6f7; }
+.wp-flake { flex: none; width: 30px; height: 30px; color: #cfe0ff; opacity: 0.9; }
+.wp-info-desc { margin: 2px 0 8px; font-size: 12.5px; line-height: 1.45; color: #dfe6f7; }
 .wp-panel .pp-desc { display: none; }
 .wp-panel .btn-primary { background: linear-gradient(180deg, #ffe39a, #c88f2a); color: #3a2504; border: 0; }
 
-.wp-tc { display: flex; flex-direction: column; gap: 12px; }
+.wp-tc { display: flex; flex-direction: column; gap: 10px; }
 .wp-tc-title {
   display: flex;
   align-items: center;
@@ -9175,9 +9175,9 @@ html.theme-winter body:has(.page-achat)::before { display: none; }
 .wp-tc-title > span { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(242, 199, 102, 0), #f2c766); }
 .wp-tc-title > span:last-child { background: linear-gradient(90deg, #f2c766, rgba(242, 199, 102, 0)); }
 .wp-tc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.wp-tc-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px 10px; color: #fff; font: inherit; cursor: pointer; }
+.wp-tc-opt { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 4px 6px; color: #fff; font: inherit; cursor: pointer; }
 .wp-tc-opt svg { color: #f2c766; font-size: 20px; }
-.wp-tc-opt b { font-size: 26px; line-height: 1.1; }
+.wp-tc-opt b { font-size: 22px; line-height: 1.1; }
 .wp-tc-opt span { font-size: 12px; color: #dfe6f7; }
 .wp-tc-opt.is-on { border-color: rgba(255, 196, 90, 0.95); box-shadow: 0 0 0 1px rgba(255, 196, 90, 0.4), 0 0 18px rgba(255, 170, 60, 0.4); }
 /* the live time picker (main DAMEO) wears the same ice look */
@@ -9188,3 +9188,8 @@ html.theme-winter .wp-panel .tc-option.tc-last { border-color: rgba(255, 196, 90
 .wp-panel .pp { gap: 10px; }
 .wp-panel .pp { align-items: stretch; width: 100%; }
 .wp-tc { width: 100%; }
+
+/* winter: the board-scene background only on the Arena; other pages get the calmer night (mountains, cabin, aurora) */
+html.theme-winter body:not(:has(.wn-home)):not(:has(.page-achat)) {
+  background: #070b1c url('winter/bg-plain.webp') center top / cover no-repeat fixed !important;
+}
