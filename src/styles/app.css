@@ -10154,3 +10154,5 @@ html.theme-winter .ps-reached .ps-line { background: var(--gold-metal-h); }
 html.theme-winter .ps-reached .ps-dot { background: #e2ad46; border-color: #fff1c1; color: var(--gold-ink); }
 html.theme-winter .pr-bar > span { background: linear-gradient(90deg, #5b8de8, #e2ad46); }
 html.theme-winter .ps-show-ico { color: #e2ad46; filter: drop-shadow(0 0 8px rgba(226, 173, 70, 0.6)); }
+html.theme-winter .pv-tag-emblem { width: 18px; height: auto; margin: -4px 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity: 1; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 14px rgba(226, 173, 70, 0.4)); }

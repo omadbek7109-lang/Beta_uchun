@@ -403,7 +403,7 @@ export function Pass() {
                 <LuShield aria-hidden /> FREE PASS
               </span>
               <span className="pv-tag pv-tag-prem">
-                <LuCrown aria-hidden /> PREMIUM PASS
+                {winter ? <img className="pv-tag-emblem" src={img('pass/s2-premium-emblem-sm.webp')} alt="" aria-hidden /> : <LuCrown aria-hidden />} PREMIUM PASS
               </span>
               {!data.elite && (
                 <button className="pv-buy-mini" onClick={() => premium()} disabled={busy !== null}>
@@ -453,7 +453,7 @@ export function Pass() {
 
           {!data.elite && (
             <section className="ps-elite-card">
-              <img className="ps-elite-art" src={img(winter ? 'pass/s2-f-king.webp' : 'pass/frame-prem-royal.webp')} alt="" aria-hidden />
+              <img className={`ps-elite-art ${winter ? 'ps-elite-emblem' : ''}`} src={img(winter ? 'pass/s2-premium-emblem.webp' : 'pass/frame-prem-royal.webp')} alt="" aria-hidden />
               <div className="ps-elite-top">
                 <div>
                   <div className="ps-elite-title">PREMIUM PASS</div>
