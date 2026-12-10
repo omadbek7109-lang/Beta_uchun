@@ -1345,6 +1345,9 @@ export const uz = {
   'achat.noCards': "Chatda karta raqamini yuborib bo'lmaydi",
   'achat.rule5': "Karta raqami yuborish va pul so'rash taqiqlangan",
   // beta: Winter Season 02 Arena
+  'wn.title1': 'Qishki mavsum',
+  'wn.title2': 'boshlandi!',
+  'wn.findSub': '60 soniyada raqib topiladi',
   'wn.badge': 'Winter Season 02',
   'wn.title': 'Qishki mavsum boshlandi!',
   'wn.sub': 'Yangi taxtalar, Pass va maxsus mukofotlar seni kutmoqda.',

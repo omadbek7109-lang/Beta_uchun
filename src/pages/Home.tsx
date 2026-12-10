@@ -40,11 +40,15 @@ export function Home() {
   const firstLive = (live.data ?? [])[0];
 
   if (isWinter()) {
+    // Winter Season 02 Arena — the realistic winter mockup: banner, search plate, 4 tiles, player row, level row
     return (
       <div className="page page-home wn-home">
         <Link to="/pass" className="wn-hero">
           <span className="wn-hero-badge">❄ {t('wn.badge')}</span>
-          <span className="wn-hero-title">{t('wn.title')}</span>
+          <span className="wn-hero-title">
+            <span>{t('wn.title1')}</span>
+            <span>{t('wn.title2')}</span>
+          </span>
           <span className="wn-hero-sub">{t('wn.sub')}</span>
           <span className="wn-hero-btn">
             {t('wn.more')} <LuArrowRight aria-hidden="true" />
@@ -55,7 +59,7 @@ export function Home() {
           <span className="wn-find-text">
             <span className="wn-find-title">{t('mode.quick')}</span>
             <span className="wn-find-sub">
-              <span className="dot dot-on" /> {t('home.findSub')}
+              <span className="dot dot-on" /> {t('wn.findSub')}
             </span>
           </span>
           <img className="wn-find-go" src="winter/play.webp" alt="" width={56} height={57} />
@@ -90,7 +94,7 @@ export function Home() {
                 {mode === 'demo' && <span className="badge badge-demo">{t('demo.badge')}</span>}
                 <span className="wn-me-name">{me.username}</span>
                 <span className="wn-me-sub">
-                  {num(me.rating)} {lastDelta !== null && lastDelta !== 0 && <Delta value={lastDelta} />}
+                  {t('common.rating')}: {num(me.rating)} {lastDelta !== null && lastDelta !== 0 && <Delta value={lastDelta} />}
                 </span>
               </span>
             </Link>
@@ -115,7 +119,7 @@ export function Home() {
               <span>Level</span>
             </span>
             <span className="wn-level-main">
-              <span className="wn-level-num">{lv.next === null ? t('level.max') : t('level.toNext', { next: lv.level + 1, n: lv.next - (me.rating ?? 1200) })}</span>
+              <span className="wn-level-num">{lv.next === null ? t('level.max') : `${num(me.rating - (lv.level === 1 ? 1000 : lv.min))} / ${num(lv.next - (lv.level === 1 ? 1000 : lv.min))}`}</span>
               <span className="wn-level-bar" aria-hidden="true">
                 <span style={{ width: `${Math.round(lv.progress * 100)}%` }} />
               </span>
@@ -123,64 +127,6 @@ export function Home() {
             <img className="wn-gift" src="winter/gift.webp" alt="" width={64} height={63} />
           </Link>
         )}
-
-        <nav className="arena-quick wn-quick" aria-label={t('home.modes')}>
-          <Link to="/play?mode=bot" className="arena-q">
-            <span className="arena-q-ico q-blue"><LuBot /></span>
-            <span>{t('home.qBot')}</span>
-          </Link>
-          <Link to="/play?mode=friends" className="arena-q">
-            <span className="arena-q-ico q-violet"><LuUsers /></span>
-            <span>{t('home.qFriend')}</span>
-          </Link>
-          <Link to="/referral" className="arena-q">
-            <span className="arena-q-ico q-gold"><LuGift /></span>
-            <span>{t('home.qInvite')}</span>
-          </Link>
-          <Link to="/play?mode=practice" className="arena-q">
-            <span className="arena-q-ico q-green"><LuGraduationCap /></span>
-            <span>{t('home.qPractice')}</span>
-          </Link>
-        </nav>
-
-        <section className="arena-live" aria-labelledby="h-live">
-          <div className="arena-sec-head">
-            <h2 id="h-live">
-              <LuFlame className="arena-flame" aria-hidden="true" /> {t('home.liveMatches')}
-            </h2>
-            <Link to="/live" className="arena-see-all">
-              {t('common.seeAll')} <LuArrowRight aria-hidden="true" />
-            </Link>
-          </div>
-          {live.loading ? (
-            <Spinner />
-          ) : !firstLive ? (
-            <div className="arena-live-row arena-live-empty">
-              <span className="muted">{t('home.noLive')}</span>
-            </div>
-          ) : (
-            <div className="arena-live-row">
-              <Avatar name={firstLive.white} size={56} />
-              <span className="arena-live-main">
-                <span className="arena-live-on">
-                  <span className="dot dot-on" /> {t('common.online')}
-                  {firstLive.demo && <span className="badge badge-demo">{t('demo.badge')}</span>}
-                </span>
-                <span className="arena-live-title">
-                  {firstLive.white} vs {firstLive.black}
-                </span>
-                <span className="arena-live-sub">
-                  {num(firstLive.whiteRating)} · {num(firstLive.blackRating)} · {t('home.movesN', { n: firstLive.moves })}
-                </span>
-              </span>
-              <Link to={firstLive.demo ? '/live' : `/watch?m=${firstLive.id}`} className="arena-watch">
-                {t('home.watch')} <LuArrowRight aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-        </section>
-
-        <PromoCarousel />
       </div>
     );
   }

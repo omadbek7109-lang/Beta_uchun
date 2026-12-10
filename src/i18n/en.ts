@@ -1347,6 +1347,9 @@ export const en: Record<TKey, string> = {
   'achat.noCards': "Card numbers can't be sent in the chat",
   'achat.rule5': 'No card numbers and no asking for money',
   // beta: Winter Season 02 Arena
+  'wn.title1': 'The winter season',
+  'wn.title2': 'is here!',
+  'wn.findSub': 'An opponent in 60 seconds',
   'wn.badge': 'Winter Season 02',
   'wn.title': 'The winter season is here!',
   'wn.sub': 'New boards, the Pass and special rewards are waiting for you.',
