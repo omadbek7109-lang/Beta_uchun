@@ -10055,3 +10055,102 @@ html.theme-winter .ev-card-head h2 {
   -webkit-text-fill-color: transparent;
 }
 html.theme-winter .h1 > svg { color: #e2ad46; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+
+/* ===================== beta: winter DAMEO Pass — navy ice glass + metallic gold (no purple) ===================== */
+html.theme-winter .ps-page { --ps-glass: linear-gradient(160deg, rgba(20, 34, 76, 0.92), rgba(8, 14, 36, 0.94)); --ps-edge: rgba(190, 215, 255, 0.28); }
+html.theme-winter .ps-page .card { color: #eef2ff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+html.theme-winter .ps-page .muted { color: rgba(205, 218, 250, 0.75); }
+html.theme-winter .pv-page-bg { background: linear-gradient(180deg, rgba(6, 10, 28, 0.45), rgba(6, 10, 28, 0.85) 55%, #070c1e), var(--pv-bg) center top / cover no-repeat; }
+/* hero */
+html.theme-winter .ps-banner {
+  background: linear-gradient(180deg, rgba(6, 12, 34, 0.15), rgba(6, 12, 34, 0.85) 72%), var(--pv-hero) center 30% / cover no-repeat;
+  border: 1px solid rgba(226, 173, 70, 0.55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(226, 173, 70, 0.15);
+}
+html.theme-winter .ps-banner-title { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); color: #fff6e2; }
+html.theme-winter .ps-banner-title span { background: linear-gradient(180deg, #fff6d6 0%, #f5d27a 38%, #d29a3c 62%, #f2cf7c 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+html.theme-winter .ps-chip-season,
+html.theme-winter .ps-pill { color: #e6eeff; background: rgba(6, 12, 34, 0.6); border-color: rgba(190, 215, 255, 0.35); }
+html.theme-winter .ps-pill-gold { color: var(--gold-ink); background: var(--gold-metal); border-color: var(--gold-edge); }
+/* level badge: gold hexagon like the Arena */
+html.theme-winter .ps-lvl {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: var(--gold-ink);
+  background: var(--gold-metal);
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(226, 173, 70, 0.35));
+}
+html.theme-winter .ps-lvl small { color: var(--gold-ink); }
+/* reward road */
+html.theme-winter .pv-road { background: rgba(8, 14, 36, 0.84); border-color: rgba(190, 215, 255, 0.25); }
+html.theme-winter .pv-tag-free { color: #e6eeff; background: linear-gradient(180deg, #e6ecf5, #9aa7bd 55%, #6c7890); color: #1c2333; border: 1px solid #56627a; }
+html.theme-winter .pv-tag-prem { color: var(--gold-ink); background: var(--gold-metal); border: 1px solid var(--gold-edge); }
+html.theme-winter .pv-free .pv-card {
+  background: linear-gradient(170deg, rgba(40, 62, 120, 0.9), rgba(14, 24, 58, 0.95)) !important;
+  border-color: rgba(190, 215, 255, 0.4) !important;
+}
+html.theme-winter .pv-elite .pv-card {
+  background: radial-gradient(80% 60% at 50% 30%, rgba(226, 173, 70, 0.22), transparent 70%), linear-gradient(170deg, rgba(40, 52, 96, 0.92), rgba(16, 20, 46, 0.96)) !important;
+  border-color: rgba(226, 173, 70, 0.7) !important;
+}
+/* snow along the top edge of every reward card */
+html.theme-winter .pv-road .pv-card::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: -3px;
+  height: 7px;
+  border-radius: 6px 6px 50% 50%;
+  background: linear-gradient(180deg, #ffffff, #dbe7ff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  opacity: 0.9;
+  pointer-events: none;
+}
+html.theme-winter .pv-lv { color: #e6eeff; background: #1d2b56; }
+html.theme-winter .pv-elite .pv-lv { color: var(--gold-ink); background: var(--gold-metal); }
+html.theme-winter .pv-name { color: rgba(235, 240, 255, 0.92); }
+html.theme-winter .pv-elite .pv-name { color: #f5d27a; }
+html.theme-winter .pv-ready,
+html.theme-winter .pv-free .pv-ready { border: 2px solid #e2ad46 !important; box-shadow: 0 0 14px rgba(226, 173, 70, 0.55) !important; }
+html.theme-winter .pv-get,
+html.theme-winter .pv-free .pv-get { color: var(--gold-ink); background: var(--gold-metal); border: 1px solid var(--gold-edge); }
+html.theme-winter .pv-node::before { background: linear-gradient(90deg, #e2ad46 calc(var(--p, 0) * 100%), rgba(255, 255, 255, 0.14) calc(var(--p, 0) * 100%)); }
+html.theme-winter .pv-node span { color: #dbe5ff; background: #142048; border-color: rgba(190, 215, 255, 0.45); }
+html.theme-winter .pv-col-on .pv-node span { color: var(--gold-ink); background: var(--gold-metal); border-color: #fff1c1; box-shadow: 0 0 10px rgba(226, 173, 70, 0.6); }
+html.theme-winter .pv-ico { color: #9fc4ff; }
+html.theme-winter .pv-elite .pv-ico { color: #e2ad46; }
+/* premium buy card */
+html.theme-winter .ps-elite-card {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(226, 173, 70, 0.28), transparent 65%),
+    linear-gradient(160deg, #1b2a5c, #0b1430) !important;
+  border: 1.5px solid #e2ad46 !important;
+  color: #eef2ff !important;
+  box-shadow: 0 0 22px rgba(226, 173, 70, 0.25), 0 10px 24px rgba(0, 0, 0, 0.4) !important;
+}
+html.theme-winter .ps-elite-title { background: linear-gradient(180deg, #fff6d6 0%, #f5d27a 38%, #d29a3c 62%, #f2cf7c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.35rem; }
+html.theme-winter .ps-elite-sub,
+html.theme-winter .ps-elite-note { color: rgba(225, 232, 255, 0.85) !important; }
+html.theme-winter .ps-buy-stars-big {
+  color: var(--gold-ink) !important;
+  background: var(--gold-metal) !important;
+  border: 1px solid var(--gold-edge) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 225, 0.85), inset 0 -2px 3px rgba(90, 50, 8, 0.45), 0 4px 16px rgba(226, 173, 70, 0.35) !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+}
+/* info / collection / how-to */
+html.theme-winter .ps-page .ps-how li { border-color: rgba(190, 215, 255, 0.18); }
+html.theme-winter .ps-page .ps-how-ico { background: rgba(226, 173, 70, 0.15); color: #e2ad46; }
+html.theme-winter .ps-page .ps-own-item,
+html.theme-winter .ps-page .ps-preview { background: rgba(14, 24, 58, 0.7); border-color: rgba(190, 215, 255, 0.25); }
+html.theme-winter .ps-page .ps-own-s,
+html.theme-winter .ps-page .ps-to-profile { color: #f5d27a; }
+html.theme-winter .pv-coll-head strong { color: #f5d27a; }
+html.theme-winter .pv-info ul { color: rgba(230, 236, 255, 0.9); }
+html.theme-winter .ps-title-ico { color: var(--gold-ink); background: var(--gold-metal); }
+html.theme-winter .ps-reached .ps-line { background: var(--gold-metal-h); }
+html.theme-winter .ps-reached .ps-dot { background: #e2ad46; border-color: #fff1c1; color: var(--gold-ink); }
+html.theme-winter .pr-bar > span { background: linear-gradient(90deg, #5b8de8, #e2ad46); }
+html.theme-winter .ps-show-ico { color: #e2ad46; filter: drop-shadow(0 0 8px rgba(226, 173, 70, 0.6)); }
