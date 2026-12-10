@@ -14,17 +14,20 @@ import type { ConnectionState } from '../services/supabase.ts';
 import { LegendsBoard } from '../components/LegendsBoard.tsx';
 import { legendOf } from '../services/legends.ts';
 import { LegendChip } from '../components/Legend.tsx';
+import { SeasonBanner, SeasonTab, WinterPodium, WinterTourneys } from '../components/WinterBoards.tsx';
+import { isWinter } from '../services/season.ts';
 
 const PAGE_SIZE = 10;
 
-type View = 'all' | 'top100' | 'legends' | 'tournaments';
+type View = 'all' | 'top100' | 'legends' | 'tournaments' | 'season';
 
 export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
   const { t, num } = useI18n();
   const { me, mode, signedIn, friendIds } = useAuth();
   const { query } = useRoute();
   const qTab = query.get('tab');
-  const view: View = initialTab ?? (qTab === 'tournaments' || qTab === 'top100' || qTab === 'legends' ? qTab : 'all');
+  const winter = isWinter();
+  const view: View = initialTab ?? (qTab === 'tournaments' || qTab === 'legends' || (winter ? qTab === 'season' : qTab === 'top100') ? (qTab as View) : 'all');
   const scope: Scope = view === 'top100' ? 'top100' : 'all';
   const setView = (v: View) => navigate(v === 'all' ? '/leaderboard' : `/leaderboard?tab=${v}`);
   const [input, setInput] = useState('');
@@ -127,7 +130,12 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
     <span className="live-pill live-pill-off"><span className="dot dot-off" /> {t('lb.reconnecting')}</span>
   );
 
-  const tabs: Array<{ id: View; label: string }> = [
+  const tabs: Array<{ id: View; label: string }> = winter ? [
+    { id: 'all', label: t('wlb.tabAll') },
+    { id: 'legends', label: t('wlb.tabLegends') },
+    { id: 'tournaments', label: t('wlb.tabTours') },
+    { id: 'season', label: t('wlb.tabSeason') },
+  ] : [
     { id: 'all', label: t('common.seeAll') },
     { id: 'top100', label: t('lb.top100') },
     { id: 'legends', label: t('lg.tab') },
@@ -138,13 +146,13 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
   const meRow = data?.me ?? data?.rows.find((r) => r.id === me?.id) ?? null;
   const topPct = meRow && data?.total ? Math.max(1, Math.ceil((meRow.rank / data.total) * 100)) : null;
   return (
-    <div className="page lb-page">
+    <div className={`page lb-page ${winter ? 'wlb-page' : ''}`}>
       <div className="lb-top">
         <h1 className="h1">{t('nav.leaderboard')}</h1>
         {status}
       </div>
 
-      {meRow && signedIn && view !== 'tournaments' && view !== 'legends' && (
+      {!winter && meRow && signedIn && view !== 'tournaments' && view !== 'legends' && (
         <div ref={meCardRef}>
           <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
         </div>
@@ -158,13 +166,29 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         ))}
       </div>
 
-      {view === 'tournaments' ? (
+      {winter && view === 'all' && !search && page === 0 && <SeasonBanner compact />}
+      {winter && meRow && signedIn && view === 'all' && (
+        <div ref={meCardRef}>
+          <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
+        </div>
+      )}
+
+      {view === 'season' ? (
+        <SeasonTab />
+      ) : view === 'tournaments' && winter ? (
+        <>
+          <WinterTourneys />
+          <h2 className="wlb-h2">{t('wlb.otherTours')}</h2>
+          <Tournaments embedded />
+        </>
+      ) : view === 'tournaments' ? (
         <Tournaments embedded />
       ) : view === 'legends' ? (
         <LegendsBoard />
       ) : (
         <>
-          {podium.length > 0 && !search && page === 0 && (
+          {winter && podium.length === 3 && !search && page === 0 && <WinterPodium top={podium.map((p) => ({ ...p, value: num(p.rating) }))} />}
+          {!winter && podium.length > 0 && !search && page === 0 && (
             <section className="lb-podium" aria-label={t('lb.podium')}>
               {order.map((p) => (
                 <Link key={p.id} to={`/profile/${p.id}`} className={`lb-pod lb-pod-${p.rank}`}>
@@ -219,7 +243,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         </>
       )}
 
-      {meRow && signedIn && view !== 'tournaments' && view !== 'legends' && !meCardVisible && (
+      {meRow && signedIn && view !== 'tournaments' && view !== 'legends' && view !== 'season' && !meCardVisible && (
         <button type="button" className="lb-mebar" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <span className="lb-mebar-rank">#{num(meRow.rank)}</span>
           <Avatar userId={meRow.id} name={meRow.username} seed={meRow.avatar} size={30} />

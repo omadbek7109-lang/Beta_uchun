@@ -74,7 +74,7 @@ export function MenuSheet() {
   const mine: Item[] = [
     { to: '/settings', key: 'nav.settings', icon: LuSettings },
     ...(account ? [{ to: '/blocked', key: 'menu.blocked' as TKey, icon: LuBan }] : []),
-    ...(isAdmin ? [{ to: '/admin', key: 'menu.admin' as TKey, icon: LuShieldCheck }] : []),
+    ...(isAdmin || mode !== 'live' ? [{ to: '/admin', key: 'menu.admin' as TKey, icon: LuShieldCheck }] : []),
   ];
   const help: Item[] = [
     { to: '/help', key: 'menu.help', icon: LuCircleHelp },

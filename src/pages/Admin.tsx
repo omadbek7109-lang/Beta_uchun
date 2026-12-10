@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { BroadcastTab } from './AdminBroadcast.tsx';
 import { ChannelsTab } from './AdminChannels.tsx';
 import { GiftOrdersTab } from './AdminGifts.tsx';
+import { BearsTab } from './AdminBears.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
 import { MiniPreview, RarityBadge } from '../components/ShopParts.tsx';
@@ -28,7 +29,7 @@ function useL() {
 }
 const errText = (e: unknown) => (e instanceof SbError ? e.message : e instanceof Error ? e.message : 'error');
 
-type Tab = 'dash' | 'users' | 'payments' | 'shop' | 'gifts' | 'packages' | 'reports' | 'weekly' | 'virtual' | 'channels' | 'broadcast' | 'roles' | 'audit' | 'pass';
+type Tab = 'dash' | 'users' | 'payments' | 'shop' | 'gifts' | 'packages' | 'reports' | 'weekly' | 'virtual' | 'channels' | 'broadcast' | 'roles' | 'audit' | 'pass' | 'bears';
 const TABS: Array<{ id: Tab; perm: string; icon: typeof LuGauge; uz: string; en: string }> = [
   { id: 'dash', perm: 'dashboard', icon: LuGauge, uz: 'Dashboard', en: 'Dashboard' },
   { id: 'users', perm: 'users.view', icon: LuUsers, uz: 'Foydalanuvchilar', en: 'Users' },
@@ -44,6 +45,7 @@ const TABS: Array<{ id: Tab; perm: string; icon: typeof LuGauge; uz: string; en:
   { id: 'roles', perm: 'roles.manage', icon: LuUserCog, uz: 'Rollar', en: 'Roles' },
   { id: 'audit', perm: 'audit.view', icon: LuHistory, uz: 'Audit log', en: 'Audit log' },
   { id: 'pass', perm: 'payments.view', icon: LuCrown, uz: 'DAMEO Pass', en: 'DAMEO Pass' },
+  { id: 'bears', perm: 'tournaments.manage', icon: LuGift, uz: '🧸 Ayiqcha', en: '🧸 Teddy bear' },
 ];
 const ROLE_LABEL: Record<A.Role, [string, string]> = {
   super_admin: ['Super Admin', 'Super Admin'],
@@ -66,6 +68,26 @@ export function Admin() {
     A.adminMe().then(setMe, () => setFailed(true));
   }, [signedIn, mode]);
 
+  // beta (no backend): only the 🧸 tab works, on this device
+  if (mode !== 'live')
+    return (
+      <div className="page admin-page">
+        <div className="page-head">
+          <div>
+            <h1 className="h1">
+              <LuShieldCheck /> {L('Admin panel (demo)', 'Admin panel (demo)')}
+            </h1>
+            <p className="muted small">{L("Beta: faqat shu qurilmada saqlanadi", 'Beta: saved on this device only')}</p>
+          </div>
+        </div>
+        <div className="chip-tabs" role="tablist">
+          <button role="tab" aria-selected className="chip-tab chip-tab-on">
+            <LuGift /> {L('🧸 Ayiqcha', '🧸 Teddy bear')}
+          </button>
+        </div>
+        <BearsTab />
+      </div>
+    );
   if (!signedIn) return <div className="page"><EmptyState title={L('Kirish talab qilinadi', 'Sign in required')} /></div>;
   if (failed) return <div className="page"><ErrorState /></div>;
   if (!me) return <div className="page"><Spinner /></div>;
@@ -107,6 +129,7 @@ export function Admin() {
       {current === 'roles' && <RolesTab />}
       {current === 'audit' && <AuditTab />}
       {current === 'pass' && <PassTab />}
+      {current === 'bears' && <BearsTab />}
     </div>
   );
 }
