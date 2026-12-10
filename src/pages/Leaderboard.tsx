@@ -152,7 +152,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         {status}
       </div>
 
-      {!winter && meRow && signedIn && view !== 'tournaments' && view !== 'legends' && (
+      {meRow && signedIn && (winter || (view !== 'tournaments' && view !== 'legends')) && (
         <div ref={meCardRef}>
           <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
         </div>
@@ -167,11 +167,6 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         ))}
       </div>
 
-      {winter && meRow && signedIn && view === 'all' && (
-        <div ref={meCardRef}>
-          <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
-        </div>
-      )}
 
       {view === 'season' ? (
         <SeasonTab />
