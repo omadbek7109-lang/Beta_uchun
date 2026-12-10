@@ -66,11 +66,9 @@ export function MenuSheet() {
     { to: '/chat', key: 'menu.chat', icon: LuMessagesSquare },
     { to: '/event', key: 'ev.menu' as TKey, icon: LuPartyPopper },
     { to: '/referral', key: 'menu.referral', icon: LuGift },
-    { to: '/friends', key: 'nav.friends', icon: LuUsers },
     { to: '/inventory', key: 'inv.title', icon: LuBackpack },
     { to: '/live', key: 'menu.live', icon: LuRadio },
     { to: '/archive', key: 'menu.archive', icon: LuArchive },
-    { to: '/profile?section=frames', key: 'menu.frames', icon: LuFrame },
   ];
   const mine: Item[] = [
     { to: '/settings', key: 'nav.settings', icon: LuSettings },
