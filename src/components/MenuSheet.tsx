@@ -16,6 +16,7 @@ import { inTelegram } from '../services/telegram.ts';
 import { useTheme } from '../theme/ThemeProvider.tsx';
 import { useAuthDialog } from './AuthDialog.tsx';
 import { Avatar, LevelBadge } from './Avatar.tsx';
+import { isWinter } from '../services/season.ts';
 import { closeMainMenu, useMainMenuOpen } from './menuStore.ts';
 
 interface Item {
@@ -28,6 +29,18 @@ interface Item {
  * Main menu (header avatar or the "Profil" tab): who I am + my coins on top, the game places as a tile grid,
  * then account and help lists, language / theme at the bottom. Full-width on phones, a side panel on desktop.
  */
+/** Winter Season: drawn gold icons for the round tiles (public/winter/menu) */
+const ART: Record<string, string> = {
+  '/pass': 'pass',
+  '/missions': 'tasks',
+  '/chat': 'chat',
+  '/event': 'event',
+  '/referral': 'invite',
+  '/inventory': 'inventory',
+  '/live': 'live',
+  '/archive': 'archive',
+};
+
 export function MenuSheet() {
   const open = useMainMenuOpen();
   const { t, lang, setLang } = useI18n();
@@ -60,6 +73,7 @@ export function MenuSheet() {
   const live = mode === 'live';
   const account = (live && signedIn) || mode === 'demo';
   // quick places — round tiles (8 = two rows; training lives on Home's quick row); the shop, rating and play live in the bottom bar, so they are not repeated here
+  const winter = isWinter();
   const tiles: Item[] = [
     { to: '/pass', key: 'menu.pass', icon: LuCrown },
     { to: '/missions', key: 'menu.missions', icon: LuListChecks },
@@ -152,8 +166,8 @@ export function MenuSheet() {
               <ul className="menu-tiles menu-tiles-round">
                 {tiles.map((i) => (
                   <li key={i.to}>
-                    <Link to={i.to} className="menu-tile" onClick={onClose}>
-                      <i.icon />
+                    <Link to={i.to} className={`menu-tile ${winter && ART[i.to] ? 'menu-tile-art' : ''}`} onClick={onClose}>
+                      {winter && ART[i.to] ? <img src={`winter/menu/${ART[i.to]}.webp`} alt="" width={52} height={52} decoding="async" /> : <i.icon />}
                       <span>{t(i.key)}</span>
                     </Link>
                   </li>

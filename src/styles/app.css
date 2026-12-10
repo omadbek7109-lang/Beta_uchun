@@ -9985,3 +9985,35 @@ html.theme-winter.is-scrolled .header {
   --blob-2: rgba(56, 90, 200, 0.16);
   --blob-3: rgba(243, 195, 90, 0.08);
 }
+
+/* ===================== beta: winter side menu — drawn gold icons, navy/gold coins card ===================== */
+html.theme-winter .sheet {
+  background:
+    radial-gradient(90% 40% at 50% 0%, rgba(96, 165, 250, 0.14), transparent 70%),
+    linear-gradient(180deg, #0c1430, #070c1e) !important;
+  border-color: rgba(190, 215, 255, 0.18) !important;
+}
+html.theme-winter .menu-tiles-round .menu-tile-art {
+  color: #eef2ff;
+}
+html.theme-winter .menu-tiles-round .menu-tile-art img {
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: radial-gradient(60% 60% at 50% 40%, rgba(120, 160, 255, 0.22), rgba(14, 24, 58, 0.9));
+  border: 1px solid rgba(243, 195, 90, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px rgba(0, 0, 0, 0.35);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+html.theme-winter .sheet-coins {
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(243, 195, 90, 0.2), transparent 60%),
+    linear-gradient(110deg, #16224a, #0e1838) !important;
+  border: 1px solid rgba(243, 195, 90, 0.5) !important;
+  box-shadow: 0 0 18px rgba(243, 195, 90, 0.18);
+}
+html.theme-winter .sheet-coins-label { color: #ffd76a !important; }
+html.theme-winter .sheet-me-open { color: #ffd76a; }
+html.theme-winter .menu-row-ico { color: #ffd76a; background: rgba(243, 195, 90, 0.12); }
