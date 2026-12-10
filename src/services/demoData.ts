@@ -69,14 +69,14 @@ export const LEGEND_SAMPLES: Player[] = [
     id: 'demo-legend-1',
     username: 'mercury',
     avatar: '345:1',
-    rating: 11_604,
+    rating: 11_100, // Level 100 is locked: an Afsona's rating stays at 11 100, games give Prestige points instead
     wins: 1_327,
     losses: 638,
     draws: 129,
     lastSeen: DEMO_NOW - 30_000,
     country: 'UZ',
     demo: true,
-    lastDelta: 12,
+    lastDelta: 0,
   },
 ];
 

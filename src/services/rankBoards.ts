@@ -9,6 +9,10 @@
  */
 import type { Player } from '../types/models.ts';
 import { DAY_MS, dayStartUtc, seasonAt, tashkentDay } from './pass/core.ts';
+import { isLegend } from './legends.ts';
+
+/** rating boards (Kunlik reyting, Mavsum) are for regular players only: an Afsona's rating is locked at 11 100 */
+const regular = (players: Player[]) => players.filter((p) => !isLegend(p));
 
 export const MIN_FRIEND_GAMES = 2;
 export const BEAR_STARS = 15;
@@ -56,7 +60,7 @@ export function seasonBoard(players: Player[], now = Date.now(), meId?: string):
   const s = currentSeason(now);
   const day0 = s.start;
   return rankRows(
-    players.map((p) => {
+    regular(players).map((p) => {
       const skill = Math.min(1, Math.max(0, (p.rating - 900) / 2200));
       const f = frac(`${p.id}|s${s.n}`);
       const active = p.id === meId || f > 0.18;
@@ -73,7 +77,7 @@ export function dailyBoard(players: Player[], now = Date.now(), meId?: string): 
   const start = dayStartUtc(day);
   const passed = Math.max(0.05, (now - start) / DAY_MS);
   return rankRows(
-    players.map((p) => {
+    regular(players).map((p) => {
       const f = frac(`${p.id}|d${day}`);
       const pts = p.id === meId ? 0 : f < 0.35 ? 0 : Math.round((f - 0.3) * 120 * passed + (p.rating > 1700 ? 12 : 0) * passed);
       return { player: p, points: pts, reachedAt: start + Math.floor(frac(`${p.id}|dt${day}`) * (now - start)) };

@@ -457,7 +457,7 @@ export function LiveQuickPanel({ autoStart = 0 }: { autoStart?: number }) {
                 <span className="row-main">
                   <span className="row-title">{p.username}</span>
                   <span className="row-sub lb-sub">
-                    <LevelBadge rating={p.rating} label={(n) => t('level.short', { n })} />
+                    <LevelBadge rating={p.rating} userId={p.id} label={(n) => t('level.short', { n })} />
                     {num(p.rating)}
                   </span>
                   <span className="row-sub">{t('lobby.waitingSec', { n: p.waiting_seconds })}</span>

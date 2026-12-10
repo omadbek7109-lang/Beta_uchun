@@ -173,7 +173,7 @@ function ProfileView({ view }: { view: View }) {
               <button type="button" className="pf2-chip pf2-idchip" onClick={copyId} aria-label={t('pf.copyId')}>
                 ID: {shortId} <LuCopy />
               </button>
-              <LevelBadge rating={p.rating} legend={!!legend} label={(n) => t('level.short', { n })} />
+              <LevelBadge rating={p.rating} legend={!!legend} userId={p.id} label={(n) => t('level.short', { n })} />
               {worn.badge && (
                 <span className="pf2-chip pf2-badge-chip">
                   <BadgeArt id={worn.badge} size={22} />

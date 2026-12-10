@@ -35,6 +35,7 @@ import { useWorn } from '../components/PassArt.tsx';
 import { VictoryFx } from '../components/VictoryFx.tsx';
 import { getPass, getPassRecent } from '../services/pass/index.ts';
 import { levelOf } from '../services/pass/core.ts';
+import { NameMark } from '../components/PrestigeBadge.tsx';
 
 /* ------------------------------------------------------------------ */
 
@@ -713,6 +714,7 @@ function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, can
       <div className="player-info">
         <span className="player-name">
           {p.link ? <Link to={p.link} className="player-link">{p.name}</Link> : p.name}{' '}
+          {!p.ai && <NameMark userId={p.id} rating={typeof p.rating === 'number' ? p.rating : undefined} />}
           {!p.ai && p.tag && <span className="badge badge-demo">{p.tag}</span>}
         </span>
         <span className="muted small">

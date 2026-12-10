@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { makeDemoPlayers } from './demoData.ts';
-import { countsAsInvite, currentSeason, inviteBoard, msToMidnight, rankRows, seasonBoard } from './rankBoards.ts';
+import { DEMO_PLAYERS } from './demoData.ts';
+import { countsAsInvite, currentSeason, dailyBoard, inviteBoard, msToMidnight, rankRows, seasonBoard } from './rankBoards.ts';
 
 const NOW = Date.parse('2026-12-10T12:48:00Z'); // 17:48 Tashkent
 const players = makeDemoPlayers();
@@ -42,5 +43,10 @@ describe('rank boards', () => {
     const inv = inviteBoard(players, NOW, 'me');
     expect(inv.length).toBeGreaterThan(0);
     expect(inv.every((r) => Number.isInteger(r.points))).toBe(true);
+  });
+
+  test('Afsonalar are not on the rating boards (daily / season)', () => {
+    expect(seasonBoard(DEMO_PLAYERS, NOW).some((r) => r.player.username === 'mercury')).toBe(false);
+    expect(dailyBoard(DEMO_PLAYERS, NOW).some((r) => r.player.username === 'mercury')).toBe(false);
   });
 });

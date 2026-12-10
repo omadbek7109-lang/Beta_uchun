@@ -4,6 +4,7 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { LEGEND_ART } from '../services/legends.ts';
 import { activeDaysIn30, gateProgress, legendTag, levelProgress, nextTier, PRESTIGE_MAX, TIERS, type PrestigeState } from '../services/prestige.ts';
 import { Avatar } from './Avatar.tsx';
+import { PrestigeBadge } from './PrestigeBadge.tsx';
 
 /** frame artwork geometry: the avatar circle sits at (0.499, 0.472) of the square art, radius 0.327 of its width */
 const ART = { cx: 0.499, cy: 0.472, r: 0.327 };
@@ -56,8 +57,7 @@ export function LegendChip({ state }: { state: PrestigeState }) {
   const { t } = useI18n();
   return (
     <span className={`lg-chip lg-chip-p${state.level}`}>
-      <LuCrown aria-hidden="true" /> {t('lg.tag', { no: legendTag(state.legendNo) })}
-      {state.level > 0 && <> · {t(prestigeTitleKey(state.level))}</>}
+      <PrestigeBadge level={state.level} size={18} /> {t(prestigeTitleKey(state.level))}
     </span>
   );
 }

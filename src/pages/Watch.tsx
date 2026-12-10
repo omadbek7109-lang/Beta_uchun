@@ -18,6 +18,7 @@ import { SbError } from '../services/supabase.ts';
 import { playSound } from '../services/sound.ts';
 import { tg, appActive } from '../services/telegram.ts';
 import { modeLabel } from './Live.tsx';
+import { NameMark } from '../components/PrestigeBadge.tsx';
 
 const noop = () => {};
 
@@ -128,7 +129,7 @@ export function Watch() {
         <Avatar name={name} size={36} userId={uid} seed={!white && match.virtual?.avatar ? match.virtual.avatar : undefined} />
         <div className="player-info">
           <span className="player-name">
-            {name}
+            {name} <NameMark userId={uid} rating={rating ?? undefined} />
           </span>
           <span className="muted small">
             <span className={`mini-piece ${white ? 'mini-w' : 'mini-b'}`} /> {t(white ? 'side.white' : 'side.black')}

@@ -10,6 +10,7 @@ import { everyActive } from '../services/telegram.ts';
 import { splitDuration } from '../services/weekly.ts';
 import type { Player } from '../types/models.ts';
 import { Avatar } from './Avatar.tsx';
+import { NameMark } from './PrestigeBadge.tsx';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -46,7 +47,9 @@ export function WinterPodium({ top }: { top: PodiumEntry[] }) {
         <Link key={p.id} to={`/profile/${p.id}`} className={`wlb-pod ${cls}`}>
           {n === 1 && <LuCrown className="wlb-pod-crown" aria-hidden="true" />}
           <Avatar userId={p.id} name={p.username} seed={p.avatar} size={n === 1 ? 62 : 50} ring={n === 1 ? 'gold' : n === 2 ? 'silver' : 'bronze'} />
-          <span className="wlb-pod-name">{p.username}</span>
+          <span className="wlb-pod-name">
+            {p.username} <NameMark userId={p.id} size={16} />
+          </span>
           <span className="wlb-pod-val">{p.value}</span>
         </Link>
       ))}

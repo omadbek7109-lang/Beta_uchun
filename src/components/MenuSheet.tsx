@@ -106,7 +106,7 @@ export function MenuSheet() {
                   <NameEmoji worn={worn} />
                 </strong>
                 <span className="sheet-me-sub">
-                  {me.rating} <LevelBadge rating={me.rating} label={(n) => t('level.short', { n })} />
+                  {me.rating} <LevelBadge rating={me.rating} userId={me.id} label={(n) => t('level.short', { n })} />
                 </span>
                 <span className="sheet-me-open">
                   {t('menu.myProfile')} <LuChevronRight />

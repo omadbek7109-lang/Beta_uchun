@@ -9749,3 +9749,9 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .wlg-join > span { gap: 2px; }
 .wlg-join-bar { margin-top: 6px; }
 .wlg-join-pct { font-size: 1rem; color: #ffe39a; }
+
+/* beta: MAX / Prestige I–VI badges (replace "Lv 100") */
+.prestige-badge { display: inline-block; vertical-align: -5px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)); flex: none; }
+.name-mark { margin-left: 2px; }
+.level-badge-max { vertical-align: middle; }
+.lg-chip .prestige-badge { vertical-align: -4px; margin-right: 2px; }

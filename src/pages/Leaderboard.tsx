@@ -311,7 +311,7 @@ function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total
         <span className="lb-me-chip">
           <LuTrophy aria-hidden="true" /> {num(p.rating)}
         </span>
-        <LevelBadge rating={p.rating} legend={!!legendOf(p.id)} label={(n) => t('level.name', { n })} />
+        <LevelBadge rating={p.rating} userId={p.id} label={(n) => t('level.name', { n })} />
         {topPct !== null && <span className="lb-me-chip lb-me-chip-pct">{t('lb.topPct', { n: topPct })}</span>}
       </div>
       <div className="lb-me-foot">

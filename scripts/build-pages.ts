@@ -16,6 +16,7 @@ cpSync('public/brand', 'docs/brand', { recursive: true }); // partner banner art
 cpSync('public/boards', 'docs/boards', { recursive: true }); // Limited board artwork + texture tiles
 cpSync('public/stones', 'docs/stones', { recursive: true }); // Stones Collection artwork + piece faces
 cpSync('public/frames', 'docs/frames', { recursive: true }); // Profile Frames artwork
+cpSync('public/badges', 'docs/badges', { recursive: true }); // MAX + Prestige I–VI badges
 cpSync('public/gifts', 'docs/gifts', { recursive: true }); // Telegram Gifts artwork (shop)
 cpSync('public/pass', 'docs/pass', { recursive: true });
 cpSync('public/winter', 'docs/winter', { recursive: true }); // Winter Season 02 theme art
