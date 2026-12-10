@@ -1399,4 +1399,9 @@ export const en: Record<TKey, string> = {
   'wlb.otherTours': "Other tournaments",
   'wlb.toSeason': "Season rating",
   'wlb.empty': "Nobody yet — be the first!",
+  'wlg.kicker': "Legends league",
+  'wlg.about': "About Prestige",
+  'wlg.join': "To join the Legends",
+  'wlg.joinNeed': "Reach 11 100 rating — {n} more to go",
+  'wlg.lv': "Lv {n}",
 };

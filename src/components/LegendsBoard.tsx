@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { LuCrown, LuLock } from 'react-icons/lu';
+import { useMemo, useState } from 'react';
+import { LuChartNoAxesColumnIncreasing, LuChevronRight, LuCrown, LuLock } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { Link } from '../router.tsx';
@@ -10,9 +10,15 @@ import { levelOf } from '../services/levels.ts';
 import { Avatar } from './Avatar.tsx';
 import { LegendAvatar, PrestigeProgress, PrestigeRules, PrestigeStars, prestigeTitleKey } from './Legend.tsx';
 import { EmptyState } from './States.tsx';
+import { Modal } from './Modal.tsx';
+import { isWinter } from '../services/season.ts';
 
 /** Rating → "Afsonalar" tab: Level 100 players by Prestige, then the players closest to Level 100. */
 export function LegendsBoard() {
+  return isWinter() ? <WinterLegends /> : <LegendsBoardDefault />;
+}
+
+function LegendsBoardDefault() {
   const { t, num } = useI18n();
   const { me, mode } = useAuth();
   const pool = useMemo(() => (me ? [...DEMO_PLAYERS.filter((p) => p.id !== me.id), me] : DEMO_PLAYERS), [me]);
@@ -97,3 +103,110 @@ export function LegendsBoard() {
     </div>
   );
 }
+
+/** Winter Season 02 look: purple "Afsonalar ligasi" hero, framed legend cards, closest players with plain numbers. */
+function WinterLegends() {
+  const { t, num } = useI18n();
+  const { me, mode } = useAuth();
+  const [rules, setRules] = useState(false);
+  const pool = useMemo(() => (me ? [...DEMO_PLAYERS.filter((p) => p.id !== me.id), me] : DEMO_PLAYERS), [me]);
+  const legends = useMemo(() => legendBoard(pool), [pool]);
+  const closest = useMemo(() => closestToLegend(pool, 5), [pool]);
+  const meLegend = legendOf(me?.id);
+
+  return (
+    <div className="wlg">
+      <section className="wlg-hero">
+        <span className="wlg-hero-art" aria-hidden="true">
+          <LuCrown />
+        </span>
+        <div className="wlg-hero-text">
+          <span className="wlg-kicker">{t('wlg.kicker')}</span>
+          <h2 className="wlg-title">{t('lg.title')}</h2>
+          <p className="wlg-sub">{t('lg.sub')}</p>
+          <button type="button" className="wlg-about" onClick={() => setRules(true)}>
+            {t('wlg.about')} <LuChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
+      {me && !meLegend && (
+        <button type="button" className="wlg-join" onClick={() => setRules(true)}>
+          <LuChartNoAxesColumnIncreasing className="wlg-join-ico" aria-hidden="true" />
+          <span>
+            <b>{t('wlg.join')}</b>
+            <span>{t('wlg.joinNeed', { n: num(Math.max(0, LEGEND_RATING - me.rating)) })}</span>
+          </span>
+          <LuChevronRight aria-hidden="true" />
+        </button>
+      )}
+
+      {legends.length === 0 ? (
+        <EmptyState title={t('lg.empty')} />
+      ) : (
+        <ol className="wlg-list">
+          {legends.map(({ player, state }, i) => (
+            <li key={player.id}>
+              <Link to={`/profile/${player.id}`} className={`wlg-card ${i === 0 ? 'wlg-card-1' : ''} ${player.id === me?.id ? 'is-me' : ''}`}>
+                <LuCrown className="wlg-card-crown" aria-hidden="true" />
+                {i === 0 && <img className="wlg-lion" src="winter/lg-lion.webp" alt="" aria-hidden="true" onError={hideImg} />}
+                <span className="wlg-hex">{i + 1}</span>
+                <LegendAvatar player={player} state={state} size={58} />
+                <span className="wlg-main">
+                  <span className="wlg-name">{player.username}</span>
+                  <span className="wlg-tier">{t(prestigeTitleKey(state.level))}</span>
+                  <PrestigeStars level={state.level} className="wlg-stars" />
+                  <PrestigeProgress state={state} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="wlg-near-head">
+        <img src="winter/laurels.webp" alt="" aria-hidden="true" className="wlg-laurel" />
+        <div>
+          <h3>{t('lg.closest')}</h3>
+          <span>{t('lg.closestHint')}</span>
+        </div>
+        <img src="winter/laurels.webp" alt="" aria-hidden="true" className="wlg-laurel wlg-laurel-r" />
+      </div>
+      <ol className="wlg-near">
+        {closest.map((p, i) => {
+          const pct = Math.round(legendClose(p.rating) * 100);
+          return (
+            <li key={p.id}>
+              <Link to={`/profile/${p.id}`} className="wlg-near-row">
+                <span className="wlg-near-n">{i + 1}</span>
+                <Avatar name={p.username} seed={p.avatar} size={36} userId={p.id} />
+                <span className="wlg-near-main">
+                  <span className="wlg-near-name">
+                    {p.username} <span>· {t('wlg.lv', { n: levelOf(p.rating).level })}</span>
+                  </span>
+                  <span className="wlg-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+                    <span style={{ width: `${Math.max(3, pct)}%` }} />
+                  </span>
+                </span>
+                <span className="wlg-near-pct">
+                  <b>{pct}%</b>
+                  <span>{num(p.rating)}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+
+      <Modal open={rules} onClose={() => setRules(false)} title={t('lg.how')}>
+        <div className="wlg-rules">
+          <PrestigeRules open />
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+const hideImg = (e: { currentTarget: HTMLImageElement }) => {
+  e.currentTarget.style.display = "none";
+};

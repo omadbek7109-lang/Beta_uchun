@@ -1397,6 +1397,11 @@ export const uz = {
   'wlb.otherTours': "Boshqa turnirlar",
   'wlb.toSeason': "Mavsum reytingi",
   'wlb.empty': "Hali hech kim yo'q — birinchi bo'ling!",
+  'wlg.kicker': "Afsonalar ligasi",
+  'wlg.about': "Prestige haqida",
+  'wlg.join': "Afsonalar safiga qo'shilish uchun",
+  'wlg.joinNeed': "11 100 reytingga yeting — sizga yana {n} kerak",
+  'wlg.lv': "Lv {n}",
 } as const;
 
 export type TKey = keyof typeof uz;

@@ -116,10 +116,10 @@ export function PrestigeCard({ player, state }: { player: Player; state: Prestig
   );
 }
 
-export function PrestigeRules() {
+export function PrestigeRules({ open = false }: { open?: boolean } = {}) {
   const { t, num } = useI18n();
   return (
-    <details className="how pr-how">
+    <details className="how pr-how" open={open || undefined}>
       <summary>{t('lg.how')}</summary>
       <ol className="pr-rules">
         <li>{t('lg.rule1')}</li>
