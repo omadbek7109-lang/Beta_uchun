@@ -40,6 +40,16 @@ if (/^#tgWebApp/.test(window.location.hash)) history.replaceState(null, '', wind
 }
 // Winter Season 02 look (1 Dec – 10 Jan) — set before Telegram's colours are chosen
 document.documentElement.classList.toggle('theme-winter', isWinter());
+// winter header is see-through over the page art: once the page scrolls, give it a frosted backing so content never runs under the logo/buttons
+{
+  let on = false;
+  const sync = () => {
+    const next = window.scrollY > 6;
+    if (next !== on) document.documentElement.classList.toggle('is-scrolled', (on = next));
+  };
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+}
 initTelegram(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
 createRoot(document.getElementById('root')!).render(
