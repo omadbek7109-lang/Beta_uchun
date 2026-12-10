@@ -10209,3 +10209,31 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 @keyframes evFlash { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 .ev-board.is-boom { animation: evShake 0.35s ease-in-out; }
 @keyframes evShake { 25% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, -1px); } }
+
+/* ===================== beta: Event — Kim ko'proq biladi? ===================== */
+.ev-card-trivia { background: radial-gradient(80% 60% at 100% 0%, rgba(244, 114, 182, 0.3), transparent 70%), linear-gradient(160deg, rgba(70, 20, 60, 0.95), rgba(26, 10, 30, 0.96)); border-color: rgba(244, 114, 182, 0.45); }
+.ev-card-trivia .ev-card-ico { font-size: 1.4rem; }
+.ev-soon-tag { align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: rgba(230, 236, 255, 0.85); background: rgba(255, 255, 255, 0.08); border: 1px dashed rgba(255, 255, 255, 0.25); }
+.tv-setup .ev-card { gap: 10px; }
+.tv-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 700; color: rgba(235, 228, 255, 0.85); }
+.tv-field input, .tv-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(8, 10, 30, 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+}
+.tv-input { min-height: 72px; resize: none; }
+.tv-label { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(220, 215, 255, 0.7); }
+.tv-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tv-cat { padding: 9px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(8, 10, 30, 0.5); color: #fff; font: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+.tv-cat.is-on { border-color: #e2ad46; background: rgba(226, 173, 70, 0.18); box-shadow: 0 0 10px rgba(226, 173, 70, 0.3); }
+.tv-q { justify-content: center; }
+.tv-who { margin: 0; text-align: center; font-size: 0.86rem; font-weight: 700; color: #f5d27a; }
+.tv-judge { margin: 0; text-align: center; font-size: 0.86rem; color: rgba(230, 236, 255, 0.85); }
+.tv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tv-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border-radius: 12px; border: 1px solid rgba(190, 210, 255, 0.35); background: rgba(20, 30, 70, 0.8); color: #fff; font: inherit; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+.tv-q .ev-play:disabled { opacity: 0.5; }

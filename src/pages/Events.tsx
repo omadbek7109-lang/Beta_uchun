@@ -4,6 +4,7 @@ import type { Difficulty } from '../bot/ai.ts';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { EventGame } from './EventGame.tsx';
+import { TriviaGame } from './TriviaGame.tsx';
 
 const LEVELS: Array<{ id: Difficulty; key: TKey }> = [
   { id: 'easy', key: 'ev.lvlEasy' },
@@ -16,6 +17,7 @@ export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
   if (sub === 'quiz') return <EventGame mode="quiz" />;
+  if (sub === 'trivia') return <TriviaGame />;
   if (sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse') return <EventGame mode={sub} />;
   return <EventHub />;
 }
@@ -73,6 +75,21 @@ function EventHub() {
         </div>
         <p>{t('ev.kingsDesc')}</p>
         <button type="button" className="ev-play" onClick={() => navigate(`/event/kings?lvl=${lvl}`)}>
+          {t('ev.play')}
+        </button>
+      </article>
+
+      <article className="ev-card ev-card-trivia">
+        <span className="ev-card-new">{t('ev.new')}</span>
+        <div className="ev-card-head">
+          <span className="ev-card-ico" aria-hidden="true">
+            💞
+          </span>
+          <h2>{t('tv.title')}</h2>
+        </div>
+        <p>{t('tv.desc')}</p>
+        <span className="ev-soon-tag">🌐 {t('tv.online')}</span>
+        <button type="button" className="ev-play" onClick={() => navigate('/event/trivia')}>
           {t('ev.play')}
         </button>
       </article>
