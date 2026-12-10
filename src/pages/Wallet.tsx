@@ -9,6 +9,7 @@ import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { Link } from '../router.tsx';
 import { coinPackages, coins, createInvoice, walletHistory, walletMe, type CoinPackage, type LedgerRow } from '../services/shop.ts';
+import { backendConfigured } from '../services/config.ts';
 import { haptic, inTelegram, tg } from '../services/telegram.ts';
 
 type PayState = { pkg: string; phase: 'creating' | 'invoice' | 'checking' | 'done' | 'failed'; before: number } | null;
@@ -35,7 +36,7 @@ export function Wallet() {
   }, [rows]);
 
   useEffect(() => {
-    if (!signedIn || mode !== 'live') return;
+    if (!signedIn || (mode !== 'live' && backendConfigured)) return;
     Promise.all([coinPackages(), walletHistory()])
       .then(([p, h]) => {
         setPkgs(p);

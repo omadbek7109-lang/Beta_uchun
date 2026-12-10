@@ -9911,3 +9911,10 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .ev-over-card strong { font-family: var(--wn-serif, Georgia, serif); font-size: 1.5rem; color: #ffe39a; }
 .ev-over-sub { font-size: 0.86rem; color: rgba(230, 236, 255, 0.85); }
 .ev-over-btns { display: flex; flex-direction: column; gap: 8px; align-self: stretch; margin-top: 6px; }
+
+/* beta: 5 tiles on the winter Arena (chat · Pass · tasks · shop · Event) */
+.wn-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.wn-tiles .wn-tile { padding: 8px 1px; font-size: min(2.6vw, 11px); }
+.wn-tiles .wn-tile img { width: 34px; height: auto; }
+.wn-tiles .wn-tile span:not(.wn-tile-new) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wn-tile-new { font-size: 0.54rem; padding: 1px 5px; top: 3px; right: 3px; }

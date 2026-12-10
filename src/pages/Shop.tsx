@@ -18,6 +18,7 @@ import { registerSkins } from '../services/skins.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
 import { PASS_EVENT } from '../services/pass/index.ts';
+import { backendConfigured } from '../services/config.ts';
 
 const COLLECTION_ORDER = ['football', 'signature', 'classic', 'girls', 'boys', 'chess', 'trend', 'premium', 'fx'];
 
@@ -70,7 +71,8 @@ export function Shop() {
   // the open item always reflects the latest server state (owned / equipped after a purchase)
   const open = openSlug ? (data?.items.find((i) => i.slug === openSlug) ?? null) : null;
 
-  if (mode !== 'live') return <div className="page"><EmptyState title={t('shop.needOnline')} /></div>;
+  // beta (no backend): the shop runs on TEST coins and the real catalog copy (services/demoShop.ts)
+  if (mode !== 'live' && backendConfigured) return <div className="page"><EmptyState title={t('shop.needOnline')} /></div>;
   return (
     <div className="page shop-page">
       <div className="page-head">
@@ -89,6 +91,8 @@ export function Shop() {
           </div>
         )}
       </div>
+
+      {!backendConfigured && <p className="beta-note">{t('shop.betaNote')}</p>}
 
       <div className="chip-tabs" role="tablist" aria-label={t('shop.categories')}>
         {(data?.categories ?? []).map((c) => (
