@@ -129,14 +129,17 @@ function WinterLegends() {
       </section>
 
       {me && !meLegend && (
-        <button type="button" className="wlg-join" onClick={() => setRules(true)}>
+        <div className="wlg-join">
           <LuChartNoAxesColumnIncreasing className="wlg-join-ico" aria-hidden="true" />
           <span>
             <b>{t('wlg.join')}</b>
             <span>{t('wlg.joinNeed', { n: num(Math.max(0, LEGEND_RATING - me.rating)) })}</span>
+            <span className="wlg-bar wlg-join-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(legendClose(me.rating) * 100)}>
+              <span style={{ width: `${Math.max(3, Math.round(legendClose(me.rating) * 100))}%` }} />
+            </span>
           </span>
-          <LuChevronRight aria-hidden="true" />
-        </button>
+          <b className="wlg-join-pct">{Math.round(legendClose(me.rating) * 100)}%</b>
+        </div>
       )}
 
       {legends.length === 0 ? (
