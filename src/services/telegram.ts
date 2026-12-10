@@ -85,7 +85,8 @@ export function everyActive(fn: () => void, ms: number): () => void {
 
 export function setTelegramColors(theme: 'light' | 'dark') {
   if (!tg) return;
-  const bg = theme === 'dark' ? '#08061a' : '#f4f1fc';
+  // winter season: the navy of the winter background, so Telegram's own bar blends in
+  const bg = document.documentElement.classList.contains('theme-winter') ? '#0b1024' : theme === 'dark' ? '#08061a' : '#f4f1fc';
   try {
     tg.setHeaderColor?.(bg);
     tg.setBackgroundColor?.(bg);

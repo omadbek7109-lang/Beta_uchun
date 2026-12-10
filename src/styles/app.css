@@ -8768,8 +8768,8 @@ html.theme-winter body {
 }
 html.theme-winter .app { background: transparent; }
 html.theme-winter .header {
-  background: linear-gradient(180deg, rgba(7, 11, 28, 0.72), rgba(7, 11, 28, 0.15));
-  border-bottom-color: transparent;
+  background: linear-gradient(180deg, rgba(7, 11, 28, 0.78), rgba(7, 11, 28, 0.35)) !important;
+  border-bottom-color: transparent !important;
 }
 html.theme-winter .header .logo {
   position: relative;
@@ -8830,7 +8830,7 @@ html.theme-winter .header .header-menu-btn {
 html.theme-winter { --wn-serif: 'DAMEO Serif', Georgia, 'Times New Roman', serif; }
 html.theme-winter .header .logo-word { font-family: var(--wn-serif); }
 /* on the Arena the header floats over the banner */
-html.theme-winter body:has(.wn-home) .header { background: transparent; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.theme-winter body:has(.wn-home) .header { background: linear-gradient(180deg, rgba(7, 11, 28, 0.55), rgba(7, 11, 28, 0)) !important; border-bottom: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .wn-home { display: flex; flex-direction: column; gap: 10px; padding-top: 0; overflow-x: clip; }
 .wn-home a { color: inherit; text-decoration: none; }
 .wn-hero {
@@ -8840,12 +8840,12 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   align-items: flex-start;
   justify-content: flex-end;
   gap: 8px;
-  margin: calc(-20px - var(--header-h)) calc(-1 * var(--gutter)) 0;
+  margin: calc(-20px - var(--header-h) - var(--tg-top, 0px)) calc(-1 * var(--gutter)) 0;
   /* the board scene of the page background ends at ~44% of the screen height: the banner text sits beside it,
      the search plate starts right under it */
   min-height: 44vh;
   justify-content: flex-start;
-  padding: calc(var(--header-h) + 22px) var(--gutter) 12px;
+  padding: calc(var(--header-h) + var(--tg-top, 0px) + 22px) var(--gutter) 12px;
   background: none;
 }
 .wn-hero::before {

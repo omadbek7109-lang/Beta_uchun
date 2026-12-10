@@ -10,6 +10,7 @@ import { ToastProvider } from './components/Toast.tsx';
 import { I18nProvider } from './i18n/index.tsx';
 import { SettingsProvider } from './settings/SettingsProvider.tsx';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
+import { isWinter } from './services/season.ts';
 
 // Long press on a link or picture: no browser/Telegram context menu (it would show the site URL). Text fields keep theirs.
 document.addEventListener('contextmenu', (e) => {
@@ -37,6 +38,8 @@ if (/^#tgWebApp/.test(window.location.hash)) history.replaceState(null, '', wind
   const join = startJoinCode();
   if (join) history.replaceState(null, '', window.location.pathname + window.location.search + `#/play?mode=friends&join=${join}`);
 }
+// Winter Season 02 look (1 Dec – 10 Jan) — set before Telegram's colours are chosen
+document.documentElement.classList.toggle('theme-winter', isWinter());
 initTelegram(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
 createRoot(document.getElementById('root')!).render(
