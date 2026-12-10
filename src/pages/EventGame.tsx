@@ -6,7 +6,7 @@ import { requestBotMove } from '../bot/botClient.ts';
 import { Avatar } from '../components/Avatar.tsx';
 import { Board } from '../components/Board.tsx';
 import { colorOf, commit, countPieces, initialBoard, initialState, legalMoves, positionKey, type Cell, type Color, type GameState, type Move } from '../engine/index.ts';
-import { useI18n } from '../i18n/index.tsx';
+import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { botAnswer, questionDeck, type QuizQuestion } from '../services/quiz.ts';
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
@@ -19,12 +19,53 @@ import { haptic } from '../services/telegram.ts';
  *           Nobody right within 10 s → the move goes to whoever's turn it normally is.
  *  - kings: "Damka jangi" — every piece starts as a king; 60 plies max, then the side with more pieces wins.
  */
-export type EventMode = 'quiz' | 'kings';
+export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse';
+const LIMITS: Partial<Record<EventMode, number>> = { kings: 60, reverse: 80 };
+const opp = (c: Color): Color => (c === 'w' ? 'b' : 'w');
+const BOMB_MISS = 0.3; // a bomb lands on a diagonal neighbour 30% of the time (it may hit your own piece)
+
+/** Tumanli o'yin: a square is clear only within 2 steps (any direction) of one of your pieces */
+export function fogMask(board: Cell[], me: Color): boolean[] {
+  const mine: Array<[number, number]> = [];
+  board.forEach((c, i) => colorOf(c) === me && mine.push([Math.floor(i / 8), i % 8]));
+  return board.map((_, i) => {
+    const r = Math.floor(i / 8);
+    const c = i % 8;
+    return !mine.some(([mr, mc]) => Math.max(Math.abs(mr - r), Math.abs(mc - c)) <= 2);
+  });
+}
+
+/** where a bomb thrown at `target` lands: usually there, sometimes on a diagonal neighbour */
+export function bombLanding(target: number, roll: number, pick: number): number {
+  if (roll >= BOMB_MISS) return target;
+  const r = Math.floor(target / 8);
+  const c = target % 8;
+  const near = [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([dr, dc]) => [r + dr, c + dc]).filter(([y, x]) => y >= 0 && y < 8 && x >= 0 && x < 8);
+  const [y, x] = near[Math.floor(pick * near.length) % near.length];
+  return y * 8 + x;
+}
+
+/** Teskari shashka bot: give pieces away — prefer the move after which the opponent can capture the most */
+function giveawayMove(s: GameState): Move | null {
+  const ms = legalMoves(s);
+  if (!ms.length) return null;
+  let best = ms[0];
+  let bestScore = -1;
+  for (const m of ms) {
+    const ns = commit(s, m);
+    const theirs = legalMoves(ns).reduce((mx, x) => Math.max(mx, x.captures.length), 0);
+    const score = theirs * 10 - m.captures.length * 3 + Math.random() * 4;
+    if (score > bestScore) {
+      bestScore = score;
+      best = m;
+    }
+  }
+  return best;
+}
 
 const HUMAN: Color = 'w';
 const BOT: Color = 'b';
 const ASK_MS = 10_000;
-const PLY_LIMIT = 60;
 const MUSIC_KEY = 'dameo.event.music';
 
 const prefixMatches = (path: number[], prefix: number[]) => prefix.every((p, i) => path[i] === p);
@@ -41,12 +82,17 @@ const startIds = () => {
 
 /** a draw (repetition / kings-only) or the ply limit is decided by the piece count */
 function finalResult(s: GameState, mode: EventMode): GameState {
-  if (mode !== 'kings') return s;
-  const limit = s.history.length >= PLY_LIMIT && s.result.status === 'playing';
+  const lim = LIMITS[mode];
+  const reverse = mode === 'reverse';
+  // Teskari shashka: the side left without a move (no pieces / blocked) WINS
+  if (reverse && s.result.status === 'won') return { ...s, result: { ...s.result, winner: opp(s.result.winner) } };
+  if (!lim) return s;
+  const limit = s.history.length >= lim && s.result.status === 'playing';
   if (!limit && s.result.status !== 'draw') return s;
   const n = countPieces(s.board);
   if (n.w === n.b) return { ...s, result: { status: 'draw', reason: 'agreement' } };
-  return { ...s, result: { status: 'won', winner: n.w > n.b ? 'w' : 'b', reason: 'no-moves' } };
+  const moreWins = n.w > n.b ? 'w' : 'b';
+  return { ...s, result: { status: 'won', winner: reverse ? opp(moreWins) : moreWins, reason: 'no-moves' } };
 }
 
 type Phase = 'ask' | 'reveal' | 'move' | 'next' | 'over';
@@ -83,6 +129,9 @@ export function EventGame({ mode }: { mode: EventMode }) {
     }
   });
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  const [bombs, setBombs] = useState({ w: 1, b: 1 });
+  const [armed, setArmed] = useState(false);
+  const [boom, setBoom] = useState<{ sq: number; key: number; miss: boolean } | null>(null);
   const deck = useMemo(() => questionDeck(seed), [seed]);
   const token = useRef(0);
   const gameRef = useRef(game);
@@ -107,7 +156,7 @@ export function EventGame({ mode }: { mode: EventMode }) {
     (m: Move) => {
       const cur = gameRef.current;
       let next = commit(cur, m);
-      if (mode === 'kings') next = finalResult(next, mode);
+      next = finalResult(next, mode);
       const nid = idsRef.current.slice();
       nid[m.to] = nid[m.from];
       if (m.to !== m.from) nid[m.from] = -1;
@@ -132,6 +181,41 @@ export function EventGame({ mode }: { mode: EventMode }) {
       else setMover(next.turn);
     },
     [mode, quiz],
+  );
+
+  /* ---------------- bomb ---------------- */
+  const throwBomb = useCallback(
+    (target: number, by: Color) => {
+      const cur = gameRef.current;
+      const hit = bombLanding(target, Math.random(), Math.random());
+      const nb = cur.board.slice() as Cell[];
+      const victim = nb[hit];
+      nb[hit] = 0;
+      const nid = idsRef.current.slice();
+      nid[hit] = -1;
+      let next: GameState = { ...cur, board: nb, turn: opp(by), quietPlies: 0, seen: {} };
+      const n = countPieces(nb);
+      if (n.w === 0 || n.b === 0) next = { ...next, result: { status: 'won', winner: n.w === 0 ? 'b' : 'w', reason: 'no-moves' } };
+      else if (legalMoves(next).length === 0) next = { ...next, result: { status: 'won', winner: by, reason: 'no-moves' } };
+      setBombs((b) => ({ ...b, [by]: 0 }));
+      setArmed(false);
+      setBoom({ sq: hit, key: Date.now(), miss: hit !== target });
+      window.setTimeout(() => setBoom(null), 900);
+      quizSound('boom');
+      haptic('capture');
+      setIds(nid);
+      setGame(next);
+      setSelected(null);
+      setPrefix([]);
+      setLastMove(null);
+      void victim;
+      if (next.result.status !== 'playing') {
+        setPhase('over');
+        const won = next.result.status === 'won' && next.result.winner === HUMAN;
+        window.setTimeout(() => playSound(won ? 'win' : 'loss'), 700);
+      }
+    },
+    [],
   );
 
   /* ---------------- quiz: ask ---------------- */
@@ -219,7 +303,23 @@ export function EventGame({ mode }: { mode: EventMode }) {
     const my = ++token.current;
     setThinking(true);
     const started = Date.now();
-    requestBotMove(game, level).then((m) => {
+    // Bomba: once per game, from the 8th ply on, sometimes the bot throws its bomb (kings first)
+    if (mode === 'bomb' && bombs.b > 0 && game.history.length >= 8 && Math.random() < 0.22) {
+      const mine = game.board.map((c, i) => [c, i] as const).filter(([c]) => colorOf(c) === HUMAN);
+      const kings = mine.filter(([c]) => c === 2);
+      const pool = kings.length ? kings : mine;
+      const target = pool[Math.floor(Math.random() * pool.length)]?.[1];
+      if (target !== undefined) {
+        window.setTimeout(() => {
+          if (token.current !== my) return;
+          setThinking(false);
+          throwBomb(target, BOT);
+        }, 900);
+        return;
+      }
+    }
+    const pick: Promise<Move | null> = mode === 'reverse' ? Promise.resolve(giveawayMove(game)) : requestBotMove(game, level);
+    pick.then((m) => {
       const wait = Math.max(0, 650 - (Date.now() - started));
       window.setTimeout(() => {
         if (token.current !== my) return;
@@ -230,15 +330,25 @@ export function EventGame({ mode }: { mode: EventMode }) {
         }
       }, wait);
     });
-  }, [phase, game, mover, quiz, level, apply]);
+  }, [phase, game, mover, quiz, level, apply, mode, bombs.b, throwBomb]);
 
   /* ---------------- the player's move ---------------- */
   const myTurn = phase === 'move' && game.turn === HUMAN && game.result.status === 'playing';
   const legal = useMemo(() => (myTurn ? legalMoves(game) : []), [game, myTurn]);
+  const fogged = useMemo(() => (mode === 'fog' && game.result.status === 'playing' ? fogMask(game.board, HUMAN) : []), [mode, game.board, game.result.status]);
+  const shownBoard = useMemo(() => (mode === 'fog' && fogged.length ? game.board.map((c, i) => (fogged[i] && colorOf(c) === BOT ? 0 : c)) as Cell[] : game.board), [mode, fogged, game.board]);
+  const shownIds = useMemo(() => (mode === 'fog' && fogged.length ? ids.map((v, i) => (fogged[i] && colorOf(game.board[i]) === BOT ? -1 : v)) : ids), [mode, fogged, ids, game.board]);
+  const shownLast = mode === 'fog' && lastMove && fogged.length && (fogged[lastMove.to] || fogged[lastMove.from]) ? null : lastMove;
+  const bombTargets = boom ? [boom.sq] : armed ? game.board.map((c, i) => (colorOf(c) === BOT && !fogged[i] ? i : -1)).filter((i) => i >= 0) : [];
   const onSquare = useCallback(
     (i: number) => {
       if (!myTurn) {
         setShake((s) => s + 1);
+        return;
+      }
+      if (armed) {
+        if (colorOf(game.board[i]) === BOT && !(mode === 'fog' && fogged[i])) throwBomb(i, HUMAN);
+        else setArmed(false);
         return;
       }
       if (selected !== null) {
@@ -260,7 +370,7 @@ export function EventGame({ mode }: { mode: EventMode }) {
         haptic('error');
       }
     },
-    [myTurn, selected, prefix, legal, game.board, apply],
+    [myTurn, selected, prefix, legal, game.board, apply, armed, throwBomb, mode],
   );
   const targets = useMemo(() => {
     if (selected === null) return [] as number[];
@@ -282,6 +392,9 @@ export function EventGame({ mode }: { mode: EventMode }) {
     setScore({ me: 0, bot: 0 });
     setThinking(false);
     setMover('w');
+    setBombs({ w: 1, b: 1 });
+    setArmed(false);
+    setBoom(null);
     setSeed(Math.floor(Math.random() * 1e9));
     setPhase(quiz ? 'ask' : 'move');
   };
@@ -290,7 +403,9 @@ export function EventGame({ mode }: { mode: EventMode }) {
   const over = phase === 'over';
   const res = game.result;
   const won = res.status === 'won' && res.winner === HUMAN;
-  const plyLeft = Math.max(0, PLY_LIMIT - game.history.length);
+  const lim = LIMITS[mode] ?? 0;
+  const plyLeft = Math.max(0, lim - game.history.length);
+  const TITLES: Record<EventMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', reverse: 'ev.reverseTitle' };
 
   const status = over
     ? ''
@@ -306,9 +421,11 @@ export function EventGame({ mode }: { mode: EventMode }) {
           : mover === HUMAN
             ? t('ev.yourMove')
             : t('ev.botMoves')
-      : game.turn === HUMAN
-        ? t('ev.yourMove')
-        : t('ev.botMoves');
+      : armed
+        ? t('ev.bombAim')
+        : game.turn === HUMAN
+          ? t(mode === 'reverse' ? 'ev.reverseHint' : 'ev.yourMove')
+          : t('ev.botMoves');
 
   const bar = (who: 'bot' | 'me') => {
     const isMe = who === 'me';
@@ -322,8 +439,14 @@ export function EventGame({ mode }: { mode: EventMode }) {
           <small>
             {t('ev.pieces', { n: isMe ? counts.w : counts.b })}
             {quiz && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
+            {mode === 'bomb' && <> · 💣 {bombs[color]}</>}
           </small>
         </span>
+        {isMe && mode === 'bomb' && bombs.w > 0 && !over && (
+          <button type="button" className={`ev-bomb-btn ${armed ? 'is-armed' : ''}`} disabled={!myTurn} onClick={() => setArmed((v) => !v)}>
+            💣 {t(armed ? 'ev.bombCancel' : 'ev.bombUse')}
+          </button>
+        )}
         {active && <span className="ev-bar-dot" aria-hidden="true" />}
       </div>
     );
@@ -335,24 +458,26 @@ export function EventGame({ mode }: { mode: EventMode }) {
         <button type="button" className="icon-btn" onClick={() => navigate('/event')} aria-label={t('ev.back')}>
           <LuArrowLeft />
         </button>
-        <span className="ev-top-title">{t(quiz ? 'ev.quizTitle' : 'ev.kingsTitle')}</span>
+        <span className="ev-top-title">{t(TITLES[mode])}</span>
         <button type="button" className={`icon-btn ev-music ${music ? 'is-on' : ''}`} onClick={() => setMusic((v) => !v)} aria-label={t('ev.music')} aria-pressed={music}>
           {music ? <LuMusic /> : <LuMusic2 />}
         </button>
       </div>
 
       {bar('bot')}
-      <div className="ev-board">
+      <div className={`ev-board ${armed ? 'is-armed' : ''} ${boom ? (boom.miss ? 'is-boom is-miss' : 'is-boom') : ''}`}>
         <Board
-          board={game.board}
-          ids={ids}
+          board={shownBoard}
+          ids={shownIds}
           flipped={false}
           selected={selected}
           targets={targets}
           pathMarks={prefix}
           mustMove={mustMove}
           hint={null}
-          lastMove={lastMove}
+          lastMove={shownLast}
+          fog={mode === 'fog' ? fogged : undefined}
+          bombTargets={bombTargets}
           showLegal
           disabled={!myTurn}
           shake={shake}
@@ -386,7 +511,8 @@ export function EventGame({ mode }: { mode: EventMode }) {
 
       <p className={`ev-status ${myTurn ? 'is-you' : ''}`} role="status">
         {thinking ? t('ev.botThinking') : status}
-        {mode === 'kings' && !over && <span className="ev-plies"> · {t('ev.pliesLeft', { n: Math.ceil(plyLeft / 2) })}</span>}
+        {lim > 0 && !over && <span className="ev-plies"> · {t('ev.pliesLeft', { n: Math.ceil(plyLeft / 2) })}</span>}
+        {boom?.miss && <span className="ev-plies"> · {t('ev.bombMissed')}</span>}
       </p>
 
       {over && (
@@ -395,7 +521,7 @@ export function EventGame({ mode }: { mode: EventMode }) {
             <span className="ev-over-ico">{res.status === 'draw' ? '🤝' : won ? '🏆' : '🙂'}</span>
             <strong>{res.status === 'draw' ? t('ev.draw') : won ? t('ev.win') : t('ev.loss')}</strong>
             {quiz && <span className="ev-over-sub">{t('ev.answers', { me: score.me, bot: score.bot })}</span>}
-            {mode === 'kings' && <span className="ev-over-sub">{t('ev.piecesLeft', { me: counts.w, bot: counts.b })}</span>}
+            {(mode === 'kings' || mode === 'reverse' || mode === 'bomb') && <span className="ev-over-sub">{t('ev.piecesLeft', { me: counts.w, bot: counts.b })}</span>}
             <div className="ev-over-btns">
               <button type="button" className="btn btn-primary" onClick={restart}>
                 <LuRotateCcw /> {t('ev.again')}

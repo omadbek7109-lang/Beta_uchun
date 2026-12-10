@@ -10156,3 +10156,56 @@ html.theme-winter .pr-bar > span { background: linear-gradient(90deg, #5b8de8, #
 html.theme-winter .ps-show-ico { color: #e2ad46; filter: drop-shadow(0 0 8px rgba(226, 173, 70, 0.6)); }
 html.theme-winter .pv-tag-emblem { width: 18px; height: auto; margin: -4px 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity: 1; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 14px rgba(226, 173, 70, 0.4)); }
+
+/* ===================== beta: Event — bomb / fog / giveaway ===================== */
+.ev-card-bomb { background: radial-gradient(80% 60% at 100% 0%, rgba(248, 113, 113, 0.28), transparent 70%), linear-gradient(160deg, rgba(60, 20, 30, 0.95), rgba(20, 10, 24, 0.96)); border-color: rgba(248, 113, 113, 0.45); }
+.ev-card-fog { background: radial-gradient(80% 60% at 100% 0%, rgba(148, 163, 184, 0.3), transparent 70%), linear-gradient(160deg, rgba(30, 40, 64, 0.95), rgba(12, 16, 32, 0.96)); border-color: rgba(203, 213, 225, 0.4); }
+.ev-card-reverse { background: radial-gradient(80% 60% at 100% 0%, rgba(45, 212, 191, 0.25), transparent 70%), linear-gradient(160deg, rgba(16, 50, 60, 0.95), rgba(8, 20, 30, 0.96)); border-color: rgba(94, 234, 212, 0.4); }
+.ev-card-bomb .ev-card-ico, .ev-card-fog .ev-card-ico, .ev-card-reverse .ev-card-ico { font-size: 1.4rem; }
+
+/* fog of war */
+.board .sq.sq-fog { position: relative; }
+.board .sq.sq-fog::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 60% at 40% 40%, rgba(220, 230, 245, 0.55), transparent 70%),
+    radial-gradient(70% 50% at 70% 70%, rgba(180, 195, 220, 0.5), transparent 75%),
+    rgba(120, 135, 160, 0.72);
+  filter: blur(2px);
+}
+/* bomb */
+.ev-bomb-btn { flex: none; padding: 6px 10px; border-radius: 12px; border: 1px solid rgba(248, 113, 113, 0.6); background: rgba(127, 29, 29, 0.55); color: #fff; font: inherit; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+.ev-bomb-btn.is-armed { background: linear-gradient(180deg, #ef4444, #991b1b); box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); }
+.ev-bomb-btn:disabled { opacity: 0.45; cursor: default; }
+.ev-board.is-armed .sq.sq-bomb { box-shadow: inset 0 0 0 3px #ef4444, inset 0 0 18px rgba(239, 68, 68, 0.7); animation: evAim 0.9s ease-in-out infinite; }
+@keyframes evAim { 50% { box-shadow: inset 0 0 0 3px #fca5a5, inset 0 0 26px rgba(239, 68, 68, 0.9); } }
+.ev-board.is-boom .sq.sq-bomb { position: relative; }
+.ev-board.is-boom .sq.sq-bomb::before {
+  content: '💥';
+  position: absolute;
+  inset: -30%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  font-size: 2.4em;
+  pointer-events: none;
+  animation: evBoom 0.85s ease-out forwards;
+}
+.ev-board.is-boom .sq.sq-bomb::after {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  z-index: 5;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 220, 120, 0.95), rgba(255, 120, 40, 0.6) 40%, transparent 70%);
+  animation: evFlash 0.6s ease-out forwards;
+}
+@keyframes evBoom { 0% { transform: scale(0.3); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes evFlash { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.ev-board.is-boom { animation: evShake 0.35s ease-in-out; }
+@keyframes evShake { 25% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, -1px); } }

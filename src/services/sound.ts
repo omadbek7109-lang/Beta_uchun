@@ -163,7 +163,7 @@ export const moveSound = (rec: { captures: number[]; promotes: boolean } | undef
   !rec ? (mine ? 'move' : 'opponent') : rec.promotes ? 'king' : rec.captures.length > 0 ? 'capture' : mine ? 'move' : 'opponent';
 
 /* ===================== Event: quiz sounds + a soft background tune (all synthesized, no files) ===================== */
-export type QuizSound = 'right' | 'wrong' | 'tick' | 'go' | 'question';
+export type QuizSound = 'right' | 'wrong' | 'tick' | 'go' | 'question' | 'boom';
 
 export function quizSound(kind: QuizSound) {
   if (!enabled || volume <= 0) return;
@@ -184,6 +184,11 @@ export function quizSound(kind: QuizSound) {
       break;
     case 'go': // your move
       [523, 784].forEach((f, i) => tone(a, t0 + i * 0.07, f, 0.16, 'triangle', 0.2));
+      break;
+    case 'boom': // a low thump with a crackle (Event: bomb)
+      tone(a, t0, 90, 0.5, 'sawtooth', 0.32, 38);
+      tone(a, t0, 60, 0.6, 'square', 0.18, 30);
+      for (let i = 0; i < 6; i++) click(a, t0 + 0.02 + i * 0.035, 900 + Math.random() * 2400, 0.35);
       break;
     case 'question': // soft chime when a question pops up
       [659, 880].forEach((f, i) => tone(a, t0 + i * 0.06, f, 0.22, 'sine', 0.14));

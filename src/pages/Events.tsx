@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LuCrown, LuLock, LuPuzzle, LuRepeat2, LuZap } from 'react-icons/lu';
+import { LuCrown, LuLock, LuPuzzle, LuZap } from 'react-icons/lu';
 import type { Difficulty } from '../bot/ai.ts';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
@@ -16,7 +16,7 @@ export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
   if (sub === 'quiz') return <EventGame mode="quiz" />;
-  if (sub === 'kings') return <EventGame mode="kings" />;
+  if (sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse') return <EventGame mode={sub} />;
   return <EventHub />;
 }
 
@@ -26,7 +26,6 @@ function EventHub() {
   const soon: Array<{ ico: JSX.Element; title: TKey; desc: TKey }> = [
     { ico: <LuZap />, title: 'ev.blitzTitle', desc: 'ev.blitzDesc' },
     { ico: <LuPuzzle />, title: 'ev.puzzleTitle', desc: 'ev.puzzleDesc' },
-    { ico: <LuRepeat2 />, title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
   ];
 
   return (
@@ -77,6 +76,28 @@ function EventHub() {
           {t('ev.play')}
         </button>
       </article>
+
+      {(
+        [
+          { id: 'bomb', ico: '💣', title: 'ev.bombTitle', desc: 'ev.bombDesc' },
+          { id: 'fog', ico: '🌫️', title: 'ev.fogTitle', desc: 'ev.fogDesc' },
+          { id: 'reverse', ico: '🔄', title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
+        ] as Array<{ id: string; ico: string; title: TKey; desc: TKey }>
+      ).map((m) => (
+        <article key={m.id} className={`ev-card ev-card-${m.id}`}>
+          <span className="ev-card-new">{t('ev.new')}</span>
+          <div className="ev-card-head">
+            <span className="ev-card-ico" aria-hidden="true">
+              {m.ico}
+            </span>
+            <h2>{t(m.title)}</h2>
+          </div>
+          <p>{t(m.desc)}</p>
+          <button type="button" className="ev-play" onClick={() => navigate(`/event/${m.id}?lvl=${lvl}`)}>
+            {t('ev.play')}
+          </button>
+        </article>
+      ))}
 
       <h3 className="ev-soon-h">{t('ev.soon')}</h3>
       <div className="ev-soon">

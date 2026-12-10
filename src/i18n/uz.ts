@@ -1472,10 +1472,19 @@ export const uz = {
   'ev.blitzDesc': "Butun o'yinga 1 daqiqa. Tez o'yla!",
   'ev.puzzleTitle': "Kunlik jumboq",
   'ev.puzzleDesc': "Har kuni bitta pozitsiya: yutuvchi yurishni top.",
-  'ev.reverseTitle': "Teskari shashka",
-  'ev.reverseDesc': "Hamma donasidan birinchi ayrilgan yutadi!",
   'ev.menu': "Event",
   'ev.new': "Yangi",
+  'ev.bombTitle': "Bomba rejimi",
+  'ev.fogTitle': "Tumanli o'yin",
+  'ev.reverseTitle': "Teskari shashka",
+  'ev.bombDesc': "Har kimda 1 ta bomba bor: yurish o'rniga uni raqib donasiga tashlab yo'q qilasiz. Ehtiyot bo'ling — bomba yonidagi katakka tushib, o'z donangizni ham uchirib yuborishi mumkin!",
+  'ev.fogDesc': "Raqib donalari faqat sizning donalaringizdan 2 katak masofada ko'rinadi. Qolgani tuman ichida — xotira va mantiq sinovi!",
+  'ev.reverseDesc': "Hammasi teskari: maqsad — donalaringizdan qutulish! Birinchi bo'lib hamma donasidan ayrilgan (yoki yurolmay qolgan) yutadi. 40 yurishdan keyin donasi kam qolgan yutadi.",
+  'ev.bombUse': "Bomba",
+  'ev.bombCancel': "Bekor",
+  'ev.bombAim': "💣 Bomba tayyor — raqib donasini tanlang",
+  'ev.bombMissed': "Bomba adashdi! 💥",
+  'ev.reverseHint': "Sizning yurishingiz — donalaringizni raqibga bering!",
 } as const;
 
 export type TKey = keyof typeof uz;
