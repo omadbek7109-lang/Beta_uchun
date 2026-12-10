@@ -1380,7 +1380,7 @@ export const uz = {
   'wlb.prize': "Sovg'a",
   'wlb.bear': "🧸 Ayiqcha",
   'wlb.endsIn': "{t} dan keyin yakunlanadi",
-  'wlb.dailyTitle': "Kunlik g'olib",
+  'wlb.dailyTitle': "Kunlik reyting",
   'wlb.dailySub': "Bugun eng ko'p reyting yig'gan o'yinchi",
   'wlb.inviteTitle': "Taklif chempioni",
   'wlb.inviteSub': "24 soat ichida eng ko'p do'st chaqirgan o'yinchi",
@@ -1402,6 +1402,14 @@ export const uz = {
   'wlg.join': "Afsonalar safiga qo'shilish uchun",
   'wlg.joinNeed': "11 100 reytingga yeting — sizga yana {n} kerak",
   'wlg.lv': "Lv {n}",
+  'wlb.subInvite': "Taklif chempioni",
+  'wlb.subDaily': "Kunlik reyting",
+  'wlb.subWinners': "G'oliblar ro'yxati",
+  'wlb.winnersTitle': "G'oliblar ro'yxati",
+  'wlb.winnersSub': "Har kuni ikkala turnir g'olibi 🧸 ayiqcha oladi",
+  'wlb.choosing': "Admin tanlamoqda…",
+  'wlb.winnersEmpty': "Hali g'olib yo'q",
+  'wlb.left': "{t} qoldi",
 } as const;
 
 export type TKey = keyof typeof uz;

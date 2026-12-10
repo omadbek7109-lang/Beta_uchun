@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { everyActive } from '../services/telegram.ts';
-import { LuChevronLeft, LuChevronRight, LuCrown, LuSearch, LuTrendingUp, LuTrophy } from 'react-icons/lu';
+import { LuCalendarDays, LuChartNoAxesColumnIncreasing, LuChevronLeft, LuChevronRight, LuCrown, LuSearch, LuTrendingUp, LuTrophy } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar, LevelBadge } from '../components/Avatar.tsx';
 import { EmptyState, ErrorState, Spinner } from '../components/States.tsx';
@@ -130,11 +130,11 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
     <span className="live-pill live-pill-off"><span className="dot dot-off" /> {t('lb.reconnecting')}</span>
   );
 
-  const tabs: Array<{ id: View; label: string }> = winter ? [
-    { id: 'all', label: t('wlb.tabAll') },
-    { id: 'legends', label: t('wlb.tabLegends') },
-    { id: 'tournaments', label: t('wlb.tabTours') },
-    { id: 'season', label: t('wlb.tabSeason') },
+  const tabs: Array<{ id: View; label: string; Icon?: typeof LuTrophy }> = winter ? [
+    { id: 'all', label: t('wlb.tabAll'), Icon: LuChartNoAxesColumnIncreasing },
+    { id: 'legends', label: t('wlb.tabLegends'), Icon: LuCrown },
+    { id: 'tournaments', label: t('wlb.tabTours'), Icon: LuTrophy },
+    { id: 'season', label: t('wlb.tabSeason'), Icon: LuCalendarDays },
   ] : [
     { id: 'all', label: t('common.seeAll') },
     { id: 'top100', label: t('lb.top100') },
@@ -161,6 +161,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
       <div className="tabs lb-tabs" role="tablist">
         {tabs.map((x) => (
           <button key={x.id} role="tab" aria-selected={view === x.id} className={`tab ${view === x.id ? 'tab-active' : ''}`} onClick={() => (setView(x.id), setPage(0))}>
+            {x.Icon && <x.Icon className="lb-tab-ico" aria-hidden="true" />}
             {x.label}
           </button>
         ))}
@@ -178,8 +179,10 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
       ) : view === 'tournaments' && winter ? (
         <>
           <WinterTourneys />
-          <h2 className="wlb-h2">{t('wlb.otherTours')}</h2>
-          <Tournaments embedded />
+          <details className="wlb-other">
+            <summary>{t('wlb.otherTours')}</summary>
+            <Tournaments embedded />
+          </details>
         </>
       ) : view === 'tournaments' ? (
         <Tournaments embedded />

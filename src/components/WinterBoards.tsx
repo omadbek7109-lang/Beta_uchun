@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LuChevronRight, LuClock, LuCrown, LuInfo, LuSwords, LuUserPlus } from 'react-icons/lu';
+import { LuChevronRight, LuClock, LuCrown, LuInfo, LuTrophy, LuUserPlus, LuZap } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { Link, navigate } from '../router.tsx';
@@ -183,23 +183,22 @@ function DayBoard({ kind }: { kind: BearKind }) {
     <section className={`wlb-day wlb-day-${kind}`}>
       <header className="wlb-day-head">
         <span className="wlb-day-ico" aria-hidden="true">
-          {invite ? <LuUserPlus /> : <LuSwords />}
+          {invite ? <LuUserPlus /> : <LuZap />}
         </span>
         <span className="wlb-day-titles">
           <strong>{t(invite ? 'wlb.inviteTitle' : 'wlb.dailyTitle')}</strong>
           <span>{t(invite ? 'wlb.inviteSub' : 'wlb.dailySub')}</span>
         </span>
-        <span className="wlb-day-bear" aria-label={t('wlb.bear')}>
-          🧸
-        </span>
+        <img className="wlb-day-cup" src="winter/cup.webp" alt="" aria-hidden="true" />
       </header>
 
       <div className="wlb-day-meta">
         <span className="wlb-day-prize">
           {t('wlb.prize')}: <b>{t('wlb.bear')}</b>
         </span>
+        <i className="wlb-day-sep" aria-hidden="true" />
         <span className="wlb-day-time">
-          <LuClock aria-hidden="true" /> {t('wlb.endsIn', { t: `${pad(left.h)}:${pad(left.m)}:${pad(left.s)}` })}
+          <LuClock aria-hidden="true" /> {t('wlb.left', { t: `${pad(left.h)}:${pad(left.m)}:${pad(left.s)}` })}
         </span>
       </div>
 
@@ -210,8 +209,8 @@ function DayBoard({ kind }: { kind: BearKind }) {
           {shown.map((r) => (
             <li key={r.player.id}>
               <Link to={`/profile/${r.player.id}`} className={`wlb-row ${r.rank === 1 ? 'is-lead' : ''}`}>
-                <span className={`wlb-row-n ${r.rank <= 3 ? `wlb-row-n-${r.rank}` : ''}`}>{r.rank}</span>
-                <Avatar userId={r.player.id} name={r.player.username} seed={r.player.avatar} size={30} />
+                <RankMark n={r.rank} />
+                <Avatar userId={r.player.id} name={r.player.username} seed={r.player.avatar} size={32} />
                 <span className="wlb-row-name">{r.player.username}</span>
                 <span className="wlb-row-val">
                   {value(r)}
@@ -224,7 +223,7 @@ function DayBoard({ kind }: { kind: BearKind }) {
       )}
       {top.length > 5 && (
         <button type="button" className="wlb-day-more" onClick={() => setOpen((v) => !v)}>
-          {t(open ? 'wlb.showLess' : 'wlb.showAll')}
+          {t(open ? 'wlb.showLess' : 'wlb.showAll')} <LuChevronRight className={open ? 'is-up' : ''} aria-hidden="true" />
         </button>
       )}
 
@@ -249,11 +248,107 @@ function DayBoard({ kind }: { kind: BearKind }) {
   );
 }
 
+/** 1–3 sit inside a laurel wreath (gold / silver / bronze), the rest in a plain ring */
+function RankMark({ n }: { n: number }) {
+  return n <= 3 ? (
+    <span className={`wlb-wreath wlb-wreath-${n}`}>
+      <img src="winter/wreath.webp" alt="" aria-hidden="true" />
+      <b>{n}</b>
+    </span>
+  ) : (
+    <span className="wlb-ring">{n}</span>
+  );
+}
+
+/** past days: the bear given by the admin; yesterday without one → "admin is choosing"; older demo days → that day's leader */
+function Winners() {
+  const { t, num } = useI18n();
+  const { me, mode } = useAuth();
+  const pool = usePool();
+  const awards = useAwards();
+  const now = useNow(60_000);
+  const days = useMemo(() => {
+    const out: Array<{ day: string; cells: Array<{ kind: BearKind; name: string | null; id?: string; avatar?: string; pts: number; pending: boolean }> }> = [];
+    for (let k = 1; k <= 7; k++) {
+      const at = now - k * DAY_MS;
+      const day = tashkentDay(at);
+      const end = Date.parse(`${day}T18:59:00Z`); // 23:59 Tashkent
+      const cells = (['invite', 'daily'] as BearKind[]).map((kind) => {
+        const a = awardFor(kind, day, awards);
+        if (a) {
+          const p = pool.find((x) => x.id === a.userId);
+          return { kind, name: a.username, id: a.userId, avatar: p?.avatar, pts: a.points, pending: false };
+        }
+        if (k === 1 || mode === 'live') return { kind, name: null, pts: 0, pending: k === 1 };
+        const top = (kind === 'invite' ? inviteBoard : dailyBoard)(pool, end, me?.id)[0];
+        return top ? { kind, name: top.player.username, id: top.player.id, avatar: top.player.avatar, pts: top.points, pending: false } : { kind, name: null, pts: 0, pending: false };
+      });
+      out.push({ day, cells });
+    }
+    return out;
+  }, [awards, pool, me?.id, mode, Math.floor(now / 3_600_000)]);
+
+  return (
+    <section className="wlb-day wlb-winners">
+      <header className="wlb-day-head">
+        <span className="wlb-day-ico" aria-hidden="true">
+          <LuTrophy />
+        </span>
+        <span className="wlb-day-titles">
+          <strong>{t('wlb.winnersTitle')}</strong>
+          <span>{t('wlb.winnersSub')}</span>
+        </span>
+        <img className="wlb-day-cup" src="winter/cup.webp" alt="" aria-hidden="true" />
+      </header>
+      <ol className="wlb-win-days">
+        {days.map(({ day, cells }) => (
+          <li key={day} className="wlb-win-day">
+            <span className="wlb-win-date">{day.slice(8)}.{day.slice(5, 7)}</span>
+            {cells.map((c) => (
+              <span key={c.kind} className={`wlb-win-cell ${c.name ? '' : 'is-empty'}`}>
+                <span className="wlb-win-kind">{c.kind === 'invite' ? <LuUserPlus aria-hidden="true" /> : <LuZap aria-hidden="true" />}</span>
+                {c.name ? (
+                  <Link to={`/profile/${c.id}`} className="wlb-win-who">
+                    <Avatar userId={c.id} name={c.name} seed={c.avatar ?? c.name} size={22} />
+                    <span className="wlb-win-name">{c.name}</span>
+                    <small>{c.kind === 'invite' ? t('wlb.friendsN', { n: num(c.pts) }) : t('wlb.ratingN', { n: num(c.pts) })}</small>
+                  </Link>
+                ) : (
+                  <span className="wlb-win-who muted">{c.pending ? t('wlb.choosing') : '—'}</span>
+                )}
+                {c.name && <span className="wlb-win-bear">🧸</span>}
+              </span>
+            ))}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+type Sub = 'invite' | 'daily' | 'winners';
+
 export function WinterTourneys() {
+  const { t } = useI18n();
+  const [sub, setSub] = useState<Sub>(() => {
+    const q = new URLSearchParams(location.hash.split('?')[1] ?? '').get('sub');
+    return q === 'daily' || q === 'winners' ? q : 'invite';
+  });
+  const subs: Array<{ id: Sub; label: string; Icon: typeof LuTrophy }> = [
+    { id: 'invite', label: t('wlb.subInvite'), Icon: LuTrophy },
+    { id: 'daily', label: t('wlb.subDaily'), Icon: LuZap },
+    { id: 'winners', label: t('wlb.subWinners'), Icon: LuCrown },
+  ];
   return (
     <div className="wlb-tours">
-      <DayBoard kind="invite" />
-      <DayBoard kind="daily" />
+      <div className="wlb-subs" role="tablist">
+        {subs.map(({ id, label, Icon }) => (
+          <button key={id} type="button" role="tab" aria-selected={sub === id} className={`wlb-sub ${sub === id ? 'is-on' : ''}`} onClick={() => setSub(id)}>
+            <Icon aria-hidden="true" /> {label}
+          </button>
+        ))}
+      </div>
+      {sub === 'winners' ? <Winners /> : <DayBoard key={sub} kind={sub} />}
     </div>
   );
 }
