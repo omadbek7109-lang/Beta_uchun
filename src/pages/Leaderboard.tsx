@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { everyActive } from '../services/telegram.ts';
 import { LuCalendarDays, LuChartNoAxesColumnIncreasing, LuChevronLeft, LuChevronRight, LuCrown, LuSearch, LuTrendingUp, LuTrophy } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -123,7 +124,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
   const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
   const live = mode === 'live';
   const status = !live ? (
-    <span className="badge badge-demo">{t('lb.demoSnapshot')}</span>
+    <span className="badge badge-demo">{winter ? 'DEMO' : t('lb.demoSnapshot')}</span>
   ) : conn === 'open' ? (
     <span className="live-pill"><span className="dot dot-on" /> {t('lb.live')}</span>
   ) : (
@@ -152,7 +153,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         {status}
       </div>
 
-      {meRow && signedIn && (winter || (view !== 'tournaments' && view !== 'legends')) && (
+      {!winter && meRow && signedIn && view !== 'tournaments' && view !== 'legends' && (
         <div ref={meCardRef}>
           <MeCard p={meRow} total={data?.total ?? 0} topPct={topPct} ctxMe={me} friendIds={friendIds} />
         </div>
@@ -240,7 +241,9 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
         </>
       )}
 
-      {meRow && signedIn && view !== 'tournaments' && view !== 'legends' && view !== 'season' && !meCardVisible && (
+      {winter && meRow && signedIn && view === 'all' && <WinterMeBar p={meRow} topPct={topPct} ctxMe={me} friendIds={friendIds} />}
+
+      {!winter && meRow && signedIn && view !== 'tournaments' && view !== 'legends' && view !== 'season' && !meCardVisible && (
         <button type="button" className="lb-mebar" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <span className="lb-mebar-rank">#{num(meRow.rank)}</span>
           <Avatar userId={meRow.id} name={meRow.username} seed={meRow.avatar} size={30} />
@@ -253,8 +256,8 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
 }
 
 /** "Where am I" card: rank, rating, top-%, and how many points to climb one place. */
-function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total: number; topPct: number | null; ctxMe: any; friendIds: string[] }) {
-  const { t, num } = useI18n();
+/** points needed to pass the player one place above */
+function useClimbGap(p: RankedPlayer, ctxMe: any, friendIds: string[]) {
   const [gap, setGap] = useState<number | null>(null);
   useEffect(() => {
     let on = true;
@@ -267,6 +270,36 @@ function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total
       on = false;
     };
   }, [p.rank, p.rating]);
+  return gap;
+}
+
+/** Winter: your place always sits in a thin gold bar right above the bottom menu (like most game leaderboards). */
+function WinterMeBar({ p, topPct, ctxMe, friendIds }: { p: RankedPlayer; topPct: number | null; ctxMe: any; friendIds: string[] }) {
+  const { t, num } = useI18n();
+  const gap = useClimbGap(p, ctxMe, friendIds);
+  const go = () => {
+    const row = document.querySelector('.lb-card-me');
+    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  // portal: the page wrapper is animated (transform), which would pin a fixed child to the page instead of the screen
+  return createPortal(
+    <button type="button" className="wlb-mebar" onClick={go} aria-label={t('lb.yourPosition')}>
+      <span className="wlb-mebar-top">
+        <span className="wlb-mebar-rank">#{num(p.rank)}</span>
+        <Avatar userId={p.id} name={p.username} seed={p.avatar} size={30} />
+        <span className="wlb-mebar-name">{t('common.you')}</span>
+        <strong className="wlb-mebar-rating">{num(p.rating)}</strong>
+        {topPct !== null && <span className="wlb-mebar-pct">{t('lb.topPct', { n: topPct })}</span>}
+      </span>
+      <span className="wlb-mebar-hint">{p.rank <= 1 ? t('lb.isFirst') : gap !== null ? t('lb.toClimb', { n: gap, rank: p.rank - 1 }) : '…'}</span>
+    </button>,
+    document.body,
+  );
+}
+
+function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total: number; topPct: number | null; ctxMe: any; friendIds: string[] }) {
+  const { t, num } = useI18n();
+  const gap = useClimbGap(p, ctxMe, friendIds);
   return (
     <section className="lb-me" aria-label={t('lb.yourPosition')}>
       <div className="lb-me-left">

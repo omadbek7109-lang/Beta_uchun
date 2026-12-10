@@ -9711,3 +9711,35 @@ html.theme-winter .wlb-page .lb-me-of { font-size: 0.74rem; }
 html.theme-winter .wlb-page .lb-me-chip { padding: 5px 10px; font-size: 0.82rem; }
 html.theme-winter .wlb-page .lb-me-foot { padding: 7px 10px; font-size: 0.8rem; margin-top: 0; }
 html.theme-winter .wlb-page .wlb-podium { margin-top: -6px; }
+
+/* ===================== beta: Winter — your place as a sticky bar (no big card) ===================== */
+html.theme-winter .wlb-page { padding-bottom: 86px; }
+html.theme-winter .wlb-page .badge-demo { padding: 2px 9px; font-size: 0.64rem; letter-spacing: 0.06em; }
+html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
+.wlb-mebar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom) + var(--tg-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(calc(100% - 2 * var(--gutter)), 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 14px 6px 8px;
+  border-radius: 18px;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: linear-gradient(100deg, rgba(22, 34, 76, 0.96), rgba(12, 20, 50, 0.96));
+  border: 1.5px solid #e8b04a;
+  box-shadow: 0 0 18px rgba(243, 195, 90, 0.35), 0 10px 24px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+}
+.wlb-mebar-top { display: flex; align-items: center; gap: 9px; }
+.wlb-mebar-rank { min-width: 44px; text-align: center; padding: 4px 8px; border-radius: 999px; font-weight: 900; color: #1b1405; background: linear-gradient(180deg, #ffe39a, #e8b04a); }
+.wlb-mebar-name { flex: 1; font-weight: 800; }
+.wlb-mebar-rating { font-weight: 900; color: #ffe39a; }
+.wlb-mebar-pct { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.45); }
+.wlb-mebar-hint { padding-left: 54px; font-size: 0.7rem; color: rgba(210, 220, 250, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
