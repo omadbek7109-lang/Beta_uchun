@@ -117,9 +117,7 @@ function WinterLegends() {
   return (
     <div className="wlg">
       <section className="wlg-hero">
-        <span className="wlg-hero-art" aria-hidden="true">
-          <LuCrown />
-        </span>
+        <span className="wlg-hero-art" aria-hidden="true" />
         <div className="wlg-hero-text">
           <span className="wlg-kicker">{t('wlg.kicker')}</span>
           <h2 className="wlg-title">{t('lg.title')}</h2>
