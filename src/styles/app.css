@@ -9755,3 +9755,5 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .name-mark { margin-left: 2px; }
 .level-badge-max { vertical-align: middle; }
 .lg-chip .prestige-badge { vertical-align: -4px; margin-right: 2px; }
+.pr-tiers li .pr-reward { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 700; color: #ffd76a; }
+.pr-tiers li { padding-bottom: 6px; border-bottom: 1px solid rgba(196, 160, 255, 0.12); }

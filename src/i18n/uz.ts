@@ -1276,9 +1276,9 @@ export const uz = {
   'lg.bestStreak': 'Eng uzun seriya',
   'lg.top10': 'Yutilgan top-10 lar',
   'lg.days': 'Faol kunlar (30 kun)',
-  'lg.prize': "Mutlaq unvoniga — katta maxsus sovg'a",
+  'lg.prize': "Mutlaq unvoniga — DAMEO loyihasidan maxsus sovg'a",
   'lg.how': 'Prestige qanday ishlaydi?',
-  'lg.rule1': "Reyting 11 100 ga yetganda o'yinchi Afsona bo'ladi va Level 100 abadiy qoladi — reyting tushsa ham.",
+  'lg.rule1': "Reyting 11 100 ga yetganda o'yinchi Afsona bo'ladi: reytingi 11 100 da qotadi, o'yinlar uni o'zgartirmaydi, Level 100 o'rnida MAX belgisi turadi.",
   'lg.rule2': "Prestige ochkosi (PO) faqat jonli o'yinlardan: g'alaba +2, top-30 dagi o'yinchini yutsa +4, mag'lubiyat −1 (V va VI ga chiqishda −2), durang 0.",
   'lg.rule3': "Hisoblanmaydi: botlar va virtual o'yinchilar, 12 yurishdan qisqa o'yinlar, bitta raqib bilan kuniga 5 tadan ortig'i.",
   'lg.rule4': "Har bosqich uchun PO va qo'shimcha shart kerak. Olingan bosqich hech qachon yo'qolmaydi.",
@@ -1410,6 +1410,14 @@ export const uz = {
   'wlb.choosing': "Admin tanlamoqda…",
   'wlb.winnersEmpty': "Hali g'olib yo'q",
   'wlb.left': "{t} qoldi",
+  'lg.reward1': "3 000 tanga",
+  'lg.reward2': "Telegram sovg'asi 🎁",
+  'lg.reward3': "1 oylik Premium Pass",
+  'lg.reward4': "1 oylik Telegram Premium",
+  'lg.reward5': "Homiylardan vaucher",
+  'lg.reward6': "DAMEO loyihasidan maxsus sovg'a",
+  'lg.rewardsTitle': "Bosqich sovg'alari",
+  'lg.rule5': "Afsonalar umumiy reytingda qoladi, lekin Kunlik reyting va Mavsum jadvallarida qatnashmaydi. XP va Pass avvalgidek ishlaydi.",
 } as const;
 
 export type TKey = keyof typeof uz;

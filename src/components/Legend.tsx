@@ -126,14 +126,20 @@ export function PrestigeRules({ open = false }: { open?: boolean } = {}) {
         <li>{t('lg.rule2')}</li>
         <li>{t('lg.rule3')}</li>
         <li>{t('lg.rule4')}</li>
+        <li>{t('lg.rule5')}</li>
       </ol>
       <ul className="pr-tiers">
         {TIERS.map((x) => (
           <li key={x.key}>
-            <PrestigeStars level={x.level} />
-            <b>{t(prestigeTitleKey(x.level))}</b>
+            <PrestigeBadge level={x.level} size={26} />
+            <b>
+              {t(prestigeTitleKey(x.level))} <small className="muted">· {['', 'I', 'II', 'III', 'IV', 'V', 'VI'][x.level]}</small>
+            </b>
             <span>{t('lg.tierPo', { n: num(x.need) })}</span>
             {x.gate !== 'none' && <em>{t(`lg.gate.${x.gate}` as TKey)}</em>}
+            <span className="pr-reward">
+              <LuGift aria-hidden="true" /> {t(`lg.reward${x.level}` as TKey)}
+            </span>
           </li>
         ))}
       </ul>
