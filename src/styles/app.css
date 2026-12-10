@@ -8928,7 +8928,7 @@ html.theme-winter body:has(.wn-home) .header { background: linear-gradient(180de
   font-size: 14px;
   white-space: nowrap;
   color: #3a2504;
-  background: linear-gradient(180deg, #ffe39a, #c88f2a);
+  background: var(--gold-metal);
   box-shadow: 0 4px 14px rgba(240, 180, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
@@ -9165,7 +9165,7 @@ html.theme-winter body:has(.page-achat)::before { display: none; }
 .wp-flake { flex: none; width: 30px; height: 30px; color: #cfe0ff; opacity: 0.9; }
 .wp-info-desc { margin: 2px 0 8px; font-size: 12.5px; line-height: 1.45; color: #dfe6f7; }
 .wp-panel .pp-desc { display: none; }
-.wp-panel .btn-primary { background: linear-gradient(180deg, #ffe39a, #c88f2a); color: #3a2504; border: 0; }
+.wp-panel .btn-primary { background: var(--gold-metal); color: #3a2504; border: 0; }
 
 .wp-tc { display: flex; flex-direction: column; gap: 10px; }
 .wp-tc-title {
@@ -9211,7 +9211,7 @@ html.theme-winter .wlb-page .lb-tabs {
 html.theme-winter .wlb-page .lb-tabs .tab { color: rgba(220, 230, 255, 0.78); font-weight: 700; font-size: 0.86rem; padding: 9px 4px; }
 html.theme-winter .wlb-page .lb-tabs .tab-active {
   color: #1b1405 !important;
-  background: linear-gradient(180deg, #ffe39a, #e8b04a) !important;
+  background: var(--gold-metal) !important;
   box-shadow: 0 2px 10px rgba(243, 195, 90, 0.35) !important;
 }
 html.theme-winter .wlb-page .lb-me {
@@ -9230,7 +9230,7 @@ html.theme-winter .wlb-page .lb-card {
   box-shadow: none !important;
 }
 html.theme-winter .wlb-page .lb-card-rank { color: #dfe8ff; background: rgba(20, 34, 76, 0.85); border: 1px solid var(--wn-edge); box-shadow: none; }
-html.theme-winter .wlb-page .lb-card-rank-top { color: #1b1405; background: linear-gradient(180deg, #ffe39a, #e8b04a); border-color: transparent; box-shadow: 0 0 8px rgba(243, 195, 90, 0.35); }
+html.theme-winter .wlb-page .lb-card-rank-top { color: #1b1405; background: var(--gold-metal); border-color: transparent; box-shadow: 0 0 8px rgba(243, 195, 90, 0.35); }
 html.theme-winter .wlb-page .lb-search { background: rgba(10, 18, 44, 0.55); border-color: var(--wn-edge); }
 
 /* season banner */
@@ -9367,7 +9367,7 @@ button.wlb-banner { cursor: pointer; }
   border-radius: 12px;
   font-size: 1.15rem;
   color: #1b1405;
-  background: linear-gradient(180deg, #ffe39a, #e8b04a);
+  background: var(--gold-metal);
 }
 .wlb-day-titles { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .wlb-day-titles strong { font-family: var(--wn-serif); font-size: 1.12rem; color: #ffe39a; }
@@ -9399,7 +9399,7 @@ button.wlb-banner { cursor: pointer; }
   font-weight: 800;
   font-size: 0.8rem;
   color: #1b1405;
-  background: linear-gradient(180deg, #ffe39a, #e8b04a);
+  background: var(--gold-metal);
   cursor: pointer;
 }
 .wlb-day-yday { margin: 0; font-size: 0.8rem; color: rgba(230, 236, 255, 0.9); }
@@ -9738,7 +9738,7 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
   backdrop-filter: blur(8px);
 }
 .wlb-mebar-top { display: flex; align-items: center; gap: 9px; }
-.wlb-mebar-rank { min-width: 44px; text-align: center; padding: 4px 8px; border-radius: 999px; font-weight: 900; color: #1b1405; background: linear-gradient(180deg, #ffe39a, #e8b04a); }
+.wlb-mebar-rank { min-width: 44px; text-align: center; padding: 4px 8px; border-radius: 999px; font-weight: 900; color: #1b1405; background: var(--gold-metal); }
 .wlb-mebar-name { flex: 1; font-weight: 800; }
 .wlb-mebar-rating { font-weight: 900; color: #ffe39a; }
 .wlb-mebar-pct { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.45); }
@@ -9778,7 +9778,7 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .wn-hero-car .wn-hero-sub { max-width: 58%; }
 .wn-hero-dots { position: absolute !important; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; }
 .wn-hero-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.4); cursor: pointer; transition: width 0.3s ease, background 0.3s ease; }
-.wn-hero-dots button.is-on { width: 20px; background: linear-gradient(90deg, #ffe39a, #e8b04a); }
+.wn-hero-dots button.is-on { width: 20px; background: var(--gold-metal-h); }
 
 /* ===================== beta: Event (hub + quiz checkers + kings battle) ===================== */
 .wn-tile-event { position: relative; }
@@ -9804,7 +9804,7 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .ev-hero-sub { margin: 2px 0 0; font-size: 0.84rem; line-height: 1.35; color: rgba(230, 236, 255, 0.9); max-width: 66%; }
 .ev-lvl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.82rem; color: rgba(230, 236, 255, 0.85); }
 .ev-lvl button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(190, 210, 255, 0.3); background: rgba(12, 20, 48, 0.6); color: #e9eeff; font: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
-.ev-lvl button.is-on { color: #1b1405; border-color: transparent; background: linear-gradient(180deg, #ffe39a, #e8b04a); }
+.ev-lvl button.is-on { color: #1b1405; border-color: transparent; background: var(--gold-metal); }
 .ev-card {
   position: relative;
   display: flex;
@@ -9821,7 +9821,7 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
 .ev-card-new { position: absolute; top: 12px; right: 12px; padding: 2px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ff6b6b, #e11d48); }
 .ev-card-head { display: flex; align-items: center; gap: 10px; }
 .ev-card-head h2 { margin: 0; font-family: var(--wn-serif, Georgia, serif); font-size: 1.3rem; color: #ffe39a; }
-.ev-card-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 1.35rem; color: #1b1405; background: linear-gradient(180deg, #ffe39a, #e8b04a); }
+.ev-card-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 1.35rem; color: #1b1405; background: var(--gold-metal); }
 .ev-card p { margin: 0; font-size: 0.86rem; line-height: 1.4; color: rgba(230, 236, 255, 0.9); }
 .ev-rules { list-style: none; margin: 0; padding: 8px 10px; border-radius: 12px; background: rgba(8, 6, 30, 0.45); display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: rgba(230, 228, 255, 0.9); }
 .ev-play {
@@ -9834,7 +9834,7 @@ html.theme-winter .wlb-page .wlb-podium { margin-top: 0; }
   font-weight: 900;
   font-size: 1rem;
   color: #1b1405;
-  background: linear-gradient(180deg, #ffe39a, #e0a53e);
+  background: var(--gold-metal);
   box-shadow: 0 4px 16px rgba(243, 195, 90, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   cursor: pointer;
 }
@@ -9925,13 +9925,13 @@ html.theme-winter .seg-btn { color: rgba(225, 232, 255, 0.85); }
 html.theme-winter .tab-active,
 html.theme-winter .seg-on,
 html.theme-winter .chip-tab-on {
-  background: linear-gradient(180deg, #ffe39a, #e8b04a) !important;
+  background: var(--gold-metal) !important;
   color: #1b1405 !important;
   border-color: transparent !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px rgba(243, 195, 90, 0.35) !important;
 }
 html.theme-winter .btn-primary {
-  background: linear-gradient(180deg, #ffe39a, #e0a53e) !important;
+  background: var(--gold-metal) !important;
   color: #1b1405 !important;
   border-color: transparent !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px rgba(243, 195, 90, 0.3) !important;
@@ -10017,3 +10017,41 @@ html.theme-winter .sheet-coins {
 html.theme-winter .sheet-coins-label { color: #ffd76a !important; }
 html.theme-winter .sheet-me-open { color: #ffd76a; }
 html.theme-winter .menu-row-ico { color: #ffd76a; background: rgba(243, 195, 90, 0.12); }
+
+/* ===================== beta: real metallic gold (not flat yellow) ===================== */
+:root {
+  /* bright top highlight → warm gold → deep bronze band → reflected light at the bottom */
+  --gold-metal: linear-gradient(180deg, #fff4c8 0%, #f7d77e 18%, #e2ad46 42%, #b9802a 62%, #8f5a17 80%, #d5a248 100%);
+  --gold-metal-h: linear-gradient(90deg, #8f5a17, #e2ad46 30%, #fff1c1 50%, #e2ad46 70%, #8f5a17);
+  --gold-edge: #7a4d12;
+  --gold-ink: #2e1d04;
+}
+html.theme-winter .tab-active,
+html.theme-winter .seg-on,
+html.theme-winter .chip-tab-on,
+html.theme-winter .btn-primary,
+html.theme-winter .wn-hero-btn,
+html.theme-winter .ev-play,
+html.theme-winter .wlb-day-cta,
+html.theme-winter .wlb-mebar-rank {
+  color: var(--gold-ink) !important;
+  border: 1px solid var(--gold-edge) !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 225, 0.85),
+    inset 0 -2px 3px rgba(90, 50, 8, 0.45),
+    0 3px 10px rgba(0, 0, 0, 0.35),
+    0 0 14px rgba(226, 173, 70, 0.25) !important;
+}
+html.theme-winter .ev-play { background: var(--gold-metal) !important; }
+/* gold headings: metallic text instead of a flat yellow */
+html.theme-winter .ltd-head .h2,
+html.theme-winter .wlb-day-titles strong,
+html.theme-winter .wlg-title,
+html.theme-winter .ev-card-head h2 {
+  background: linear-gradient(180deg, #fff6d6 0%, #f5d27a 38%, #d29a3c 62%, #f2cf7c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+html.theme-winter .h1 > svg { color: #e2ad46; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
