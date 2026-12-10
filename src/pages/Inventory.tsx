@@ -180,7 +180,7 @@ export function Inventory() {
               <div className="card inv-boost-on">
                 <img src={new URL('pass/free-03.webp', document.baseURI).href} alt="" />
                 <div>
-                  <b>XP +{boosters.active.pct}% · {t('inv.boost.running')}</b>
+                  <b>{boosters.active.target === 'rating' ? (lang === 'en' ? 'Rating' : 'Reyting') : 'XP'} +{boosters.active.pct}% · {t('inv.boost.running')}</b>
                   <span className="muted small">{left(boosters.active.until - Date.now())}</span>
                 </div>
               </div>
@@ -191,7 +191,7 @@ export function Inventory() {
                   <img className="inv-pass-art inv-boost-art" src={new URL(b.pct >= 30 ? 'pass/prem-03.webp' : 'pass/free-03.webp', document.baseURI).href} alt="" loading="lazy" />
                   <span className="shop-card-name">{lang === 'en' ? b.label_en : b.label_uz}</span>
                   <span className="muted small inv-pass-desc">{t('inv.boost.until', { d: dayMonth(b.expires, lang) })}</span>
-                  <button className="btn btn-primary btn-sm btn-block" onClick={() => turnOn(b.id)} disabled={busy !== null || !!boosters.active}>
+                  <button className="btn btn-primary btn-sm btn-block" onClick={() => turnOn(b.id)} disabled={busy !== null || (!!boosters.active && (boosters.active.target ?? 'xp') === (b.target ?? 'xp'))}>
                     {busy === b.id ? <LuLoader className="spin" /> : null} {t('inv.boost.use')}
                   </button>
                 </div>

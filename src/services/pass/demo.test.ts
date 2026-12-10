@@ -8,20 +8,21 @@ const mem = new Map<string, string>();
   removeItem: (k: string) => void mem.delete(k),
   clear: () => mem.clear(),
 };
-const { demoBoosters, demoBuyElite, demoPass, demoPassClaim, demoUseBooster } = await import('./demo.ts');
+const { demoRatingBoost, demoBoosters, demoBuyElite, demoPass, demoPassClaim, demoUseBooster } = await import('./demo.ts');
 
 const H = 3_600_000;
 const NOW = Date.UTC(2026, 10, 22, 10);
 
-describe('XP booster kept in the inventory', () => {
-  test('Free Lv.3 goes to the inventory, turns on later for 3 hours, once', () => {
+describe('Rating booster kept in the inventory', () => {
+  test('Free Lv.3 goes to the inventory, turns on later for 2 hours, once — rating only, never XP', () => {
     mem.clear();
     expect(demoPassClaim(3, 'free', NOW).ok).toBe(true);
     let b = demoBoosters(NOW);
     expect(b.stored.length).toBe(1);
     expect(b.stored[0].pct).toBe(10);
+    expect(b.stored[0].target).toBe('rating');
     expect(b.active).toBeNull();
-    expect(demoPass(NOW).boostToday).toBe(0); // nothing runs until the player turns it on
+    expect(demoRatingBoost(NOW)).toBe(0); // nothing runs until the player turns it on
 
     const later = NOW + 5 * 24 * H;
     const r = demoUseBooster(b.stored[0].id, later);
@@ -29,8 +30,9 @@ describe('XP booster kept in the inventory', () => {
     b = demoBoosters(later + H);
     expect(b.stored.length).toBe(0);
     expect(b.active?.pct).toBe(10);
-    expect(demoPass(later + H).boostToday).toBe(10);
-    expect(demoBoosters(later + 3 * H + 1).active).toBeNull(); // over after 3 hours
+    expect(demoRatingBoost(later + H)).toBe(10);
+    expect(demoPass(later + H).boostToday).toBe(0); // XP is not boosted
+    expect(demoRatingBoost(later + 2 * H + 1)).toBe(0); // over after 2 hours
   });
   test('cannot be turned on after 30 days or while another runs', () => {
     mem.clear();

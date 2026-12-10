@@ -199,7 +199,7 @@ export async function wornOf(userId: string | null | undefined, _fresh = false):
 
 /* ---------------------------------------------------------------- XP boosters kept in the inventory */
 export type { StoredBooster };
-export type BoosterState = { stored: StoredBooster[]; active: { pct: number; from: number; until: number } | null };
+export type BoosterState = { stored: StoredBooster[]; active: { pct: number; from: number; until: number; target?: 'xp' | 'rating' } | null };
 /** Boosters waiting in the inventory + the running one. Beta: this device; with a backend: rpc pass_boosters. */
 export async function getBoosters(): Promise<BoosterState> {
   if (!backendConfigured) return demoBoosters();

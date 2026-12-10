@@ -174,6 +174,8 @@ export interface SeasonActivity {
 /** a timed XP booster from a pass reward: +pct% on every Tashkent day it touches */
 export interface XpBoost {
   pct: number;
+  /** 'rating' boosters raise the rating won in rated wins; they never touch XP */
+  target?: 'xp' | 'rating';
   from: number; // UTC ms
   until: number; // UTC ms, exclusive
 }
@@ -327,6 +329,8 @@ export interface Reward {
   days?: number;
   /** xp_boost: duration in hours (instead of days) */
   hours?: number;
+  /** xp_boost: what it boosts — XP (default) or the rating won in rated wins */
+  target?: 'xp' | 'rating';
   /** xp_boost: kept in the inventory for this many days; the player turns it on whenever they like */
   keepDays?: number;
   /** box: shop item slugs (comma list) — a random one not owned yet is given; all owned → coins min..max */
@@ -361,6 +365,14 @@ const boost2 = (pct: number, hours: number, rarity: Rarity): R => ({
   note_uz: `Inventarga tushadi: 30 kun ichida xohlagan paytda yoqing, ${hours} soat har bir o'yin XP'si +${pct}%`,
   note_en: `Goes to your inventory: turn it on any time within 30 days, +${pct}% XP per game for ${hours} hours`,
 });
+/** Rating booster: +pct% to the rating won in a rated win, for `hours` after it is turned on.
+ * Afsonalar are locked at 11 100 (no effect); the daily 🧸 board counts game points, not rating. */
+const rboost2 = (pct: number, hours: number, rarity: Rarity): R => ({
+  kind: 'xp_boost', target: 'rating', value: String(pct), hours, keepDays: 30, rarity, art: A('xp'),
+  label_uz: `Reyting Booster +${pct}% (${hours} soat)`, label_en: `Rating Booster +${pct}% (${hours} hours)`,
+  note_uz: `Inventarga tushadi: 30 kun ichida xohlagan paytda yoqing, ${hours} soat har bir reytingli g'alabada reyting +${pct}%`,
+  note_en: `Goes to your inventory: turn it on any time within 30 days, +${pct}% rating on every rated win for ${hours} hours`,
+});
 const sticker = (id: string, rarity: Rarity, uz: string, en: string): R => ({
   kind: 'emoji', value: id, rarity, art: A(id.replace('em-s2-', 'st-')), label_uz: uz, label_en: en,
   note_uz: "Stiker-emoji — ism yoningizda ko'rinadi", note_en: 'Sticker emoji — shown next to your name',
@@ -368,7 +380,7 @@ const sticker = (id: string, rarity: Rarity, uz: string, en: string): R => ({
 export const DEFAULT_REWARDS: Reward[] = [
   F(1, coin2(50)),
   F(2, sticker('em-s2-flake', 'common', 'Qor parchasi', 'Snowflake')),
-  F(3, boost2(10, 3, 'common')),
+  F(3, rboost2(10, 2, 'common')),
   F(4, coin2(75, 'common', 'bag')),
   F(5, { kind: 'frame', value: 'f-s2-ice', rarity: 'rare', label_uz: 'Muzli ramka', label_en: 'Ice Frame', note_uz: 'Avatar ramkasi: muz va qor', note_en: 'Avatar frame: ice and snow', art: A('f-ice') }),
   F(6, { kind: 'box', value: 'box-bronze', min: 50, max: 250, rarity: 'rare', label_uz: "Qishki sovg'a", label_en: 'Winter Gift', note_uz: "Tasodifiy sovg'a · 50–250 coin", note_en: 'Random gift · 50–250 coins', art: A('gift') }),
@@ -389,7 +401,7 @@ export const DEFAULT_REWARDS: Reward[] = [
 
   P(1, coin2(300, 'rare')),
   P(2, { ...item('s2-ice-stone', 2500, 'legendary', 'Muz billur donalar', 'Ice Crystal Stones', "Premium dona skin · oq va ko'k muz donalar, damkada toj, inventarga tushadi", 'Premium piece skin · white and blue ice pieces, a crown on kings, goes to your inventory'), art: A('stones') }),
-  P(3, boost2(30, 5, 'epic')),
+  P(3, rboost2(30, 6, 'epic')),
   P(4, { kind: 'emoji', value: 'em-s2-snow', rarity: 'epic', label_uz: 'Qor emoji', label_en: 'Snow Emoji', note_uz: "Ism yoningizda yaltirab turuvchi qor parchasi", note_en: 'A sparkling snowflake next to your name', art: A('em-snow') }),
   P(5, { kind: 'background', value: 'bg-s2-castle', rarity: 'legendary', label_uz: "Qishki qal'a", label_en: 'Winter Castle', note_uz: "Premium profil foni: muz qal'a, fonarlar va bayroqlar", note_en: 'Premium profile background: the ice castle, lanterns and banners', art: A('bg-castle') }),
   P(6, { kind: 'box', value: 'box-gold', min: 200, max: 500, rarity: 'epic', label_uz: "Oltin sovg'a", label_en: 'Golden Gift', note_uz: "Tasodifiy sovg'a · 200–500 coin", note_en: 'Random gift · 200–500 coins', art: A('gift') }),

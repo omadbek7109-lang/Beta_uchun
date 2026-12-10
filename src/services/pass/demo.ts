@@ -59,6 +59,7 @@ export interface Owned {
 export interface StoredBooster {
   id: string;
   pct: number;
+  target?: 'xp' | 'rating';
   hours: number;
   /** UTC ms: must be turned on before this */
   expires: number;
@@ -150,7 +151,7 @@ function activity(ss: SeasonState): SeasonActivity {
   return { games: [...games, ...ss.testGames], checkins: ss.checkins, missions: ss.missions, missionBonus: ss.missionBonus, referrals: ss.testReferrals };
 }
 const board = (s: State, ss: SeasonState, now: number) =>
-  buildPass(seasonAt(now), activity(ss), DEFAULT_RULES, DEFAULT_REWARDS, ss.claims, ss.elite, DEFAULT_PRICE, now, s.boosts, s.allOpen);
+  buildPass(seasonAt(now), activity(ss), DEFAULT_RULES, DEFAULT_REWARDS, ss.claims, ss.elite, DEFAULT_PRICE, now, s.boosts.filter((b) => b.target !== 'rating'), s.allOpen);
 /** BETA: switch between the showcase (everything open) and the real progress rules. */
 export function demoSetAllOpen(on: boolean) {
   const s = load();
@@ -244,8 +245,8 @@ export function demoPassClaim(level: number, track: Track, now = Date.now(), rol
       boost = Number(rw.value) || 0;
       if (rw.keepDays && rw.hours) {
         // goes to the inventory; the player turns it on later (see demoUseBooster)
-        s.stored.push({ id: `${n}:${claimKey(level, track)}`, pct: boost, hours: rw.hours, expires: now + rw.keepDays * DAY_MS, label_uz: rw.label_uz, label_en: rw.label_en });
-      } else s.boosts.push({ pct: boost, from: now, until: now + (rw.hours ? rw.hours * 3_600_000 : (rw.days ?? 1) * DAY_MS) });
+        s.stored.push({ id: `${n}:${claimKey(level, track)}`, pct: boost, target: rw.target, hours: rw.hours, expires: now + rw.keepDays * DAY_MS, label_uz: rw.label_uz, label_en: rw.label_en });
+      } else s.boosts.push({ pct: boost, target: rw.target, from: now, until: now + (rw.hours ? rw.hours * 3_600_000 : (rw.days ?? 1) * DAY_MS) });
       s.boosts = s.boosts.filter((b) => b.until > now - 30 * DAY_MS);
       s.stored = s.stored.filter((b) => b.expires > now);
     }
@@ -293,6 +294,18 @@ export function demoEquip(kind: CosmeticKind, id: string | null, now = Date.now(
   return { ok: true };
 }
 
+/** The rating booster running now (percent), 0 if none. */
+export function demoRatingBoost(now = Date.now()): number {
+  return load()
+    .boosts.filter((b) => b.target === 'rating' && now >= b.from && now < b.until)
+    .reduce((m, b) => Math.max(m, b.pct), 0);
+}
+
+/** Rating won in a rated win, with the running rating booster (losses and draws are never changed). */
+export function boostedRatingDelta(delta: number, pct: number): number {
+  return delta > 0 && pct > 0 ? Math.round(delta * (1 + pct / 100)) : delta;
+}
+
 /** XP boosters in the inventory, and the one running now (if any). */
 export function demoBoosters(now = Date.now()): { stored: StoredBooster[]; active: XpBoost | null } {
   const s = load();
@@ -305,9 +318,10 @@ export function demoUseBooster(id: string, now = Date.now()): { ok: true; until:
   const b = s.stored.find((x) => x.id === id);
   if (!b) return { ok: false, error: 'not_found' };
   if (b.expires <= now) return { ok: false, error: 'expired' };
-  if (s.boosts.some((x) => now >= x.from && now < x.until)) return { ok: false, error: 'active' };
+  // one XP booster and one rating booster may run at the same time, never two of the same kind
+  if (s.boosts.some((x) => now >= x.from && now < x.until && (x.target ?? 'xp') === (b.target ?? 'xp'))) return { ok: false, error: 'active' };
   const until = now + b.hours * 3_600_000;
-  s.boosts.push({ pct: b.pct, from: now, until });
+  s.boosts.push({ pct: b.pct, target: b.target, from: now, until });
   s.stored = s.stored.filter((x) => x.id !== id);
   save(s);
   return { ok: true, until };

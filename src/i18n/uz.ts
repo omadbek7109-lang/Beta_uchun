@@ -1219,7 +1219,7 @@ export const uz = {
   'inv.preview': "Ko'rib chiqish",
   'inv.tab.boost': "Kuchaytirgich",
   'inv.passEmpty.boost': "XP kuchaytirgichlar DAMEO Pass'dan olinadi: Free Lv.3 (+10%, 3 soat) va Premium Lv.3 (+30%, 5 soat).",
-  'inv.boost.how': "Kuchaytirgichni xohlagan paytingizda yoqing: yoqilgan paytdan boshlab har bir o'yin uchun XP ko'proq beriladi. Olingan kundan 30 kun ichida ishlatish kerak.",
+  'inv.boost.how': "Kuchaytirgichni xohlagan paytingizda yoqing. XP kuchaytirgichi har bir o'yinda ko'proq XP, Reyting kuchaytirgichi esa reytingli g'alabada ko'proq reyting beradi (yutqazganda o'zgarmaydi). Olingan kundan 30 kun ichida ishlatish kerak.",
   'inv.boost.use': "Ishlatish",
   'inv.boost.on': "Kuchaytirgich yoqildi!",
   'inv.boost.running': "faol",

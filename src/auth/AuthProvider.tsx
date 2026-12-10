@@ -8,6 +8,7 @@ import { startPresence } from '../services/leaderboard.ts';
 import { LOCAL_ID, clearLocal, loadLocal, localAsPlayer, saveLocal, type LocalProfile } from '../services/localProfile.ts';
 import { loadLiveProfile, updateLiveProfile } from '../services/profiles.ts';
 import { ratingDelta, type Score } from '../services/rating.ts';
+import { boostedRatingDelta, demoRatingBoost } from '../services/pass/demo.ts';
 import { adoptSession, auth, db, getSession, onAuthChange, onMyTopic, subscribeChanges, subscribeLive, type SbSession } from '../services/supabase.ts';
 import { inTelegram, rememberBotUsername, tg } from '../services/telegram.ts';
 import type { AppNotification, MatchSummary, Player, RatingPoint } from '../types/models.ts';
@@ -198,7 +199,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Live mode: bot / practice / local games are not server-validated, so nothing is recorded.
       if (!cur) return { delta: 0, before: 0, after: 0 };
       const score: Score = r.result === 'win' ? 1 : r.result === 'draw' ? 0.5 : 0;
-      const delta = r.rated ? ratingDelta(cur.rating, r.opponentRating, score, cur.ratedGames) : 0;
+      // a running Rating Booster (DAMEO Pass reward) raises the rating won in a rated win
+      const delta = r.rated ? boostedRatingDelta(ratingDelta(cur.rating, r.opponentRating, score, cur.ratedGames), demoRatingBoost()) : 0;
       const after = cur.rating + delta;
       const summary: MatchSummary = {
         id: uid(),

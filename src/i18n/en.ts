@@ -1221,7 +1221,7 @@ export const en: Record<TKey, string> = {
   'inv.preview': "Preview",
   'inv.tab.boost': "Boosters",
   'inv.passEmpty.boost': "XP boosters come from DAMEO Pass: Free Lv.3 (+10%, 3 hours) and Premium Lv.3 (+30%, 5 hours).",
-  'inv.boost.how': "Turn a booster on whenever you like: from then on every game gives more XP. Use it within 30 days of claiming.",
+  'inv.boost.how': "Turn a booster on whenever you like. An XP booster gives more XP per game; a Rating booster gives more rating for a rated win (losses are unchanged). Use it within 30 days.",
   'inv.boost.use': "Use",
   'inv.boost.on': "Booster on!",
   'inv.boost.running': "active",
