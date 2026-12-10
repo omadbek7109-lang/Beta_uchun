@@ -69,9 +69,11 @@ export function Home() {
             <img src="winter/ic-tasks.webp" alt="" width={38} height={40} />
             <span>{t('wn.tasks')}</span>
           </Link>
-          <Link to="/shop" className="wn-tile">
-            <img src="winter/ic-shop.webp" alt="" width={40} height={39} />
-            <span>{t('wn.shop')}</span>
+          {/* Do'kon is already in the bottom menu: this tile opens the Event */}
+          <Link to="/event" className="wn-tile wn-tile-event">
+            <span className="wn-tile-new">{t('ev.new')}</span>
+            <img src="winter/gift.webp" alt="" width={40} height={39} />
+            <span>{t('ev.menu')}</span>
           </Link>
         </nav>
 

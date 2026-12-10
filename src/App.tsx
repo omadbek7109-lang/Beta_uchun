@@ -20,6 +20,7 @@ import { Referral } from './pages/Referral.tsx';
 import { Missions } from './pages/Missions.tsx';
 import { Pass } from './pages/Pass.tsx';
 import { ArenaChat } from './pages/ArenaChat.tsx';
+import { Events } from './pages/Events.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { Live } from './pages/Live.tsx';
 import { Watch } from './pages/Watch.tsx';
@@ -107,6 +108,9 @@ export function App() {
     case 'chat':
       page = <ArenaChat />;
       break;
+    case 'event':
+      page = <Events />;
+      break;
     case 'pass':
       page = <Pass />;
       break;
@@ -163,7 +167,7 @@ export function App() {
         <span className="muted">{t('footer.free')}</span>
       </footer>
       <ChallengeInbox />
-      {!route.path.startsWith('/game') && !route.path.startsWith('/chat') && <BottomNav />}
+      {!route.path.startsWith('/game') && !route.path.startsWith('/chat') && !route.path.startsWith('/event/') && <BottomNav />}
     </div>
   );
 }
