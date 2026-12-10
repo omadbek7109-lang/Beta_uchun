@@ -189,9 +189,7 @@ export function MenuSheet() {
                 </button>
               ))}
             </div>
-            <button className="btn btn-ghost btn-sm" onClick={toggle} aria-label={t('settings.theme')}>
-              {theme === 'dark' ? <LuSun /> : <LuMoon />} {t(theme === 'dark' ? 'settings.light' : 'settings.dark')}
-            </button>
+
           </div>
 
           {account && !inTelegram && (

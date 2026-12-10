@@ -103,14 +103,7 @@ export function Header() {
             )}
           </Popover>
 
-          <button className="icon-btn theme-toggle hide-sm" onClick={toggle} aria-label={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')} title={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}>
-            <span className={`theme-icon ${theme === 'dark' ? 'is-on' : ''}`}>
-              <LuMoon />
-            </span>
-            <span className={`theme-icon ${theme === 'light' ? 'is-on' : ''}`}>
-              <LuSun />
-            </span>
-          </button>
+
 
           <Popover
             id="notif-menu"
