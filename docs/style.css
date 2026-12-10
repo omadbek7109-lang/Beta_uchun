@@ -8763,7 +8763,7 @@ html.theme-winter {
   color-scheme: dark;
 }
 html.theme-winter body {
-  background: #070b1c url('winter/bg.webp') center top / cover no-repeat fixed !important;
+  background: #0b1024 url('winter/bg.webp') 82% top / cover no-repeat fixed !important;
   color: #eef2ff;
 }
 html.theme-winter .app { background: transparent; }
@@ -8831,7 +8831,7 @@ html.theme-winter { --wn-serif: 'DAMEO Serif', Georgia, 'Times New Roman', serif
 html.theme-winter .header .logo-word { font-family: var(--wn-serif); }
 /* on the Arena the header floats over the banner */
 html.theme-winter body:has(.wn-home) .header { background: transparent; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.wn-home { display: flex; flex-direction: column; gap: 12px; padding-top: 0; overflow-x: clip; }
+.wn-home { display: flex; flex-direction: column; gap: 10px; padding-top: 0; overflow-x: clip; }
 .wn-home a { color: inherit; text-decoration: none; }
 .wn-hero {
   position: relative;
@@ -8841,20 +8841,19 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   justify-content: flex-end;
   gap: 8px;
   margin: calc(-20px - var(--header-h)) calc(-1 * var(--gutter)) 0;
-  min-height: min(98vw, 420px);
-  padding: calc(var(--header-h) + 18px) var(--gutter) 54px;
-  background: url('winter/banner.webp') 72% 100% / auto 80% no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 86%, transparent 100%);
-  isolation: isolate;
+  /* the board scene of the page background ends at ~44% of the screen height: the banner text sits beside it,
+     the search plate starts right under it */
+  min-height: 44vh;
+  justify-content: flex-start;
+  padding: calc(var(--header-h) + 22px) var(--gutter) 12px;
+  background: none;
 }
 .wn-hero::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(5, 8, 22, 0.88) 0%, rgba(5, 8, 22, 0.5) 42%, rgba(5, 8, 22, 0) 64%),
-    linear-gradient(180deg, rgba(5, 8, 22, 0.55) 0%, rgba(5, 8, 22, 0) 30%);
+    linear-gradient(90deg, rgba(5, 8, 22, 0.6) 0%, rgba(5, 8, 22, 0.25) 40%, rgba(5, 8, 22, 0) 60%);
 }
 .wn-hero > * { position: relative; }
 .wn-hero::after {
@@ -8862,12 +8861,12 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(7, 11, 28, 0) 0%, rgba(7, 11, 28, 0) 18%, rgba(7, 11, 28, 0.35) 30%, rgba(7, 11, 28, 0) 42%);
+  background: none;
 }
 .wn-hero-badge {
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
   color: #e9eeff;
@@ -8879,8 +8878,8 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   flex-direction: column;
   font-family: var(--wn-serif);
   font-weight: 700;
-  font-size: min(8.6vw, 36px);
-  line-height: 1.02;
+  font-size: min(7.2vw, 30px);
+  line-height: 1.04;
   white-space: nowrap;
 }
 .wn-hero-title > span:first-child { color: #fff6e2; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
@@ -8891,17 +8890,17 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   color: transparent;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
 }
-.wn-hero-sub { max-width: 58%; font-size: min(3.4vw, 14px); line-height: 1.35; color: #e3e8f7; }
+.wn-hero-sub { max-width: 54%; font-size: min(3vw, 12.5px); line-height: 1.35; color: #e3e8f7; }
 .wn-hero-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  padding: 8px 20px;
+  padding: 6px 16px;
   border-radius: 999px;
   font-family: var(--wn-serif);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 14px;
   white-space: nowrap;
   color: #3a2504;
   background: linear-gradient(180deg, #ffe39a, #c88f2a);
@@ -8913,7 +8912,7 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: -18px;
+  margin: 0 3%;
   aspect-ratio: 1100 / 292;
   padding: 0 4.5% 0 33%;
   background: url('winter/plate.webp') center / 100% 100% no-repeat;
@@ -8923,7 +8922,7 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
 .wn-find-title {
   font-family: var(--wn-serif);
   font-weight: 700;
-  font-size: min(6.6vw, 28px);
+  font-size: min(5.6vw, 24px);
   line-height: 1.05;
   white-space: nowrap;
   background: linear-gradient(180deg, #fff5d8, #efc062);
@@ -8931,8 +8930,8 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   background-clip: text;
   color: transparent;
 }
-.wn-find-sub { display: inline-flex; align-items: center; gap: 5px; font-size: min(3vw, 13px); white-space: nowrap; color: #f2e3c7; }
-.wn-find-go { width: 17%; height: auto; flex: none; }
+.wn-find-sub { display: inline-flex; align-items: center; gap: 5px; font-size: min(2.7vw, 11.5px); white-space: nowrap; color: #f2e3c7; }
+.wn-find-go { width: 15%; height: auto; flex: none; }
 
 .wn-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .wn-tile {
@@ -8941,42 +8940,42 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 84px;
-  padding: 10px 2px;
-  border-radius: 18px;
+  min-height: 68px;
+  padding: 8px 2px;
+  border-radius: 16px;
   background: var(--wn-glass);
   border: 1px solid var(--wn-edge);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  font-size: min(3vw, 13px);
+  font-size: min(2.7vw, 11.5px);
   font-weight: 700;
   white-space: nowrap;
   color: #f1f4ff;
 }
-.wn-tile img { height: 38px; width: auto; max-width: 70%; object-fit: contain; }
+.wn-tile img { height: 30px; width: auto; max-width: 70%; object-fit: contain; }
 
 .wn-me {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px;
-  padding: 8px 10px;
-  border-radius: 20px;
+  padding: 6px 10px;
+  border-radius: 18px;
   background: var(--wn-glass);
   border: 1px solid var(--wn-edge);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 .wn-me-who { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.wn-wreath { display: grid; place-items: center; width: 58px; height: 58px; flex: none; background: url('winter/wreath.webp') center / contain no-repeat; }
+.wn-wreath { display: grid; place-items: center; width: 50px; height: 50px; flex: none; background: url('winter/wreath.webp') center / contain no-repeat; }
 .wn-wreath .avatar { margin-top: 6px; }
 .wn-me-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .wn-me-text .badge { font-size: 10px; padding: 0 6px; }
-.wn-me-name { max-width: 100%; font-weight: 800; font-size: min(3.8vw, 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-me-name { max-width: 100%; font-weight: 800; font-size: min(3.4vw, 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wn-me-sub { font-size: min(2.9vw, 12px); color: #c9d3ee; white-space: nowrap; }
 .wn-me-cell { display: flex; flex-direction: column; align-items: center; font-size: min(2.7vw, 11px); white-space: nowrap; color: #c9d3ee; padding-left: 6px; border-left: 1px solid var(--wn-edge); }
-.wn-me-cell b { font-size: min(4.4vw, 18px); line-height: 1.1; color: #fff; }
+.wn-me-cell b { font-size: min(3.9vw, 16px); line-height: 1.1; color: #fff; }
 .wn-me-rank { min-width: 64px; padding: 2px 8px; background: url('winter/laurels.webp') center / contain no-repeat; }
 .wn-me-wr { flex-direction: row; gap: 4px; }
 .wn-me-wr img { width: 26px; height: auto; }
@@ -8987,21 +8986,21 @@ html.theme-winter body:has(.wn-home) .header { background: transparent; border-b
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 74px 8px 10px;
-  border-radius: 20px;
+  padding: 6px 64px 6px 10px;
+  border-radius: 18px;
   background: var(--wn-glass);
   border: 1px solid var(--wn-edge);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
-.wn-hex { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 50px; height: 56px; flex: none; background: url('winter/hex.webp') center / contain no-repeat; line-height: 1; }
-.wn-hex b { font-family: var(--wn-serif); font-size: 22px; color: #fff; }
+.wn-hex { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 42px; height: 48px; flex: none; background: url('winter/hex.webp') center / contain no-repeat; line-height: 1; }
+.wn-hex b { font-family: var(--wn-serif); font-size: 18px; color: #fff; }
 .wn-hex span { font-size: 9px; color: #e7d9b3; }
 .wn-level-main { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
 .wn-level-num { align-self: flex-end; font-size: 12px; white-space: nowrap; color: #dfe5f7; font-variant-numeric: tabular-nums; }
 .wn-level-bar { height: 10px; border-radius: 99px; background: rgba(5, 8, 20, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); overflow: hidden; }
 .wn-level-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b9832a, #ffd47a 70%, #fff1c4); }
-.wn-gift { position: absolute; right: 6px; bottom: 2px; width: 64px; height: auto; }
+.wn-gift { position: absolute; right: 6px; bottom: 2px; width: 54px; height: auto; }
 
 /* bottom bar: dark ice glass, gold active tab */
 @media (max-width: 1000px) {
