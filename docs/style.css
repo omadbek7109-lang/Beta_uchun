@@ -10371,3 +10371,25 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 .ev-q.is-mine .ev-q-who { color: #86efac; }
 .ev-q.is-theirs .ev-q-who { color: #fcd34d; }
 .ev-q.is-theirs .ev-q-opt:disabled { opacity: 0.85; }
+
+/* ===================== Event online rooms (beta) ===================== */
+.ev2-friend { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: stretch; padding: 12px; border-radius: 999px; border: 1.5px solid rgba(170, 205, 255, 0.6); background: linear-gradient(180deg, rgba(50, 90, 170, 0.9), rgba(16, 32, 80, 0.95)); color: #fff; font: inherit; font-weight: 900; font-size: 1.02rem; cursor: pointer; }
+.rm-join { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: linear-gradient(180deg, rgba(22, 40, 92, 0.75), rgba(8, 16, 42, 0.85)); border: 1px solid rgba(170, 205, 255, 0.3); }
+.rm-join-h { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; color: #fff; }
+.rm-join-row { display: flex; gap: 8px; }
+.rm-join input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(170, 205, 255, 0.45); background: rgba(4, 10, 30, 0.7); color: #fff; font: inherit; font-weight: 900; font-size: 1.15rem; letter-spacing: 0.3em; text-transform: uppercase; }
+.rm-join input::placeholder { letter-spacing: normal; font-weight: 600; font-size: 0.9rem; color: rgba(220, 230, 255, 0.45); }
+.rm-join button { padding: 0 18px; border: 0; border-radius: 14px; font: inherit; font-weight: 900; color: #1b1405; background: var(--gold-metal, linear-gradient(180deg, #ffe38a, #e9a923)); cursor: pointer; }
+.rm-join button:disabled { opacity: 0.45; cursor: default; }
+.rm-join small { font-size: 0.74rem; color: rgba(220, 230, 255, 0.65); }
+.rm-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 16px; border-radius: 24px; color: #fff; text-align: center; background: radial-gradient(120% 60% at 50% 0%, rgba(80, 130, 230, 0.28), transparent 70%), linear-gradient(180deg, #10265c, #071334); border: 1.5px solid rgba(170, 210, 255, 0.5); box-shadow: 0 0 26px rgba(110, 170, 255, 0.2); }
+.rm-mode { width: 40%; height: auto; }
+.rm-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(220, 230, 255, 0.7); }
+.rm-code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 2.6rem; letter-spacing: 0.22em; color: #ffe39a; text-shadow: 0 2px 14px rgba(243, 195, 90, 0.4); padding-left: 0.22em; }
+.rm-wait { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-weight: 800; }
+.rm-dots { width: 14px; height: 14px; border-radius: 50%; background: #86efac; box-shadow: 0 0 0 0 rgba(134, 239, 172, 0.6); animation: rmPulse 1.4s ease-out infinite; }
+@keyframes rmPulse { to { box-shadow: 0 0 0 14px rgba(134, 239, 172, 0); } }
+.rm-hint { margin: 0; font-size: 0.85rem; line-height: 1.45; color: rgba(225, 236, 255, 0.85); }
+.rm-pay { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: rgba(225, 236, 255, 0.8); }
+.rm-err { margin: 6px 0; font-weight: 700; line-height: 1.45; color: #fecaca; }
+.rm-conn { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #fcd34d; }

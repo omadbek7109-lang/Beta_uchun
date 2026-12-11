@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { LuChevronRight, LuLock, LuPuzzle, LuX, LuZap } from 'react-icons/lu';
+import { LuChevronRight, LuLock, LuPuzzle, LuUsers, LuX, LuZap } from 'react-icons/lu';
 import type { Difficulty } from '../bot/ai.ts';
 import { OutOfTickets, Overlay, TicketIcon, TicketPill, TicketShop, TriviaUnlock } from '../components/EventTickets.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, newPass, triviaAccess, useTickets, type TicketMode } from '../services/eventTickets.ts';
 import { EventGame } from './EventGame.tsx';
+import { EventRoom } from './EventRoom.tsx';
+import { cleanCode, isRoomCode } from '../services/eventRoom.ts';
 import { TriviaGame } from './TriviaGame.tsx';
 
 const LEVELS: Array<{ id: Difficulty; key: TKey }> = [
@@ -29,6 +31,7 @@ export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
   if (sub === 'trivia') return <TriviaGame />;
+  if (sub === 'room') return <EventRoom />;
   if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse') return <EventGame mode={sub} />;
   return <EventHub />;
 }
@@ -41,6 +44,7 @@ function EventHub() {
   const [shop, setShop] = useState(false);
   const [out, setOut] = useState(false);
   const [unlock, setUnlock] = useState(false);
+  const [joinCode, setJoinCode] = useState('');
   const soon: Array<{ ico: JSX.Element; title: TKey; desc: TKey }> = [
     { ico: <LuZap />, title: 'ev.blitzTitle', desc: 'ev.blitzDesc' },
     { ico: <LuPuzzle />, title: 'ev.puzzleTitle', desc: 'ev.puzzleDesc' },
@@ -112,6 +116,34 @@ function EventHub() {
       </button>
       <p className="ev2-rule">{t('tk.rules', { n: tickets })}</p>
 
+      <form
+        className="rm-join"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (isRoomCode(joinCode)) navigate(`/event/room?code=${joinCode}`);
+        }}
+      >
+        <span className="rm-join-h">
+          <LuUsers /> {t('rm.enterCode')}
+        </span>
+        <span className="rm-join-row">
+          <input
+            value={joinCode}
+            onChange={(e) => setJoinCode(cleanCode(e.target.value))}
+            placeholder={t('rm.codePh')}
+            inputMode="text"
+            autoCapitalize="characters"
+            autoComplete="off"
+            maxLength={5}
+            aria-label={t('rm.enterCode')}
+          />
+          <button type="submit" disabled={!isRoomCode(joinCode)}>
+            {t('rm.join')}
+          </button>
+        </span>
+        <small>{t('rm.joinHint')}</small>
+      </form>
+
       <h3 className="ev-soon-h">{t('ev.soon')}</h3>
       <div className="ev-soon">
         {soon.map((s) => (
@@ -147,7 +179,7 @@ function EventHub() {
               </ul>
             )}
             <button type="button" className="ev-play ev2-play" onClick={() => play(mode.id)}>
-              {t('ev.play')} ·{' '}
+              {mode.id === 'trivia' ? t('ev.play') : t('rm.withBot')} ·{' '}
               {mode.id === 'trivia' ? (
                 trivia === 'locked' ? '🔒' : trivia === 'free' ? t('tk.free') : '∞'
               ) : (
@@ -156,6 +188,23 @@ function EventHub() {
                 </>
               )}
             </button>
+            {mode.id !== 'trivia' && (
+              <button
+                type="button"
+                className="ev2-friend"
+                onClick={() => {
+                  const id = mode.id as TicketMode;
+                  if (!canPlay(id)) {
+                    setOpen(null);
+                    setOut(true);
+                    return;
+                  }
+                  navigate(`/event/room?mode=${id}`);
+                }}
+              >
+                <LuUsers /> {t('rm.withFriend')} · <TicketIcon size={22} /> {TICKET_COST[mode.id as TicketMode]}
+              </button>
+            )}
             {mode.id !== 'trivia' && <small className="ev2-have">{t('tk.have', { n: tickets })}</small>}
           </div>
         </Overlay>
