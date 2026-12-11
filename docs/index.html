@@ -15,11 +15,13 @@
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <!-- winter intro art: downloads together with the app code (not after it), so the intro shows the picture at once -->
+    <link rel="preload" as="image" href="winter/splash.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>body{margin:0;background:#0a1020}html[data-theme="light"] body{background:#f2f5fb}</style>
-    <link rel="stylesheet" href="style.css?v=13bc971fbf" />
+    <link rel="stylesheet" href="style.css?v=c7d73187fd" />
     <script>
       // Apply the saved theme + language before first paint (no flash).
       (function () {
@@ -33,7 +35,16 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><script>
+      // Winter Season 02 (1 Dec – 10 Jan, Tashkent): the intro is on screen from the first paint, before the 1 MB app
+      // code has arrived; the app then draws the same intro over it (same classes from style.css), without a jump.
+      (function () {
+        var d = new Date(Date.now() + 5 * 3600000), m = d.getUTCMonth();
+        if (!(m === 11 || (m === 0 && d.getUTCDate() <= 10))) return;
+        document.documentElement.classList.add('theme-winter');
+        document.write('<div class="splash splash-winter" aria-hidden="true"><div class="spw2-art"><span class="spw2-glow"></span><span class="spw2-lamp"></span><span class="spw2-bar"><span></span></span></div></div>');
+      })();
+    </script></div>
     <div id="boot-error" style="position:fixed;inset:0;display:none;place-items:center;padding:24px;background:#0a1020;color:#e7ecf9;font:15px/1.5 system-ui,sans-serif;text-align:center">
       <div>
         <p style="font-weight:700;font-size:18px;margin:0 0 8px">DAMEO yuklanmadi / failed to load</p>
@@ -64,6 +75,6 @@
     </script>
     <noscript>DAMEO requires JavaScript.</noscript>
     <script>window.DAMEO_WORKER_URL = new URL("bot-worker.js?v=5db84df5ce", location.href).href;</script>
-    <script type="module" src="app.js?v=17215d2096"></script>
+    <script type="module" src="app.js?v=23cc276cf3"></script>
   </body>
 </html>
