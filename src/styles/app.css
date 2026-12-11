@@ -10567,3 +10567,17 @@ button.league-badge { appearance: none; background: none; border: 0; padding: 0;
 .rv-sl { color: #f87171; }
 .rv-note { margin: 10px 0 0; }
 .inv-collection { margin-top: 16px; }
+
+/* Event — its own highlighted button in the bottom bar (6 buttons) */
+@media (max-width: 1000px) {
+  .bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .bottom-nav .bn-item span { font-size: 0.64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bn-event { position: relative; }
+  .bn-event-ico { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin-top: -10px; border-radius: 50%; color: #1b1405; background: var(--gold-metal, linear-gradient(180deg, #ffe38a, #e9a923)); box-shadow: 0 0 0 3px rgba(10, 15, 35, 0.9), 0 4px 14px rgba(243, 195, 90, 0.55); animation: bnEventGlow 2.4s ease-in-out infinite; }
+  .bn-event-ico svg { width: 19px; height: 19px; color: #1b1405 !important; filter: none !important; }
+  .bn-event-dot { position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px rgba(10, 15, 35, 0.95); }
+  .bn-event.bn-active .bn-event-ico { box-shadow: 0 0 0 3px rgba(10, 15, 35, 0.9), 0 0 18px rgba(255, 215, 106, 0.9); }
+  .bn-event.bn-active::before { display: none !important; }
+  @keyframes bnEventGlow { 50% { box-shadow: 0 0 0 3px rgba(10, 15, 35, 0.9), 0 4px 20px rgba(243, 195, 90, 0.85); } }
+}
+@media (prefers-reduced-motion: reduce) { .bn-event-ico { animation: none; } }

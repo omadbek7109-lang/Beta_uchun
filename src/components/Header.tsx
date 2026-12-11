@@ -1,4 +1,4 @@
-import { LuArrowLeft, LuBell, LuCheck, LuGlobe, LuMenu, LuMoon, LuSun, LuTrophy, LuUser, LuHouse, LuSwords, LuStore } from 'react-icons/lu';
+import { LuArrowLeft, LuBell, LuCheck, LuGlobe, LuMenu, LuMoon, LuSun, LuTrophy, LuUser, LuHouse, LuSwords, LuStore, LuPartyPopper } from 'react-icons/lu';
 import type { IconType } from 'react-icons';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { LANGS, useI18n, type TKey } from '../i18n/index.tsx';
@@ -16,11 +16,13 @@ import { openMainMenu, useMainMenuOpen } from './menuStore.ts';
 import { CoinBadge } from './ShopParts.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 
-export const NAV: Array<{ to: string; key: TKey; short?: TKey; icon: IconType; match: (p: string) => boolean; menu?: boolean }> = [
+export const NAV: Array<{ to: string; key: TKey; short?: TKey; icon: IconType; match: (p: string) => boolean; menu?: boolean; special?: boolean }> = [
   { to: '/', key: 'nav.home', icon: LuHouse, match: (p) => p === '/' },
   { to: '/play', key: 'nav.play', icon: LuSwords, match: (p) => p.startsWith('/play') || p.startsWith('/game') },
   // the rating sits in the middle; tournaments / daily rating live inside it
   { to: '/leaderboard', key: 'nav.leaderboard', short: 'nav.leaderboard.short', icon: LuTrophy, match: (p) => p.startsWith('/leaderboard') || p.startsWith('/tournaments') },
+  // Event: its own highlighted button in the bottom bar (owner, 11 Dec 2026)
+  { to: '/event', key: 'ev.menu', icon: LuPartyPopper, match: (p) => p.startsWith('/event'), special: true },
   { to: '/shop', key: 'nav.shop', icon: LuStore, match: (p) => p.startsWith('/shop') || p.startsWith('/inventory') || p.startsWith('/wallet') },
   // the Profil tab opens the main menu (coins, places, settings); the header avatar opens the profile page itself
   { to: '/profile', key: 'nav.profile', icon: LuUser, match: (p) => p.startsWith('/profile') || p.startsWith('/friends') || p.startsWith('/achievements'), menu: true },
@@ -188,8 +190,15 @@ export function BottomNav() {
         }
         const active = n.match(path) && !menuOpen;
         return (
-          <Link key={n.to} to={n.to} className={`bn-item ${active ? 'bn-active' : ''}`} aria-current={active ? 'page' : undefined}>
-            <Icon />
+          <Link key={n.to} to={n.to} className={`bn-item ${active ? 'bn-active' : ''} ${n.special ? 'bn-event' : ''}`} aria-current={active ? 'page' : undefined}>
+            {n.special ? (
+              <span className="bn-event-ico" aria-hidden="true">
+                <Icon />
+                <i className="bn-event-dot" />
+              </span>
+            ) : (
+              <Icon />
+            )}
             <span>{t(n.short ?? n.key)}</span>
           </Link>
         );
