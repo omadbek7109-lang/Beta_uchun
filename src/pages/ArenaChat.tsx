@@ -6,9 +6,11 @@ import { BadgeArt, PassFrame, useWorn } from '../components/PassArt.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
+import { isBlockedText } from '../services/chatFilter.ts';
+import { haptic } from '../services/telegram.ts';
 import { levelOf } from '../services/levels.ts';
 import {
-  MAX_LEN, SLOW_MS, hasCardNumber, hasLink, loadMessages, maskBad, onlineCount, reportMessage, reportedIds, sampleBadge, sampleFrame, sampleMessage, saveMessages,
+  MAX_LEN, SLOW_MS, hasCardNumber, hasLink, loadMessages, onlineCount, reportMessage, reportedIds, sampleBadge, sampleFrame, sampleMessage, saveMessages,
   type ArenaMsg,
 } from '../services/arenaChat.ts';
 
@@ -26,6 +28,9 @@ export function ArenaChat() {
   const [msgs, setMsgs] = useState<ArenaMsg[]>(() => loadMessages());
   const [hidden, setHidden] = useState<Set<string>>(() => reportedIds());
   const [text, setText] = useState('');
+  /** why the last message could not be sent (red notice above the input); cleared when the text changes */
+  const [blocked, setBlocked] = useState<string | null>(null);
+  const [shake, setShake] = useState(0);
   const [reply, setReply] = useState<ArenaMsg | null>(null);
   const [menu, setMenuId] = useState<string | null>(null);
   const [menuUp, setMenuUp] = useState(false);
@@ -156,12 +161,12 @@ export function ArenaChat() {
       setWait(SLOW_MS - (Date.now() - lastSent.current));
       return;
     }
-    if (hasCardNumber(body)) {
-      toast('error', t('achat.noCards'));
-      return;
-    }
-    if (hasLink(body)) {
-      toast('error', t('achat.noLinks'));
+    // nothing that breaks the rules leaves the phone: card numbers, links, swear words / insults / begging / ads
+    const why = hasCardNumber(body) ? t('achat.noCards') : hasLink(body) ? t('achat.noLinks') : isBlockedText(body) ? t('achat.blockedWhy') : null;
+    if (why) {
+      setBlocked(why);
+      setShake((n) => n + 1);
+      haptic('error');
       return;
     }
     const m: ArenaMsg = {
@@ -171,7 +176,7 @@ export function ArenaChat() {
       name: me.username,
       avatar: me.avatar,
       rating: me.rating,
-      body: maskBad(body.slice(0, MAX_LEN)),
+      body: body.slice(0, MAX_LEN),
       at: Date.now(),
       replyTo: reply ? { name: reply.name, body: reply.body.slice(0, 60) } : null,
     };
@@ -345,9 +350,17 @@ export function ArenaChat() {
             ))}
           </div>
         )}
+        {canWrite && blocked && (
+          <div key={shake} className="achat-blocked" role="alert">
+            <LuTriangleAlert className="achat-blocked-ico" aria-hidden="true" />
+            <span>
+              <b>{t('achat.blocked')}</b> {blocked}
+            </span>
+          </div>
+        )}
         {canWrite ? (
           <form
-            className="achat-input"
+            className={`achat-input ${blocked ? 'is-blocked' : ''}`}
             onSubmit={(e) => {
               e.preventDefault();
               send();
@@ -362,7 +375,10 @@ export function ArenaChat() {
               onBlur={onBlur}
               value={text}
               maxLength={MAX_LEN}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (blocked) setBlocked(null);
+              }}
               placeholder={wait > 0 ? t('achat.wait', { n: Math.ceil(wait / 1000) }) : t('achat.placeholder')}
               enterKeyHint="send"
             />

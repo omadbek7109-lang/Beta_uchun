@@ -2,7 +2,8 @@
  * Arena chat (beta): one public room for all players.
  * In the beta it runs on this device: the sample players (demo data) write now and then, your own
  * messages are kept in local storage. The rules are the same the server version will enforce:
- * slow mode (1 message / 10 s), no links, no bank card numbers, max 200 characters, rude words masked, reports hide a message.
+ * slow mode (1 message / 10 s), no links, no bank card numbers, max 200 characters, swear words / insults / begging /
+ * channel ads not sent at all (./chatFilter.ts), reports hide a message.
  */
 import { DEMO_PLAYERS, isOnline } from './demoData.ts';
 import { readJSON, writeJSON } from './localStore.ts';
@@ -28,18 +29,12 @@ const KEEP = 60;
 const KEY = 'dameobeta.arenaChat.v1';
 const REPORTED_KEY = 'dameobeta.arenaChat.reported';
 
-const BAD = ['axmoq', 'ahmoq', 'tentak', 'jinni', 'iflos', 'haromi', 'itvachcha', 'dalbayob', 'blyat', 'suka', 'pidor', 'nahuy', 'fuck', 'shit', 'bitch'];
 const LINK = /(https?:\/\/|www\.|t\.me\/|\b[a-z0-9-]+\.(uz|com|ru|net|org|me|io|app|xyz)\b|@[a-z0-9_]{4,})/i;
 
 export const hasLink = (s: string) => LINK.test(s);
 /** bank card numbers (16 digits, also with spaces/dashes/dots, e.g. 8600 1234 5678 9012) are never sent — no begging for money */
 const CARD = /(?:\d[\s.-]*){15}\d/;
 export const hasCardNumber = (s: string) => CARD.test(s.replace(/[\u2000-\u200f\u00a0]/g, ' '));
-export function maskBad(s: string): string {
-  let out = s;
-  for (const w of BAD) out = out.replace(new RegExp(w, 'gi'), (m) => m[0] + '*'.repeat(m.length - 1));
-  return out;
-}
 
 const LINES: { text: string; invite?: boolean }[] = [
   { text: "Kim 5 daqiqalikka o'ynaydi? 🔥", invite: true },

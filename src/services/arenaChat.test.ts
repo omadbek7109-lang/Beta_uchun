@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { hasCardNumber, hasLink, maskBad } from './arenaChat.ts';
+import { hasCardNumber, hasLink } from './arenaChat.ts';
 
 describe('arena chat rules', () => {
   test('bank card numbers are blocked in any common spelling', () => {
@@ -13,9 +13,8 @@ describe('arena chat rules', () => {
     expect(hasCardNumber('3 daqiqa, 5 daqiqa yoki 8 daqiqa')).toBe(false);
     expect(hasCardNumber('+998 90 123 45 67')).toBe(false); // 12 digits
   });
-  test('links and rude words', () => {
+  test('links', () => {
     expect(hasLink('t.me/xyz')).toBe(true);
     expect(hasLink("yaxshi o'yin")).toBe(false);
-    expect(maskBad('ahmoq')).toBe('a****');
   });
 });
