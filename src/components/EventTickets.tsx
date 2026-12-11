@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { LuClock, LuPlus, LuShoppingCart, LuX } from 'react-icons/lu';
 import { useI18n } from '../i18n/index.tsx';
-import { TICKET_PACKS, TRIVIA_UNLOCK, buyPack, unlockTrivia, useTickets, type TicketPack } from '../services/eventTickets.ts';
+import { TICKET_PACKS, buyPack, useTickets, type TicketPack } from '../services/eventTickets.ts';
 import { haptic, openTelegramUrl, tg } from '../services/telegram.ts';
 import { useToast } from './Toast.tsx';
 
@@ -171,52 +171,6 @@ export function OutOfTickets({ open, onClose, onShop }: { open: boolean; onClose
         <button type="button" className="tk-later" onClick={onClose}>
           <LuClock /> {t('tk.later')}
         </button>
-      </div>
-    </Overlay>
-  );
-}
-
-/** "Meni qanchalar bilasan?": the free game is used — one-time unlock for unlimited play */
-export function TriviaUnlock({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => void }) {
-  const { t } = useI18n();
-  const { toast } = useToast();
-  const [pay, setPay] = useState(false);
-  useEsc(open, onClose);
-  useEffect(() => {
-    if (!open) setPay(false);
-  }, [open]);
-  if (!open) return null;
-  return (
-    <Overlay onClose={onClose}>
-      <div className="tk-out" role="dialog" aria-modal="true" aria-label={t('tk.unlockTitle')} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="tk-x" onClick={onClose} aria-label={t('common.close')}>
-          <LuX />
-        </button>
-        <img className="tk-out-art tk-out-mode" src="event/m-trivia.webp" alt="" aria-hidden="true" />
-        <h2 className="tk-out-title">{t('tk.unlockTitle')}</h2>
-        {pay ? (
-          <PayStep
-            title={t('tk.unlockLine', { p: som(TRIVIA_UNLOCK.som), s: TRIVIA_UNLOCK.stars })}
-            order={t('tk.orderUnlock', { p: som(TRIVIA_UNLOCK.som) })}
-            onPaid={() => {
-              unlockTrivia();
-              haptic('win');
-              toast('success', t('tk.unlocked'));
-              onDone();
-            }}
-            onBack={() => setPay(false)}
-          />
-        ) : (
-          <>
-            <p className="tk-out-text">{t('tk.unlockText')}</p>
-            <button type="button" className="tk-buy" onClick={() => setPay(true)}>
-              🔓 {t('tk.unlockBtn', { p: som(TRIVIA_UNLOCK.som) })}
-            </button>
-            <button type="button" className="tk-later" onClick={onClose}>
-              <LuClock /> {t('tk.later')}
-            </button>
-          </>
-        )}
       </div>
     </Overlay>
   );

@@ -7,7 +7,7 @@
  *  - packs: 50 = 2 900 so'm, 100 = 5 900 so'm (main pack), 250 = 11 900 so'm ("Eng foydali");
  *  - a game costs 1–3 tickets depending on the mode; Event games give no coins and no rating
  *    (prizes come only from DAMEO itself, never from ticket money);
- *  - "Meni qanchalar bilasan?" does not use tickets: first game free, then a one-time 5 900 so'm unlock.
+ *  - "Meni qanchalar bilasan?" (online only): 5 tickets per game from EACH player (the 5 900 so'm unlock was dropped).
  * In the beta a "purchase" just adds the tickets (test payment) so the flow can be tried.
  */
 import { useEffect, useState } from 'react';
@@ -17,8 +17,8 @@ const KEY = 'dameobeta.tickets.v1';
 export const TICKETS_EVENT = 'dameobeta:tickets';
 export const START_TICKETS = 5;
 
-export type TicketMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse';
-export const TICKET_COST: Record<TicketMode, number> = { kings: 1, reverse: 1, quiz: 2, bomb: 2, fog: 2 };
+export type TicketMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia';
+export const TICKET_COST: Record<TicketMode, number> = { kings: 1, reverse: 1, quiz: 2, bomb: 2, fog: 2, trivia: 5 };
 
 export interface TicketPack {
   id: 'p50' | 'p100' | 'p250';
@@ -34,18 +34,15 @@ export const TICKET_PACKS: TicketPack[] = [
   { id: 'p100', tickets: 100, som: 5_900, stars: 25, main: true },
   { id: 'p250', tickets: 250, som: 11_900, stars: 50, best: true },
 ];
-export const TRIVIA_UNLOCK = { som: 5_900, stars: 25 };
 
 interface State {
   tickets: number;
-  triviaFreeUsed: boolean;
-  triviaUnlocked: boolean;
 }
 
 function load(): State {
   const s = readJSON<State | null>(KEY, null);
   if (s && typeof s.tickets === 'number') return s;
-  const start: State = { tickets: START_TICKETS, triviaFreeUsed: false, triviaUnlocked: false };
+  const start: State = { tickets: START_TICKETS };
   writeJSON(KEY, start);
   return start;
 }
@@ -90,27 +87,6 @@ export function buyPack(id: TicketPack['id']): number {
   if (p) s.tickets += p.tickets;
   save(s);
   return s.tickets;
-}
-
-export type TriviaAccess = 'free' | 'unlocked' | 'locked';
-export function triviaAccess(): TriviaAccess {
-  const s = load();
-  return s.triviaUnlocked ? 'unlocked' : s.triviaFreeUsed ? 'locked' : 'free';
-}
-/** starting a "Meni qanchalar bilasan?" game: uses the free game once; false when it must be unlocked first */
-export function claimTrivia(): boolean {
-  const s = load();
-  if (s.triviaUnlocked) return true;
-  if (s.triviaFreeUsed) return false;
-  s.triviaFreeUsed = true;
-  save(s);
-  return true;
-}
-/** beta test purchase of the unlimited unlock */
-export function unlockTrivia() {
-  const s = load();
-  s.triviaUnlocked = true;
-  save(s);
 }
 
 /** live ticket count (updates after spend / purchase anywhere in the app) */

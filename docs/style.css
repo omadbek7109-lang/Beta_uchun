@@ -10393,4 +10393,12 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 .rm-pay { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: rgba(225, 236, 255, 0.8); }
 .rm-err { margin: 6px 0; font-weight: 700; line-height: 1.45; color: #fecaca; }
 .rm-conn { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #fcd34d; }
+<<<<<<< HEAD
 .ev-bomb-new { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ef4444, #991b1b); box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); animation: evQIn 0.3s ease both; }
+=======
+.ev-q-opts.tv-opts { display: grid; grid-template-columns: 1fr 1fr; }
+.ev-q-opt.is-picked { border-color: #ffd76a; box-shadow: 0 0 0 2px rgba(255, 215, 106, 0.55) inset; }
+.tv-swap { align-self: center; margin-top: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(170, 205, 255, 0.45); background: rgba(10, 22, 56, 0.75); color: #fff; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+.tv-swap:disabled { opacity: 0.4; cursor: default; }
+.ev-cost-on { font-size: 0.8rem; margin-left: 2px; }
+>>>>>>> 483c393 (Beta 'Meni qanchalar bilasan?': online only (room code), 5 tickets from each player per game, the 5 900 so'm unlock removed; new flow — the player the question is about secretly marks his real answer (20 s, up to 2 swaps), the other guesses from 4 options (15 s): right → moves, wrong → the move passes over; 60 new questions with options; the one-phone version is gone)

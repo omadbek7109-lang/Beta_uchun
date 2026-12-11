@@ -14,6 +14,7 @@ import { haptic } from '../services/telegram.ts';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
+import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
 /**
  * DAMEO Event games against the bot (beta, no server):
@@ -22,7 +23,7 @@ import type { OnlineCtx } from '../services/eventRoom.ts';
  *           right → the opponent moves, wrong → the question goes back, and so on.
  *  - kings: "Damka jangi" — every piece starts as a king; 60 plies max, then the side with more pieces wins.
  */
-export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse';
+export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia';
 const LIMITS: Partial<Record<EventMode, number>> = { kings: 60, reverse: 80 };
 const opp = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 const BOMB_MISS = 0.3; // a bomb lands on a diagonal neighbour 30% of the time (it may hit your own piece)
@@ -96,7 +97,9 @@ function finalResult(s: GameState, mode: EventMode): GameState {
   return { ...s, result: { status: 'won', winner: reverse ? opp(moreWins) : moreWins, reason: 'no-moves' } };
 }
 
-type Phase = 'ask' | 'reveal' | 'move' | 'next' | 'over';
+type Phase = 'ask' | 'secret' | 'guess' | 'reveal' | 'move' | 'next' | 'over';
+const SECRET_MS = 20_000;
+const GUESS_MS = 15_000;
 
 export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCtx }) {
   // vs the bot I am always white; online the host is white and the guest black
@@ -108,13 +111,15 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const lvlQ = route.query.get('lvl') ?? '';
   const level = (['easy', 'medium', 'hard'].includes(lvlQ) ? lvlQ : 'medium') as Difficulty;
   const quiz = mode === 'quiz';
+  /** "Meni qanchalar bilasan?" — online only */
+  const trivia = mode === 'trivia';
 
   const [game, setGame] = useState<GameState>(() => startState(mode));
   const [ids, setIds] = useState<number[]>(startIds);
   const [selected, setSelected] = useState<number | null>(null);
   const [prefix, setPrefix] = useState<number[]>([]);
   const [lastMove, setLastMove] = useState<{ from: number; to: number; path: number[] } | null>(null);
-  const [phase, setPhase] = useState<Phase>(quiz ? 'ask' : 'move');
+  const [phase, setPhase] = useState<Phase>(quiz ? 'ask' : trivia ? 'secret' : 'move');
   const [mover, setMover] = useState<Color>('w');
   const [q, setQ] = useState<QuizQuestion | null>(null);
   /** whose question it is now */
@@ -143,6 +148,14 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [armed, setArmed] = useState(false);
   const [boom, setBoom] = useState<{ sq: number; key: number; miss: boolean } | null>(null);
   const deck = useMemo(() => questionDeck(seed), [seed]);
+  /* trivia: the question about the holder (the player who is NOT about to move), his hidden answer, the guess */
+  const order = useMemo(() => triviaOrder(seed), [seed]);
+  const [tq, setTq] = useState<TriviaQ | null>(null);
+  const [tk, setTk] = useState(0);
+  const [tSecret, setTSecret] = useState<number | null>(null);
+  const [tGuess, setTGuess] = useState<number | null>(null);
+  const [tRes, setTRes] = useState<{ ok: boolean; sec: number; g: number } | null>(null);
+  const tMsgs = useRef({ ready: new Set<number>(), swap: new Map<number, number>(), guess: new Map<number, number>(), res: new Map<number, { ok: boolean; sec: number; g: number }>() });
   const token = useRef(0);
   /* online: question counter (both phones count the same), the opponent's answers by question, his moves */
   const qn = useRef(0);
@@ -204,15 +217,15 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         playSound(next.result.status === 'draw' ? 'draw' : won ? 'win' : 'loss');
         return;
       }
-      if (quiz) {
+      if (quiz || trivia) {
         // after a move the question goes to the other side (normal turn order)
         setAsker(next.turn);
         setPhase('next');
-        window.setTimeout(() => setPhase((p) => (p === 'next' ? 'ask' : p)), 500);
+        window.setTimeout(() => setPhase((p) => (p === 'next' ? (trivia ? 'secret' : 'ask') : p)), 500);
       }
       else setMover(next.turn);
     },
-    [mode, quiz],
+    [mode, quiz, trivia],
   );
 
   /* ---------------- bomb ---------------- */
@@ -278,7 +291,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
 
   // timer + ticks in the last 3 s (only for my own question)
   useEffect(() => {
-    if (phase !== 'ask') return;
+    if (phase !== 'ask' && phase !== 'secret' && phase !== 'guess') return;
     const id = window.setInterval(() => setNow(Date.now()), 100);
     return () => window.clearInterval(id);
   }, [phase]);
@@ -347,6 +360,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       else if (ev === 'bomb') inbox.current.push({ t: 'bomb', target: Number(p.target), hit: Number(p.hit) });
       else if (ev === 'pick') remotePicks.current.set(Number(p.qn), Number(p.i));
       else if (ev === 'bye') setGone(true);
+      else if (ev === 'tready') tMsgs.current.ready.add(Number(p.qn));
+      else if (ev === 'tswap') tMsgs.current.swap.set(Number(p.qn), Number(p.k));
+      else if (ev === 'tguess') tMsgs.current.guess.set(Number(p.qn), Number(p.i));
+      else if (ev === 'tres') tMsgs.current.res.set(Number(p.qn), { ok: !!p.ok, sec: Number(p.sec), g: Number(p.g) });
       else return;
       setRtick((x) => x + 1);
     });
@@ -368,7 +385,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [online, phase, asker, pick, rtick, BOT]);
   // the opponent's move (or bomb), applied when it is his turn here too
   useEffect(() => {
-    if (!online || gone || phase !== 'move' || game.result.status !== 'playing' || game.turn !== BOT || (quiz && mover !== BOT)) return;
+    if (!online || gone || phase !== 'move' || game.result.status !== 'playing' || game.turn !== BOT || ((quiz || trivia) && mover !== BOT)) return;
     const m = inbox.current.shift();
     if (!m) return;
     if (m.t === 'bomb') {
@@ -377,7 +394,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     }
     const lm = legalMoves(gameRef.current).find((x) => x.from === m.from && x.path.join() === m.path.join());
     if (lm) apply(lm);
-  }, [online, gone, phase, game, mover, quiz, rtick, apply, throwBomb, BOT]);
+  }, [online, gone, phase, game, mover, quiz, trivia, rtick, apply, throwBomb, BOT]);
   useEffect(() => {
     if (!gone) return;
     setPhase((p) => {
@@ -389,6 +406,117 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     online?.room.send('bye');
     navigate('/event');
   };
+
+  /* ---------------- trivia: holder marks his real answer, the mover guesses it ---------------- */
+  const iHold = trivia && asker !== HUMAN; // the question is about me
+  const tDeadline = useRef(0); // set together with `deadline`, read synchronously by the timeout check
+  const setTDeadline = (ms: number) => {
+    tDeadline.current = Date.now() + ms;
+    setDeadline(tDeadline.current);
+  };
+  useEffect(() => {
+    if (!trivia || phase !== 'secret') return;
+    qn.current++;
+    setTk(0);
+    setTq(triviaAt(order, qn.current, 0));
+    setTSecret(null);
+    setTGuess(null);
+    setTRes(null);
+    setTDeadline(SECRET_MS);
+    quizSound('question');
+    setRtick((x) => x + 1); // look at messages that came early
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trivia, phase === 'secret' ? `${phase}:${asker}:${round}` : phase]);
+  const revealT = useCallback(
+    (ok: boolean, sec: number, g: number, guesser: Color) => {
+      tDeadline.current = 0;
+      setTRes({ ok, sec, g });
+      setPhase('reveal');
+      if (ok && sec >= 0) setScore((sc) => (guesser === HUMAN ? { ...sc, me: sc.me + 1 } : { ...sc, bot: sc.bot + 1 }));
+      quizSound(ok ? 'right' : 'wrong');
+      window.setTimeout(() => {
+        setTq(null);
+        if (!ok) {
+          setAsker(opp(guesser)); // missed → the move passes to the other player (he gets a question too)
+          setRound((r) => r + 1);
+          setPhase('secret');
+          return;
+        }
+        const g2 = gameRef.current;
+        const m: Color = legalMoves({ ...g2, turn: guesser }).length ? guesser : opp(guesser);
+        setMover(m);
+        setGame((st) => (st.turn === m ? st : { ...st, turn: m }));
+        setPhase('move');
+        if (m === HUMAN) quizSound('go');
+      }, 1900);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  // incoming trivia messages for the current question
+  useEffect(() => {
+    if (!trivia || !online || (phase !== 'secret' && phase !== 'guess')) return;
+    const n = qn.current;
+    const M = tMsgs.current;
+    if (!iHold) {
+      const r = M.res.get(n);
+      if (r) return revealT(r.ok, r.sec, r.g, asker);
+      const k = M.swap.get(n);
+      if (phase === 'secret' && k !== undefined && k !== tk) {
+        setTk(k);
+        setTq(triviaAt(order, n, k));
+        setTDeadline(SECRET_MS);
+      }
+      if (phase === 'secret' && M.ready.has(n)) {
+        setPhase('guess');
+        setTDeadline(GUESS_MS);
+      }
+    } else if (phase === 'guess' && tSecret !== null) {
+      const g = M.guess.get(n);
+      if (g !== undefined) {
+        const ok = g >= 0 && g === tSecret;
+        online.room.send('tres', { qn: n, sec: tSecret, g, ok });
+        revealT(ok, tSecret, g, asker);
+      }
+    }
+  }, [trivia, online, phase, rtick, iHold, tk, tSecret, asker, order, revealT]);
+  // timeouts (only the phone that owns the step decides)
+  useEffect(() => {
+    if (!trivia || !online || !tDeadline.current || Date.now() < tDeadline.current) return;
+    const n = qn.current;
+    if (phase === 'secret' && iHold && tSecret === null) {
+      online.room.send('tres', { qn: n, sec: -1, g: -1, ok: true }); // no answer marked → the mover just moves
+      revealT(true, -1, -1, asker);
+    } else if (phase === 'guess' && !iHold && tGuess === null) {
+      setTGuess(-1);
+      online.room.send('tguess', { qn: n, i: -1 });
+    }
+  }, [trivia, online, now, phase, iHold, tSecret, tGuess, asker, revealT]);
+  const pickSecret = (i: number) => {
+    if (!online || phase !== 'secret' || !iHold || tSecret !== null) return;
+    setTSecret(i);
+    haptic('move');
+    online.room.send('tready', { qn: qn.current });
+    setPhase('guess');
+    setTDeadline(GUESS_MS);
+  };
+  const swapQ = () => {
+    if (!online || phase !== 'secret' || !iHold || tSecret !== null || tk >= SWAPS_PER_TURN) return;
+    const k = tk + 1;
+    setTk(k);
+    setTq(triviaAt(order, qn.current, k));
+    setTDeadline(SECRET_MS);
+    online.room.send('tswap', { qn: qn.current, k });
+  };
+  const pickGuess = (i: number) => {
+    if (!online || phase !== 'guess' || iHold || tGuess !== null) return;
+    setTGuess(i);
+    haptic('move');
+    online.room.send('tguess', { qn: qn.current, i });
+  };
+  useEffect(() => {
+    if (trivia && !online) navigate('/event'); // two phones only
+  }, [trivia, online]);
 
   /* ---------------- the bot's move ---------------- */
   useEffect(() => {
@@ -533,11 +661,34 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const won = forfeit || (res.status === 'won' && res.winner === HUMAN);
   const lim = LIMITS[mode] ?? 0;
   const plyLeft = Math.max(0, lim - game.history.length);
-  const TITLES: Record<EventMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', reverse: 'ev.reverseTitle' };
+  const TITLES: Record<EventMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', reverse: 'ev.reverseTitle', trivia: 'tv.title' };
 
+  const oppName = online?.oppName ?? '';
   const status = over
     ? ''
-    : quiz
+    : trivia
+      ? phase === 'secret'
+        ? iHold
+          ? t('tv.sMark')
+          : t('tv.sWaitMark', { a: oppName })
+        : phase === 'guess'
+          ? iHold
+            ? t('tv.sWaitGuess', { a: oppName })
+            : t('tv.sGuess')
+          : phase === 'reveal' && tRes
+            ? tRes.sec < 0
+              ? t('tv.sNoMark')
+              : tRes.ok
+                ? iHold
+                  ? t('tv.sOppGot', { a: oppName })
+                  : t('tv.sYouGot')
+                : iHold
+                  ? t('tv.sOppMissed', { a: oppName })
+                  : t('tv.sYouMissed')
+            : mover === HUMAN
+              ? t('ev.yourMove')
+              : t('ev.oppMoves')
+      : quiz
       ? phase === 'ask'
         ? asker === HUMAN
           ? t('ev.qYours')
@@ -562,7 +713,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const bar = (who: 'bot' | 'me') => {
     const isMe = who === 'me';
     const color = isMe ? HUMAN : BOT;
-    const active = !over && (quiz ? phase === 'move' && mover === color : game.turn === color);
+    const active = !over && (quiz || trivia ? phase === 'move' && mover === color : game.turn === color);
     return (
       <div className={`ev-bar ${active ? 'is-active' : ''}`}>
         {isMe ? <Avatar name={me?.username ?? t('common.you')} seed={me?.avatar} size={34} userId={me?.id} /> : online ? <Avatar name={online.oppName} size={34} /> : <span className="ev-bot-ava">🤖</span>}
@@ -570,7 +721,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           <b>{isMe ? (me?.username ?? t('common.you')) : (online?.oppName ?? t('ev.bot'))}</b>
           <small>
             {t('ev.pieces', { n: counts[color] })}
-            {quiz && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
+            {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
             {mode === 'bomb' && <> · 💣 {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
         </span>
@@ -633,6 +784,47 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           shake={shake}
           onSquare={onSquare}
         />
+        {trivia && (phase === 'secret' || phase === 'guess' || phase === 'reveal') && tq && (
+          <div className={`ev-q tv-q ${iHold ? 'is-theirs' : 'is-mine'}`} role="dialog" aria-live="polite">
+            <p className="ev-q-who">
+              {iHold ? t('tv.aboutYou') : t('tv.aboutOpp', { a: oppName })}
+            </p>
+            <div className="ev-q-time" aria-hidden="true">
+              <span style={{ width: `${phase === 'reveal' ? 0 : (left / (phase === 'secret' ? SECRET_MS : GUESS_MS)) * 100}%` }} />
+            </div>
+            <p className="ev-q-text">{tq.q}</p>
+            <div className="ev-q-opts tv-opts">
+              {tq.o.map((o, i) => {
+                const reveal = phase === 'reveal' && tRes;
+                const cls = reveal
+                  ? i === tRes!.sec
+                    ? 'is-right'
+                    : i === tRes!.g
+                      ? 'is-wrong'
+                      : ''
+                  : iHold && tSecret === i
+                    ? 'is-picked'
+                    : !iHold && tGuess === i
+                      ? 'is-picked'
+                      : '';
+                const can = (phase === 'secret' && iHold && tSecret === null) || (phase === 'guess' && !iHold && tGuess === null);
+                return (
+                  <button key={i} type="button" className={`ev-q-opt ${cls}`} disabled={!can} onClick={() => (iHold ? pickSecret(i) : pickGuess(i))}>
+                    <span>{o}</span>
+                    {cls === 'is-right' && <LuCheck aria-hidden="true" />}
+                    {cls === 'is-wrong' && <LuX aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            {phase === 'secret' && iHold && tSecret === null && (
+              <button type="button" className="tv-swap" onClick={swapQ} disabled={tk >= SWAPS_PER_TURN}>
+                🎲 {t('tv.swap', { n: SWAPS_PER_TURN - tk })}
+              </button>
+            )}
+            {phase === 'secret' && iHold && <p className="ev-q-note">🤫 {t('tv.secretNote')}</p>}
+          </div>
+        )}
         {quiz && (phase === 'ask' || phase === 'reveal') && q && (
           <div className={`ev-q ${asker === HUMAN ? 'is-mine' : 'is-theirs'}`} role="dialog" aria-live="polite">
             <p className="ev-q-who">{asker === HUMAN ? t('ev.qForYou') : t(online ? 'ev.qForOpp' : 'ev.qForBot')}</p>
@@ -672,7 +864,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             <span className="ev-over-ico">{res.status === 'draw' ? '🤝' : won ? '🏆' : '🙂'}</span>
             <strong>{res.status === 'draw' ? t('ev.draw') : won ? t('ev.win') : t('ev.loss')}</strong>
             {forfeit && <span className="ev-over-sub">{t('ev.oppGone')}</span>}
-            {quiz && <span className="ev-over-sub">{t(online ? 'ev.answersOpp' : 'ev.answers', { me: score.me, bot: score.bot })}</span>}
+            {(quiz || trivia) && <span className="ev-over-sub">{t(online ? 'ev.answersOpp' : 'ev.answers', { me: score.me, bot: score.bot })}</span>}
             {(mode === 'kings' || mode === 'reverse' || mode === 'bomb') && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts.w, bot: counts.b })}</span>}
             <div className="ev-over-btns">
               {online ? (

@@ -36,15 +36,12 @@ describe('Event tickets (beta)', () => {
     expect(T.ticketBalance()).toBe(105);
   });
 
-  test('Meni qanchalar bilasan: first game free, then locked until unlocked', () => {
+  test('Meni qanchalar bilasan costs 5 tickets', () => {
     mem.clear();
-    expect(T.triviaAccess()).toBe('free');
-    expect(T.claimTrivia()).toBe(true);
-    expect(T.triviaAccess()).toBe('locked');
-    expect(T.claimTrivia()).toBe(false);
-    T.unlockTrivia();
-    expect(T.claimTrivia()).toBe(true);
-    expect(T.claimTrivia()).toBe(true);
-    expect(T.ticketBalance()).toBe(5); // never touches tickets
+    expect(T.TICKET_COST.trivia).toBe(5);
+    expect(T.canPlay('trivia')).toBe(true);
+    expect(T.spendTickets('trivia')).toBe(true);
+    expect(T.ticketBalance()).toBe(0);
+    expect(T.canPlay('trivia')).toBe(false);
   });
 });
