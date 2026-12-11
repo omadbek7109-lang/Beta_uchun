@@ -10529,3 +10529,22 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 :root.theme-winter[data-theme='dark'] .pf2-stat-list li + li { border-top-color: rgba(159, 212, 255, 0.16); }
 :root.theme-winter[data-theme='dark'] .pf2-si.pf2-win { color: #22c55e; }
 :root.theme-winter[data-theme='dark'] .pf2-si.pf2-loss { color: #ef4444; }
+
+/* ===== Beta: league progress + list ===== */
+button.league-badge { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.league-next { font-size: 0.66rem; font-weight: 700; color: rgba(206, 224, 245, 0.88); white-space: nowrap; }
+.league-bar { display: block; width: 100%; min-width: 64px; height: 5px; border-radius: 999px; background: rgba(120, 150, 200, 0.25); overflow: hidden; }
+.league-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9fd4ff, #f2c14e); }
+.league-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.league-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.league-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(9, 20, 48, 0.55); border: 1px solid rgba(159, 212, 255, 0.25); }
+.league-list li.is-me { border: 1.5px solid #e9b955; box-shadow: 0 0 12px rgba(242, 193, 78, 0.35); }
+.league-list-main { display: flex; flex-direction: column; min-width: 0; }
+.league-list-main b { font-size: 0.86rem; }
+.league-list-main small { font-size: 0.7rem; opacity: 0.75; }
+.league-list-pts { font-family: var(--font-display); font-weight: 800; font-size: 0.8rem; color: #f7d77e; white-space: nowrap; }
+.league-list-note { margin: 10px 2px 0; font-size: 0.74rem; opacity: 0.75; line-height: 1.35; }
+:root.theme-winter[data-theme='dark'] .modal:has(.league-list) {
+  background: linear-gradient(180deg, #13244a, #0b1630); border: 1px solid rgba(233, 185, 85, 0.6);
+  box-shadow: 0 0 22px rgba(242, 193, 78, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
