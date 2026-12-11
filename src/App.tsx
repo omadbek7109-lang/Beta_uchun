@@ -59,7 +59,7 @@ export function App() {
     document.documentElement.classList.toggle('theme-winter', isWinter());
   }, []);
 
-  if (!ready) return <SplashLoader />;
+  if (!ready || top === 'splash') return <SplashLoader />; // beta: #/splash shows the intro to look at
 
   let page;
   switch (top) {
