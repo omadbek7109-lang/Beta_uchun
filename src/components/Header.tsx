@@ -19,10 +19,10 @@ import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 export const NAV: Array<{ to: string; key: TKey; short?: TKey; icon: IconType; match: (p: string) => boolean; menu?: boolean; special?: boolean }> = [
   { to: '/', key: 'nav.home', icon: LuHouse, match: (p) => p === '/' },
   { to: '/play', key: 'nav.play', icon: LuSwords, match: (p) => p.startsWith('/play') || p.startsWith('/game') },
+  // Event: its own highlighted button in the bottom bar right after O'yinlar, in the middle (owner, 11 Dec 2026)
+  { to: '/event', key: 'ev.menu', icon: LuPartyPopper, match: (p) => p.startsWith('/event'), special: true },
   // the rating sits in the middle; tournaments / daily rating live inside it
   { to: '/leaderboard', key: 'nav.leaderboard', short: 'nav.leaderboard.short', icon: LuTrophy, match: (p) => p.startsWith('/leaderboard') || p.startsWith('/tournaments') },
-  // Event: its own highlighted button in the bottom bar (owner, 11 Dec 2026)
-  { to: '/event', key: 'ev.menu', icon: LuPartyPopper, match: (p) => p.startsWith('/event'), special: true },
   { to: '/shop', key: 'nav.shop', icon: LuStore, match: (p) => p.startsWith('/shop') || p.startsWith('/inventory') || p.startsWith('/wallet') },
   // the Profil tab opens the main menu (coins, places, settings); the header avatar opens the profile page itself
   { to: '/profile', key: 'nav.profile', icon: LuUser, match: (p) => p.startsWith('/profile') || p.startsWith('/friends') || p.startsWith('/achievements'), menu: true },

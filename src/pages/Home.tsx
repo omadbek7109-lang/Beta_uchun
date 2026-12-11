@@ -73,11 +73,6 @@ export function Home() {
             <img src="winter/ic-shop.webp" alt="" width={40} height={39} />
             <span>{t('wn.shop')}</span>
           </Link>
-          <Link to="/event" className="wn-tile wn-tile-event">
-            <span className="wn-tile-new">{t('ev.new')}</span>
-            <img src="winter/gift.webp" alt="" width={40} height={39} />
-            <span>{t('ev.menu')}</span>
-          </Link>
         </nav>
 
         {signedIn && me && (
@@ -90,7 +85,8 @@ export function Home() {
                 {mode === 'demo' && <span className="badge badge-demo">{t('demo.badge')}</span>}
                 <span className="wn-me-name">{me.username}</span>
                 <span className="wn-me-sub">
-                  {t('common.rating')}: {num(me.rating)} {lastDelta !== null && lastDelta !== 0 && <Delta value={lastDelta} />}
+                  <img src="boards/v6/trophy.webp" alt="" width={14} height={14} aria-hidden="true" />
+                  <b>{num(me.rating)}</b> {lastDelta !== null && lastDelta !== 0 && <Delta value={lastDelta} />}
                 </span>
               </span>
             </Link>
@@ -108,21 +104,20 @@ export function Home() {
           </section>
         )}
 
-        {me && (
-          <Link to="/profile" className="wn-level">
-            <span className="wn-hex">
-              <b>{lv.level}</b>
-              <span>Level</span>
-            </span>
-            <span className="wn-level-main">
-              <span className="wn-level-num">{lv.next === null ? t('level.max') : `${num(me.rating - (lv.level === 1 ? 1000 : lv.min))} / ${num(lv.next - (lv.level === 1 ? 1000 : lv.min))}`}</span>
-              <span className="wn-level-bar" aria-hidden="true">
-                <span style={{ width: `${Math.round(lv.progress * 100)}%` }} />
+        {/* Arena chat at the end of the page (replaces the level row) */}
+        <Link to="/chat" className="wn-chat">
+          <img className="wn-chat-ico" src="winter/ic-chat.webp" alt="" width={46} height={40} />
+          <span className="wn-chat-text">
+            <span className="wn-chat-title">
+              {t('home.chatTitle')}
+              <span className="wn-chat-on">
+                <span className="dot dot-on" /> {t('achat.online', { n: onlineCount() })}
               </span>
             </span>
-            <img className="wn-gift" src="winter/gift.webp" alt="" width={64} height={63} />
-          </Link>
-        )}
+            <span className="wn-chat-sub">{t('home.chatSub')}</span>
+          </span>
+          <LuArrowRight className="wn-chat-go" aria-hidden="true" />
+        </Link>
       </div>
     );
   }

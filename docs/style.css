@@ -10581,3 +10581,23 @@ button.league-badge { appearance: none; background: none; border: 0; padding: 0;
   @keyframes bnEventGlow { 50% { box-shadow: 0 0 0 3px rgba(10, 15, 35, 0.9), 0 4px 20px rgba(243, 195, 90, 0.85); } }
 }
 @media (prefers-reduced-motion: reduce) { .bn-event-ico { animation: none; } }
+
+/* Arena (winter): 4 tiles (Event moved to the bottom bar), long ranks fit between the laurels, Arena chat card at the end */
+.wn-home .wn-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.wn-home .wn-tiles .wn-tile { padding: 9px 2px; font-size: min(3vw, 12px); }
+.wn-home .wn-tiles .wn-tile img { width: 38px; }
+.wn-me-sub { display: inline-flex; align-items: center; gap: 4px; }
+.wn-me-sub img { flex: none; }
+.wn-me-sub b { color: #ffe39a; font-variant-numeric: tabular-nums; }
+.wn-me-rank { position: relative; min-width: 70px; padding: 2px 19px; background: none !important; }
+.wn-me-rank::before, .wn-me-rank::after { content: ''; position: absolute; top: 1px; bottom: 1px; width: 17px; background: url('winter/laurels.webp') no-repeat; background-size: 200% 100%; pointer-events: none; }
+.wn-me-rank::before { left: 3px; background-position: left center; }
+.wn-me-rank::after { right: 0; background-position: right center; }
+.wn-me-cell b { font-size: clamp(12px, 3.6vw, 16px); font-variant-numeric: tabular-nums; }
+.wn-chat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; color: #fff; text-decoration: none; background: var(--wn-glass); border: 1px solid var(--wn-edge); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.wn-chat-ico { flex: none; width: 46px; height: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
+.wn-chat-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.wn-chat-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-weight: 800; font-size: 1rem; }
+.wn-chat-on { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; color: #bbf7d0; }
+.wn-chat-sub { font-size: 0.78rem; color: #c9d3ee; }
+.wn-chat-go { flex: none; color: var(--wn-gold, #ffd76a); font-size: 1.2rem; }
