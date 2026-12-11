@@ -1385,6 +1385,7 @@ export const uz = {
   'wn.sub': 'Yangi taxtalar, Pass va maxsus mukofotlar seni kutmoqda.',
   'wn.more': 'Batafsil',
   'wn.chat': 'Arena chat',
+  'wn.invite': "Taklif qilish",
   'wn.pass': 'DAMEO Pass',
   'wn.tasks': 'Vazifalar',
   'wn.shop': "Do'kon",

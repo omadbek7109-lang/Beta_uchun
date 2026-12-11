@@ -1387,6 +1387,7 @@ export const en: Record<TKey, string> = {
   'wn.sub': 'New boards, the Pass and special rewards are waiting for you.',
   'wn.more': 'Details',
   'wn.chat': 'Arena chat',
+  'wn.invite': "Invite",
   'wn.pass': 'DAMEO Pass',
   'wn.tasks': 'Tasks',
   'wn.shop': 'Shop',

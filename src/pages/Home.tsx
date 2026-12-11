@@ -57,9 +57,10 @@ export function Home() {
         </Link>
 
         <nav className="wn-tiles" aria-label={t('home.modes')}>
-          <Link to="/chat" className="wn-tile">
-            <img src="winter/ic-chat.webp" alt="" width={44} height={38} />
-            <span>{t('wn.chat')}</span>
+          {/* Arena chat has its own card further down — this slot invites friends (temporary art until the owner's gold icon) */}
+          <Link to="/referral" className="wn-tile">
+            <img src="winter/gift.webp" alt="" width={40} height={40} />
+            <span>{t('wn.invite')}</span>
           </Link>
           <Link to="/pass" className="wn-tile">
             <img src="winter/ic-pass.webp" alt="" width={48} height={30} />
