@@ -52,21 +52,30 @@ export function LeagueBadge({ rating, topPct, size = 40, compact = false }: { ra
           )}
         </span>
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={t('league.listTitle')}>
-        <ul className="league-list">
-          {[...LEAGUES].reverse().map((l) => (
-            <li key={l.key} className={l.key === league.key ? 'is-me' : ''}>
-              <img className={`league-shield league-img-${l.key}`} src="boards/v6/shield-laurel.webp" alt="" width={30} height={33} />
-              <span className="league-list-main">
-                <b>{t(`league.${l.key}` as TKey)}</b>
-                <small>{t(`league.desc.${l.key}` as TKey)}</small>
-              </span>
-              <span className="league-list-pts">{l.next ? `${l.min ? l.min.toLocaleString('en-US') : '1,200'}–${(l.next - 1).toLocaleString('en-US')}` : `${l.min.toLocaleString('en-US')}+`}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="league-list-note">{t('league.listNote')}</p>
-      </Modal>
+      <LeagueListModal open={open} onClose={() => setOpen(false)} rating={rating} />
     </>
+  );
+}
+
+/** All leagues, top to bottom, with the player's own league highlighted (opened from the badge and the profile tile). */
+export function LeagueListModal({ open, onClose, rating }: { open: boolean; onClose: () => void; rating: number }) {
+  const { t } = useI18n();
+  const league = leagueOf(rating);
+  return (
+    <Modal open={open} onClose={onClose} title={t('league.listTitle')}>
+      <ul className="league-list">
+        {[...LEAGUES].reverse().map((l) => (
+          <li key={l.key} className={l.key === league.key ? 'is-me' : ''}>
+            <img className={`league-shield league-img-${l.key}`} src="boards/v6/shield-laurel.webp" alt="" width={30} height={33} />
+            <span className="league-list-main">
+              <b>{t(`league.${l.key}` as TKey)}</b>
+              <small>{t(`league.desc.${l.key}` as TKey)}</small>
+            </span>
+            <span className="league-list-pts">{l.next ? `${l.min ? l.min.toLocaleString('en-US') : '1,200'}–${(l.next - 1).toLocaleString('en-US')}` : `${l.min.toLocaleString('en-US')}+`}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="league-list-note">{t('league.listNote')}</p>
+    </Modal>
   );
 }

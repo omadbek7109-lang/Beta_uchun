@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
 import { BadgeArt, NameEmoji, PassFrame, ProfileBg, TitleTag, useWorn } from '../components/PassArt.tsx';
-import { LuCamera, LuChartColumn, LuCheck, LuChevronDown, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuImage, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuTrophy, LuUsers, LuX, LuFootprints } from 'react-icons/lu';
+import { LuCamera, LuChartColumn, LuCheck, LuChevronDown, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuShield, LuSwords, LuTrophy, LuX, LuFootprints } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar, LevelBadge, isPhoto } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
@@ -13,7 +13,7 @@ import { useAsync } from '../hooks/useAsync.ts';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { Link, navigate, useRoute } from '../router.tsx';
 import { ProfileAchievements } from '../components/Achievements.tsx';
-import { LeagueBadge } from '../components/LeagueBadge.tsx';
+import { LeagueBadge, LeagueListModal } from '../components/LeagueBadge.tsx';
 import { topPercent } from '../services/leagues.ts';
 import { BoardCollection } from '../components/Collection.tsx';
 import { DEMO_PLAYERS, isOnline } from '../services/demoData.ts';
@@ -131,21 +131,18 @@ function ProfileView({ view }: { view: View }) {
     }
   };
   const toStats = () => document.getElementById('pf2-stats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const [showColl, setShowColl] = useState(false);
-  const toCollection = () => {
-    setShowColl(true);
-    window.setTimeout(() => document.getElementById('pf2-collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-  };
+  const [sheet, setSheet] = useState<'rivals' | 'league' | null>(null);
 
   const tiles: Array<{ key: string; icon: typeof LuTrophy; label: string; go: () => void }> = own
     ? [
         { key: 'stats', icon: LuChartColumn, label: t('pf.tile.stats'), go: toStats },
         { key: 'ach', icon: LuTrophy, label: t('profile.achievements'), go: () => navigate('/achievements') },
-        { key: 'inv', icon: LuLayers, label: t('pf.tile.inventory'), go: () => navigate('/inventory') },
-        { key: 'friends', icon: LuUsers, label: t('nav.friends'), go: () => navigate('/friends') },
+        // Inventar + Kolleksiya are one place now: the Inventory page also shows the Limited boards collection
+        { key: 'coll', icon: LuLayers, label: t('pf.tile.collection'), go: () => navigate('/inventory') },
         { key: 'history', icon: LuGamepad2, label: t('pf.tile.history'), go: () => navigate('/archive') },
-        { key: 'coll', icon: LuImage, label: t('pf.tile.collection'), go: mode === 'live' ? toCollection : () => navigate('/inventory') },
-        { key: 'titles', icon: LuCrown, label: t('pf.tile.titles'), go: () => navigate('/pass') },
+        { key: 'rivals', icon: LuSwords, label: t('pf.tile.rivals'), go: () => setSheet('rivals') },
+        { key: 'league', icon: LuShield, label: t('pf.tile.league'), go: () => setSheet('league') },
+        { key: 'legend', icon: LuCrown, label: t('pf.tile.legend'), go: () => navigate('/leaderboard?tab=legends') },
         { key: 'settings', icon: LuSettings, label: t('pf.tile.settings'), go: () => navigate('/settings') },
       ]
     : [];
@@ -333,13 +330,15 @@ function ProfileView({ view }: { view: View }) {
         </>
       )}
 
-      {mode === 'live' && !p.demo && (!own || showColl) && (
+      {mode === 'live' && !p.demo && !own && (
         <div id="pf2-collection">
           <BoardCollection userId={p.id} own={own} />
         </div>
       )}
 
       {own && <EditProfile open={editing} onClose={() => setEditing(false)} player={p} />}
+      {own && <RivalsModal open={sheet === 'rivals'} onClose={() => setSheet(null)} matches={matches} />}
+      {own && <LeagueListModal open={sheet === 'league'} onClose={() => setSheet(null)} rating={p.rating} />}
     </div>
   );
 }
@@ -461,6 +460,73 @@ function EditProfile({ open, onClose, player }: { open: boolean; onClose: () => 
           </button>
         </div>
       </form>
+    </Modal>
+  );
+}
+
+interface Rival {
+  name: string;
+  games: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  last: number;
+}
+
+/** Opponents from the recent games (people / virtual players, not the practice bot), most games first. */
+export function rivalsOf(matches: MatchSummary[], n = 10): Rival[] {
+  const by = new Map<string, Rival>();
+  for (const m of matches) {
+    if (m.mode !== 'online' && m.mode !== 'demo-rated') continue;
+    const name = m.opponent?.trim();
+    if (!name) continue;
+    const r = by.get(name) ?? { name, games: 0, wins: 0, draws: 0, losses: 0, last: 0 };
+    r.games++;
+    if (m.result === 'win') r.wins++;
+    else if (m.result === 'draw') r.draws++;
+    else r.losses++;
+    r.last = Math.max(r.last, m.ts);
+    by.set(name, r);
+  }
+  return [...by.values()].sort((a, b) => b.games - a.games || b.last - a.last).slice(0, n);
+}
+
+function RivalsModal({ open, onClose, matches }: { open: boolean; onClose: () => void; matches: MatchSummary[] }) {
+  const { t, num, relative } = useI18n();
+  const rows = rivalsOf(matches);
+  return (
+    <Modal open={open} onClose={onClose} title={t('rv.title')}>
+      {rows.length === 0 ? (
+        <EmptyState title={t('rv.empty')} hint={t('rv.emptyHint')} />
+      ) : (
+        <>
+          <p className="muted small rv-sub">{t('rv.sub')}</p>
+          <ul className="rv-list">
+            {rows.map((r, i) => {
+              const w = r.games ? Math.round((r.wins / r.games) * 100) : 0;
+              const d = r.games ? Math.round((r.draws / r.games) * 100) : 0;
+              return (
+                <li key={r.name} className="rv-row">
+                  <span className="rv-no">{i + 1}</span>
+                  <Avatar name={r.name} size={36} />
+                  <span className="rv-main">
+                    <b className="rv-name">{r.name}</b>
+                    <small className="muted">{t('rv.games', { n: num(r.games) })} · {relative(r.last)}</small>
+                    <span className="rv-bar" aria-hidden="true">
+                      <i className="rv-w" style={{ width: `${w}%` }} />
+                      <i className="rv-d" style={{ width: `${d}%` }} />
+                    </span>
+                  </span>
+                  <span className="rv-score">
+                    <span className="rv-sw">{r.wins}</span>–<span className="rv-sd">{r.draws}</span>–<span className="rv-sl">{r.losses}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="muted small rv-note">{t('rv.note')}</p>
+        </>
+      )}
     </Modal>
   );
 }

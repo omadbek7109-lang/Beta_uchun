@@ -17,6 +17,7 @@ import { PASS_EVENT } from '../services/pass/index.ts';
 import { COSMETIC_ART } from '../services/pass/core.ts';
 import { Avatar } from '../components/Avatar.tsx';
 import { VictoryFx } from '../components/VictoryFx.tsx';
+import { BoardCollection } from '../components/Collection.tsx';
 import { playSound } from '../services/sound.ts';
 
 type PassTab = 'frame' | 'combo' | 'victory' | 'boost';
@@ -36,7 +37,7 @@ const BG = 'background' as Slot;
 /** Everything the player owns, by slot; one active piece set, board and move effect at a time. */
 export function Inventory() {
   const { t, lang } = useI18n();
-  const { signedIn, me } = useAuth();
+  const { signedIn, me, mode } = useAuth();
   const { toast } = useToast();
   const cos = useCosmetics();
   const [tab, setTab] = useState<Tab>('piece');
@@ -304,6 +305,12 @@ export function Inventory() {
               )}
             </div>
           ))}
+        </div>
+      )}
+      {/* the Limited boards collection (serial numbers) lives here too — the profile's Inventar and Kolleksiya tiles became one */}
+      {mode === 'live' && me && !me.demo && (
+        <div className="inv-collection">
+          <BoardCollection userId={me.id} own />
         </div>
       )}
       {preview > 0 && <VictoryFx key={preview} />}
