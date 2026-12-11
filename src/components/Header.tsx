@@ -16,11 +16,11 @@ import { openMainMenu, useMainMenuOpen } from './menuStore.ts';
 import { CoinBadge } from './ShopParts.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 
-export const NAV: Array<{ to: string; key: TKey; short?: TKey; icon: IconType; match: (p: string) => boolean; menu?: boolean; special?: boolean }> = [
+export const NAV: Array<{ to: string; key: TKey; short?: TKey; icon: IconType; match: (p: string) => boolean; menu?: boolean }> = [
   { to: '/', key: 'nav.home', icon: LuHouse, match: (p) => p === '/' },
   { to: '/play', key: 'nav.play', icon: LuSwords, match: (p) => p.startsWith('/play') || p.startsWith('/game') },
-  // Event: its own highlighted button in the bottom bar right after O'yinlar, in the middle (owner, 11 Dec 2026)
-  { to: '/event', key: 'ev.menu', icon: LuPartyPopper, match: (p) => p.startsWith('/event'), special: true },
+  // Event: right after O'yinlar, in the middle — a plain tab like the others (owner, 11 Dec 2026: no gold circle)
+  { to: '/event', key: 'ev.menu', icon: LuPartyPopper, match: (p) => p.startsWith('/event') },
   // the rating sits in the middle; tournaments / daily rating live inside it
   { to: '/leaderboard', key: 'nav.leaderboard', short: 'nav.leaderboard.short', icon: LuTrophy, match: (p) => p.startsWith('/leaderboard') || p.startsWith('/tournaments') },
   { to: '/shop', key: 'nav.shop', icon: LuStore, match: (p) => p.startsWith('/shop') || p.startsWith('/inventory') || p.startsWith('/wallet') },
@@ -190,15 +190,8 @@ export function BottomNav() {
         }
         const active = n.match(path) && !menuOpen;
         return (
-          <Link key={n.to} to={n.to} className={`bn-item ${active ? 'bn-active' : ''} ${n.special ? 'bn-event' : ''}`} aria-current={active ? 'page' : undefined}>
-            {n.special ? (
-              <span className="bn-event-ico" aria-hidden="true">
-                <Icon />
-                <i className="bn-event-dot" />
-              </span>
-            ) : (
-              <Icon />
-            )}
+          <Link key={n.to} to={n.to} className={`bn-item ${active ? 'bn-active' : ''}`} aria-current={active ? 'page' : undefined}>
+            <Icon />
             <span>{t(n.short ?? n.key)}</span>
           </Link>
         );
