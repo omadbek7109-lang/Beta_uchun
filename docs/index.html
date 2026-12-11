@@ -35,16 +35,18 @@
     </script>
   </head>
   <body>
-    <div id="root"><script>
-      // Winter Season 02 (1 Dec – 10 Jan, Tashkent): the intro is on screen from the first paint, before the 1 MB app
-      // code has arrived; the app then draws the same intro over it (same classes from style.css), without a jump.
+    <!-- Winter Season 02 (1 Dec – 10 Jan, Tashkent): the intro is on screen from the first paint, before the 1 MB app code
+         arrives; the app draws the same intro (same classes from the CSS) and removes this copy on start. It sits outside
+         #root, so the "failed to load" check below still sees an empty #root when the app does not start. -->
+    <script>
       (function () {
         var d = new Date(Date.now() + 5 * 3600000), m = d.getUTCMonth();
         if (!(m === 11 || (m === 0 && d.getUTCDate() <= 10))) return;
         document.documentElement.classList.add('theme-winter');
-        document.write('<div class="splash splash-winter" aria-hidden="true"><div class="spw2-art"><span class="spw2-glow"></span><span class="spw2-lamp"></span><span class="spw2-bar"><span></span></span></div></div>');
+        document.write('<div id="boot-splash" aria-hidden="true" style="position:fixed;inset:0;z-index:0"><div class="splash splash-winter"><div class="spw2-art"><span class="spw2-glow"></span><span class="spw2-lamp"></span><span class="spw2-bar"><span></span></span></div></div></div>');
       })();
-    </script></div>
+    </script>
+    <div id="root"></div>
     <div id="boot-error" style="position:fixed;inset:0;display:none;place-items:center;padding:24px;background:#0a1020;color:#e7ecf9;font:15px/1.5 system-ui,sans-serif;text-align:center">
       <div>
         <p style="font-weight:700;font-size:18px;margin:0 0 8px">DAMEO yuklanmadi / failed to load</p>
@@ -75,6 +77,6 @@
     </script>
     <noscript>DAMEO requires JavaScript.</noscript>
     <script>window.DAMEO_WORKER_URL = new URL("bot-worker.js?v=5db84df5ce", location.href).href;</script>
-    <script type="module" src="app.js?v=8c53d74158"></script>
+    <script type="module" src="app.js?v=8336c1b01f"></script>
   </body>
 </html>

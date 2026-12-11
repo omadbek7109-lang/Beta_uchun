@@ -70,6 +70,11 @@ export function App() {
   }, []);
   const introDone = minTime && artReady;
 
+  // the boot copy of the intro (index.html) goes away once the app has drawn its own (identical) intro
+  useEffect(() => {
+    document.getElementById('boot-splash')?.remove();
+  }, []);
+
   useEffect(() => {
     document.title = `DAMEO — ${t('brand.tagline')}`;
   }, [t]);
