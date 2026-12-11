@@ -1569,7 +1569,7 @@ export const uz = {
   'tk.outOffer2': "atigi",
   'tk.buyNow': "Sotib olish",
   'tk.later': "Keyinroq",
-  'tk.rules': "Yangi o'yinchiga 5 ta chipta sovg'a. Har bir rejim 1–2 chipta turadi. Sizda {n} ta.",
+  'tk.rules': "Yangi o'yinchiga 5 ta chipta sovg'a. Rejimlar 1–5 chipta turadi. Sizda {n} ta.",
   'ev.bombGot': "💣 +1 bomba!",
 } as const;
 

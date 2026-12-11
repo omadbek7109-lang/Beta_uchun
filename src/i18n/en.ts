@@ -1571,6 +1571,6 @@ export const en: Record<TKey, string> = {
   'tk.outOffer2': "only",
   'tk.buyNow': "Buy",
   'tk.later': "Later",
-  'tk.rules': "New players get 5 tickets as a gift. Each mode costs 1–2 tickets. You have {n}.",
+  'tk.rules': "New players get 5 tickets as a gift. Modes cost 1–5 tickets. You have {n}.",
   'ev.bombGot': "💣 +1 bomb!",
 };
