@@ -10367,3 +10367,7 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 .ev2-play { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 1.12rem; padding: 13px; }
 .ev2-have { font-size: 0.78rem; color: rgba(225, 236, 255, 0.7); }
 .tk-code { margin: 0; padding: 8px 12px; border-radius: 12px; text-align: center; font-size: 0.82rem; line-height: 1.4; color: #e8f0ff; background: rgba(80, 130, 230, 0.18); border: 1px dashed rgba(170, 205, 255, 0.5); }
+.ev-q-who { margin: 0 0 4px; text-align: center; font-weight: 900; font-size: 0.9rem; letter-spacing: 0.02em; }
+.ev-q.is-mine .ev-q-who { color: #86efac; }
+.ev-q.is-theirs .ev-q-who { color: #fcd34d; }
+.ev-q.is-theirs .ev-q-opt:disabled { opacity: 0.85; }

@@ -16,9 +16,9 @@ import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../service
 
 /**
  * DAMEO Event games against the bot (beta, no server):
- *  - quiz:  "Savolli shashka" — before every move both players get the same easy question;
- *           whoever answers right FIRST makes the move (so one side can move twice in a row).
- *           Nobody right within 10 s → the move goes to whoever's turn it normally is.
+ *  - quiz:  "Savolli shashka" — not a speed race: the player whose turn it is gets ONE easy question
+ *           (3 options, 10 s). Right → he moves. Wrong or no answer → the opponent gets a new question;
+ *           right → the opponent moves, wrong → the question goes back, and so on.
  *  - kings: "Damka jangi" — every piece starts as a king; 60 plies max, then the side with more pieces wins.
  */
 export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse';
@@ -115,9 +115,12 @@ export function EventGame({ mode }: { mode: EventMode }) {
   const [phase, setPhase] = useState<Phase>(quiz ? 'ask' : 'move');
   const [mover, setMover] = useState<Color>('w');
   const [q, setQ] = useState<QuizQuestion | null>(null);
-  const [myPick, setMyPick] = useState<number | null>(null);
-  const [botPick, setBotPick] = useState<number | null>(null);
-  const [firstRight, setFirstRight] = useState<Color | null>(null);
+  /** whose question it is now */
+  const [asker, setAsker] = useState<Color>('w');
+  const [round, setRound] = useState(0);
+  /** the asker's pick (null = no answer yet / time ran out) */
+  const [pick, setPick] = useState<number | null>(null);
+  const [qOk, setQOk] = useState<boolean | null>(null);
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [score, setScore] = useState({ me: 0, bot: 0 });
@@ -177,6 +180,8 @@ export function EventGame({ mode }: { mode: EventMode }) {
         return;
       }
       if (quiz) {
+        // after a move the question goes to the other side (normal turn order)
+        setAsker(next.turn);
         setPhase('next');
         window.setTimeout(() => setPhase((p) => (p === 'next' ? 'ask' : p)), 500);
       }
@@ -220,26 +225,26 @@ export function EventGame({ mode }: { mode: EventMode }) {
     [],
   );
 
-  /* ---------------- quiz: ask ---------------- */
+  /* ---------------- quiz: one question for the player whose turn it is ---------------- */
   useEffect(() => {
     if (!quiz || phase !== 'ask') return;
     const my = ++token.current;
     const question = deck();
     setQ(question);
-    setMyPick(null);
-    setBotPick(null);
-    setFirstRight(null);
+    setPick(null);
+    setQOk(null);
     setDeadline(Date.now() + ASK_MS);
     quizSound('question');
+    if (asker !== BOT) return;
     const b = botAnswer(question, level);
     const bt = window.setTimeout(() => {
       if (token.current !== my) return;
-      setBotPick(b.pick);
+      setPick(b.pick);
     }, b.ms);
     return () => window.clearTimeout(bt);
-  }, [quiz, phase, deck, level]);
+  }, [quiz, phase, asker, round, deck, level]);
 
-  // timer + ticks in the last 3 s
+  // timer + ticks in the last 3 s (only for my own question)
   useEffect(() => {
     if (phase !== 'ask') return;
     const id = window.setInterval(() => setNow(Date.now()), 100);
@@ -250,54 +255,50 @@ export function EventGame({ mode }: { mode: EventMode }) {
   useEffect(() => {
     if (phase !== 'ask') return;
     const s = Math.ceil(left / 1000);
-    if (s !== lastSec.current && s <= 3 && s > 0) quizSound('tick');
+    if (s !== lastSec.current && s <= 3 && s > 0 && asker === HUMAN) quizSound('tick');
     lastSec.current = s;
-  }, [left, phase]);
+  }, [left, phase, asker]);
 
-  // decide who moves
-  const decide = useCallback(
-    (who: Color | null) => {
+  // the asker answered (or time ran out): right → he moves; wrong → the opponent gets a new question
+  const settle = useCallback((who: Color, ok: boolean) => {
+    token.current++;
+    setQOk(ok);
+    setPhase('reveal');
+    if (ok) setScore((sc) => (who === HUMAN ? { ...sc, me: sc.me + 1 } : { ...sc, bot: sc.bot + 1 }));
+    window.setTimeout(() => {
       const g = gameRef.current;
-      let m: Color = who ?? g.turn;
-      // the winner of the question must have a legal move, otherwise the other side moves
-      if (legalMoves({ ...g, turn: m }).length === 0) m = m === 'w' ? 'b' : 'w';
-      setFirstRight(who);
+      // clear the old question first, so the next 'ask' never sees a stale answer or deadline
+      setQ(null);
+      setPick(null);
+      setDeadline(Date.now() + ASK_MS);
+      if (!ok) {
+        setAsker(opp(who));
+        setRound((r) => r + 1);
+        setPhase('ask');
+        return;
+      }
+      // he must have a legal move, otherwise the other side moves
+      const m: Color = legalMoves({ ...g, turn: who }).length ? who : opp(who);
       setMover(m);
-      setPhase('reveal');
-      token.current++;
-      window.setTimeout(() => {
-        setGame((s) => (s.turn === m ? s : { ...s, turn: m }));
-        setPhase('move');
-        if (m === HUMAN) quizSound('go');
-      }, 1100);
-    },
-    [],
-  );
+      setGame((st) => (st.turn === m ? st : { ...st, turn: m }));
+      setPhase('move');
+      if (m === HUMAN) quizSound('go');
+    }, 1200);
+  }, []);
 
   useEffect(() => {
     if (phase !== 'ask' || !q) return;
-    const meRight = myPick !== null && myPick === q.answer;
-    const botRight = botPick !== null && botPick === q.answer;
-    if (meRight) return decide(HUMAN);
-    if (botRight) return decide(BOT);
-    const meDone = myPick !== null;
-    const botDone = botPick !== null;
-    if ((meDone && botDone) || left <= 0) decide(null);
-  }, [phase, q, myPick, botPick, left, decide]);
+    if (pick !== null) return settle(asker, pick === q.answer);
+    if (left <= 0) settle(asker, false);
+  }, [phase, q, pick, left, asker, settle]);
 
   const answer = (i: number) => {
-    if (phase !== 'ask' || !q || myPick !== null) return;
-    setMyPick(i);
+    if (phase !== 'ask' || !q || pick !== null || asker !== HUMAN) return;
+    setPick(i);
     const ok = i === q.answer;
     quizSound(ok ? 'right' : 'wrong');
     haptic(ok ? 'win' : 'error');
-    if (ok) setScore((s) => ({ ...s, me: s.me + 1 }));
   };
-  // the bot's right answers count too
-  useEffect(() => {
-    if (q && botPick !== null && botPick === q.answer && (myPick === null || myPick !== q.answer)) setScore((s) => ({ ...s, bot: s.bot + 1 }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [botPick]);
 
   /* ---------------- the bot's move ---------------- */
   useEffect(() => {
@@ -394,6 +395,8 @@ export function EventGame({ mode }: { mode: EventMode }) {
     setScore({ me: 0, bot: 0 });
     setThinking(false);
     setMover('w');
+    setAsker('w');
+    setRound(0);
     setBombs({ w: 1, b: 1 });
     setArmed(false);
     setBoom(null);
@@ -432,13 +435,17 @@ export function EventGame({ mode }: { mode: EventMode }) {
     ? ''
     : quiz
       ? phase === 'ask'
-        ? t('ev.answerFirst')
+        ? asker === HUMAN
+          ? t('ev.qYours')
+          : t('ev.qBots')
         : phase === 'reveal'
-          ? firstRight === HUMAN
-            ? t('ev.youFirst')
-            : firstRight === BOT
-              ? t('ev.botFirst')
-              : t('ev.nobody')
+          ? qOk
+            ? asker === HUMAN
+              ? t('ev.qYouRight')
+              : t('ev.qBotRight')
+            : asker === HUMAN
+              ? t('ev.qYouWrong')
+              : t('ev.qBotWrong')
           : mover === HUMAN
             ? t('ev.yourMove')
             : t('ev.botMoves')
@@ -522,26 +529,27 @@ export function EventGame({ mode }: { mode: EventMode }) {
           onSquare={onSquare}
         />
         {quiz && (phase === 'ask' || phase === 'reveal') && q && (
-          <div className="ev-q" role="dialog" aria-live="polite">
+          <div className={`ev-q ${asker === HUMAN ? 'is-mine' : 'is-theirs'}`} role="dialog" aria-live="polite">
+            <p className="ev-q-who">{asker === HUMAN ? t('ev.qForYou') : t('ev.qForBot')}</p>
             <div className="ev-q-time" aria-hidden="true">
               <span style={{ width: `${phase === 'ask' ? (left / ASK_MS) * 100 : 0}%` }} />
             </div>
             <p className="ev-q-text">{q.q}</p>
             <div className="ev-q-opts">
               {q.options.map((o, i) => {
-                const reveal = phase === 'reveal' || myPick !== null;
-                const cls = reveal && i === q.answer && (phase === 'reveal' || myPick === i) ? 'is-right' : myPick === i && i !== q.answer ? 'is-wrong' : '';
+                const reveal = phase === 'reveal';
+                const cls = reveal && i === q.answer ? 'is-right' : reveal && pick === i ? 'is-wrong' : '';
                 return (
-                  <button key={i} type="button" className={`ev-q-opt ${cls}`} disabled={myPick !== null || phase !== 'ask'} onClick={() => answer(i)}>
+                  <button key={i} type="button" className={`ev-q-opt ${cls}`} disabled={asker !== HUMAN || pick !== null || phase !== 'ask'} onClick={() => answer(i)}>
                     <span>{o}</span>
                     {cls === 'is-right' && <LuCheck aria-hidden="true" />}
                     {cls === 'is-wrong' && <LuX aria-hidden="true" />}
-                    {botPick === i && phase === 'reveal' && <span className="ev-q-bot">🤖</span>}
+                    {asker === BOT && reveal && pick === i && <span className="ev-q-bot">🤖</span>}
                   </button>
                 );
               })}
             </div>
-            {phase === 'ask' && myPick !== null && myPick !== q.answer && <p className="ev-q-note">{t('ev.waitBot')}</p>}
+            {phase === 'reveal' && pick === null && <p className="ev-q-note">⏱ {t('ev.qTimeout')}</p>}
           </div>
         )}
       </div>
