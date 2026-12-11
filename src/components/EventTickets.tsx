@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { LuClock, LuPlus, LuShoppingCart, LuX } from 'react-icons/lu';
 import { useI18n } from '../i18n/index.tsx';
 import { TICKET_PACKS, TRIVIA_UNLOCK, buyPack, unlockTrivia, useTickets, type TicketPack } from '../services/eventTickets.ts';
-import { haptic } from '../services/telegram.ts';
+import { haptic, openTelegramUrl, tg } from '../services/telegram.ts';
 import { useToast } from './Toast.tsx';
 
 const som = (n: number) => `${n.toLocaleString('ru-RU').replace(/ /g, ' ')} so'm`;
@@ -46,19 +46,35 @@ function useEsc(open: boolean, onClose: () => void) {
   }, [open, onClose]);
 }
 
-/** two ways to pay: Stars (automatic) or card via @dameo_moderator. Beta: test payment, adds right away. */
-function PayStep({ title, onPaid, onBack }: { title: string; onPaid: () => void; onBack: () => void }) {
+/**
+ * two ways to pay: Stars (automatic, inside the app) or so'm through the @dameo_moderator ACCOUNT.
+ * The app never shows a card number or the word "karta": the button only opens a chat with the moderator
+ * with a prefilled order (what, price, order code, player id); payment details and confirmation happen there.
+ * Beta: the Stars button is a test payment (adds right away).
+ */
+const MODERATOR = 'dameo_moderator';
+function PayStep({ title, order, onPaid, onBack }: { title: string; order: string; onPaid: () => void; onBack: () => void }) {
   const { t } = useI18n();
+  const [code, setCode] = useState<string | null>(null);
+  const toAdmin = () => {
+    const c = code ?? String(1000 + Math.floor(Math.random() * 9000));
+    setCode(c);
+    const uid = tg?.initDataUnsafe?.user?.id;
+    const text = t('tk.adminMsg', { o: order, c, id: uid ? String(uid) : '—' });
+    const url = `https://t.me/${MODERATOR}?text=${encodeURIComponent(text)}`;
+    if (!openTelegramUrl(url)) window.open(url, '_blank', 'noopener');
+  };
   return (
     <div className="tk-pay">
       <p className="tk-pay-title">{title}</p>
       <button type="button" className="tk-pay-btn" onClick={onPaid}>
         ⭐ {t('tk.payStars')}
       </button>
-      <button type="button" className="tk-pay-btn tk-pay-card" onClick={onPaid}>
-        💳 {t('tk.payCard')}
-        <small>@dameo_moderator</small>
+      <button type="button" className="tk-pay-btn tk-pay-card" onClick={toAdmin}>
+        💬 {t('tk.payAdmin')}
+        <small>@{MODERATOR}</small>
       </button>
+      {code && <p className="tk-code">{t('tk.adminSent', { c: code })}</p>}
       <p className="tk-beta">{t('tk.betaPay')}</p>
       <button type="button" className="tk-later" onClick={onBack}>
         {t('tk.back')}
@@ -99,7 +115,12 @@ export function TicketShop({ open, onClose }: { open: boolean; onClose: () => vo
           </span>
         </div>
         {pick ? (
-          <PayStep title={t('tk.packLine', { n: pick.tickets, p: som(pick.som), s: pick.stars })} onPaid={paid} onBack={() => setPick(null)} />
+          <PayStep
+            title={t('tk.packLine', { n: pick.tickets, p: som(pick.som), s: pick.stars })}
+            order={t('tk.orderPack', { n: pick.tickets, p: som(pick.som) })}
+            onPaid={paid}
+            onBack={() => setPick(null)}
+          />
         ) : (
           <>
             <p className="tk-sub">{t('tk.shopSub')}</p>
@@ -176,6 +197,7 @@ export function TriviaUnlock({ open, onClose, onDone }: { open: boolean; onClose
         {pay ? (
           <PayStep
             title={t('tk.unlockLine', { p: som(TRIVIA_UNLOCK.som), s: TRIVIA_UNLOCK.stars })}
+            order={t('tk.orderUnlock', { p: som(TRIVIA_UNLOCK.som) })}
             onPaid={() => {
               unlockTrivia();
               haptic('win');
