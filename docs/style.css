@@ -10703,7 +10703,7 @@ html.theme-winter .pd-close { background: rgba(150, 175, 230, 0.16) !important; 
   background: linear-gradient(90deg, #8f7cff 0%, #c9b8ff 35%, #ffe08a 75%, #f6b73c 100%);
   box-shadow: 0 0 10px rgba(255, 205, 110, 0.9);
   transform-origin: left center;
-  animation: spw2-fill 2.5s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  animation: spw2-fill 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) both;
 }
 .spw-snow { position: absolute; inset: 0; pointer-events: none; }
 .spw-snow i {

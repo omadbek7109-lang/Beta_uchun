@@ -47,7 +47,7 @@ const FLAKES = Array.from({ length: 34 }, (_, i) => {
 });
 
 /** Winter Season 02 intro: the owner's winter art (frosty D, the moon, the lantern, ice pieces), falling snow
- * and a gold bar that fills while the app gets ready (shown at least ~2.6 s). The art box keeps the picture's
+ * and a gold bar that fills while the app gets ready (shown at least ~2 s). The art box keeps the picture's
  * proportions and covers the screen, so the bar always sits exactly where the picture has it. */
 function WinterSplash() {
   return (

@@ -49,12 +49,12 @@ export function App() {
   const { ready, tgError } = useAuth();
   const { t } = useI18n();
   const top = route.segments[0] ?? '';
-  // the intro stays at least ~2.6 s from the page start (owner, 12 Dec 2026) and, in winter, until the intro art has
+  // the intro stays at least ~2 s from the page start (owner, 12 Dec 2026) and, in winter, until the intro art has
   // loaded (it is preloaded by index.html) — at most ~6 s, so a slow network never keeps players out
   const [minTime, setMinTime] = useState(false);
   const [artReady, setArtReady] = useState(() => !isWinter());
   useEffect(() => {
-    const id = window.setTimeout(() => setMinTime(true), Math.max(0, 2600 - performance.now()));
+    const id = window.setTimeout(() => setMinTime(true), Math.max(0, 2000 - performance.now()));
     let cap = 0;
     if (isWinter()) {
       const im = new Image();
