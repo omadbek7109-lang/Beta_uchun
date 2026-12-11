@@ -136,7 +136,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     }
   });
   const [seed, setSeed] = useState(() => online?.seed ?? Math.floor(Math.random() * 1e9));
-  const [bombs, setBombs] = useState({ w: 1, b: 1 });
+  // Bomba: no bomb at the start; every 2 enemy pieces you capture give 1 bomb; you can hold only 1 (no saving up)
+  const [bombs, setBombs] = useState({ w: 0, b: 0 });
+  const [kills, setKills] = useState({ w: 0, b: 0 });
+  const [bombNews, setBombNews] = useState<Color | null>(null);
   const [armed, setArmed] = useState(false);
   const [boom, setBoom] = useState<{ sq: number; key: number; miss: boolean } | null>(null);
   const deck = useMemo(() => questionDeck(seed), [seed]);
@@ -175,6 +178,19 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       nid[m.to] = nid[m.from];
       if (m.to !== m.from) nid[m.from] = -1;
       for (const c of m.captures) nid[c] = -1;
+      if (mode === 'bomb' && m.captures.length) {
+        const by = colorOf(cur.board[m.from]) as Color;
+        setKills((k) => {
+          const was = k[by];
+          const now = was + m.captures.length;
+          if (Math.floor(now / 2) > Math.floor(was / 2)) {
+            setBombs((b) => ({ ...b, [by]: 1 })); // max 1 — an earned bomb while holding one is not added
+            setBombNews(by);
+            window.setTimeout(() => setBombNews(null), 1800);
+          }
+          return { ...k, [by]: now };
+        });
+      }
       setIds(nid);
       setGame(next);
       setSelected(null);
@@ -382,7 +398,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     setThinking(true);
     const started = Date.now();
     // Bomba: once per game, from the 8th ply on, sometimes the bot throws its bomb (kings first)
-    if (mode === 'bomb' && bombs.b > 0 && game.history.length >= 8 && Math.random() < 0.22) {
+    if (mode === 'bomb' && bombs[BOT] > 0 && Math.random() < 0.4) {
       const mine = game.board.map((c, i) => [c, i] as const).filter(([c]) => colorOf(c) === HUMAN);
       const kings = mine.filter(([c]) => c === 2);
       const pool = kings.length ? kings : mine;
@@ -479,7 +495,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     setMover('w');
     setAsker('w');
     setRound(0);
-    setBombs({ w: 1, b: 1 });
+    setBombs({ w: 0, b: 0 });
+    setKills({ w: 0, b: 0 });
     setArmed(false);
     setBoom(null);
     setSeed(Math.floor(Math.random() * 1e9));
@@ -552,12 +569,13 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         <span className="ev-bar-name">
           <b>{isMe ? (me?.username ?? t('common.you')) : (online?.oppName ?? t('ev.bot'))}</b>
           <small>
-            {t('ev.pieces', { n: isMe ? counts.w : counts.b })}
+            {t('ev.pieces', { n: counts[color] })}
             {quiz && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
-            {mode === 'bomb' && <> · 💣 {bombs[color]}</>}
+            {mode === 'bomb' && <> · 💣 {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
         </span>
-        {isMe && mode === 'bomb' && bombs.w > 0 && !over && (
+        {mode === 'bomb' && bombNews === color && <span className="ev-bomb-new">{t('ev.bombGot')}</span>}
+        {isMe && mode === 'bomb' && bombs[HUMAN] > 0 && !over && (
           <button type="button" className={`ev-bomb-btn ${armed ? 'is-armed' : ''}`} disabled={!myTurn} onClick={() => setArmed((v) => !v)}>
             💣 {t(armed ? 'ev.bombCancel' : 'ev.bombUse')}
           </button>

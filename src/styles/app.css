@@ -10393,3 +10393,4 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 .rm-pay { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: rgba(225, 236, 255, 0.8); }
 .rm-err { margin: 6px 0; font-weight: 700; line-height: 1.45; color: #fecaca; }
 .rm-conn { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #fcd34d; }
+.ev-bomb-new { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ef4444, #991b1b); box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); animation: evQIn 0.3s ease both; }
