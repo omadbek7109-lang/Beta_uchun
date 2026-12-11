@@ -10605,3 +10605,10 @@ button.league-badge { appearance: none; background: none; border: 0; padding: 0;
 .achat-input.is-blocked { border-color: #ef4444; box-shadow: 0 0 0 1px #ef4444, 0 0 16px rgba(239, 68, 68, 0.45); }
 @keyframes achat-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .achat-blocked { animation: none; } }
+
+/* Telegram fullscreen: nothing should start under the header (owner, 11 Dec 2026: "the top disappears on every page").
+   The header already includes Telegram's top area (--tg-top), so it sticks at 0 (no second safe-area offset),
+   pages start a little lower, and the Arena banner text sits lower under the transparent header. */
+html.in-telegram .header { top: 0 !important; }
+html.in-telegram .page:not(.wn-home):not(.page-achat) { margin-top: 14px; }
+html.in-telegram .wn-hero { padding-top: calc(var(--header-h) + var(--tg-top, 0px) + 40px) !important; }
