@@ -21,6 +21,7 @@ cpSync('public/gifts', 'docs/gifts', { recursive: true }); // Telegram Gifts art
 cpSync('public/pass', 'docs/pass', { recursive: true });
 cpSync('public/winter', 'docs/winter', { recursive: true }); // Winter Season 02 theme art
 cpSync('public/promo', 'docs/promo', { recursive: true }); // home carousel ad art (Premium Pass) // DAMEO Pass reward artwork (one file per reward)
+cpSync('public/event', 'docs/event', { recursive: true }); // Event section art (tickets, modes, packs)
 writeFileSync('docs/.nojekyll', '');
 // Content hashes in the URLs: Telegram's in-app browser keeps app.js / style.css cached for a long time, so a new
 // build must change the address, not only the file (otherwise players keep running the old version).

@@ -11,6 +11,8 @@ import { navigate, useRoute } from '../router.tsx';
 import { botAnswer, questionDeck, type QuizQuestion } from '../services/quiz.ts';
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
 import { haptic } from '../services/telegram.ts';
+import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
+import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 
 /**
  * DAMEO Event games against the bot (beta, no server):
@@ -382,7 +384,7 @@ export function EventGame({ mode }: { mode: EventMode }) {
   }, [legal]);
 
   /* ---------------- restart / leave ---------------- */
-  const restart = () => {
+  const reset = () => {
     token.current++;
     setGame(startState(mode));
     setIds(startIds());
@@ -397,6 +399,25 @@ export function EventGame({ mode }: { mode: EventMode }) {
     setBoom(null);
     setSeed(Math.floor(Math.random() * 1e9));
     setPhase(quiz ? 'ask' : 'move');
+  };
+  /* ---------------- Event tickets: every game (and every rematch) costs the mode's price ---------------- */
+  const tickets = useTickets();
+  const [noTickets, setNoTickets] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const pass = route.query.get('t');
+  useEffect(() => {
+    if (!pass) {
+      navigate('/event'); // games start only from the Event hub (that is where the ticket is shown)
+      return;
+    }
+    if (!enterWithPass(mode, pass)) setNoTickets(true);
+  }, [mode, pass]);
+  const restart = () => {
+    if (!spendTickets(mode)) {
+      setNoTickets(true);
+      return;
+    }
+    reset();
   };
 
   const counts = countPieces(game.board);
@@ -451,6 +472,23 @@ export function EventGame({ mode }: { mode: EventMode }) {
       </div>
     );
   };
+
+  if (noTickets)
+    return (
+      <div className={`page ev-game ev-${mode}`}>
+        <OutOfTickets open={!shopOpen} onClose={() => navigate('/event')} onShop={() => setShopOpen(true)} />
+        <TicketShop
+          open={shopOpen}
+          onClose={() => {
+            setShopOpen(false);
+            if (spendTickets(mode)) {
+              setNoTickets(false);
+              reset();
+            }
+          }}
+        />
+      </div>
+    );
 
   return (
     <div className={`page ev-game ev-${mode}`}>
@@ -524,8 +562,9 @@ export function EventGame({ mode }: { mode: EventMode }) {
             {(mode === 'kings' || mode === 'reverse' || mode === 'bomb') && <span className="ev-over-sub">{t('ev.piecesLeft', { me: counts.w, bot: counts.b })}</span>}
             <div className="ev-over-btns">
               <button type="button" className="btn btn-primary" onClick={restart}>
-                <LuRotateCcw /> {t('ev.again')}
+                <LuRotateCcw /> {t('ev.again')} · <TicketIcon size={22} /> {TICKET_COST[mode]}
               </button>
+              <small className="ev-over-sub">{t('tk.have', { n: tickets })}</small>
               <button type="button" className="btn btn-ghost" onClick={() => navigate('/event')}>
                 {t('ev.toEvents')}
               </button>

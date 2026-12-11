@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { LuCrown, LuLock, LuPuzzle, LuZap } from 'react-icons/lu';
+import { LuChevronRight, LuLock, LuPuzzle, LuX, LuZap } from 'react-icons/lu';
 import type { Difficulty } from '../bot/ai.ts';
+import { OutOfTickets, Overlay, TicketIcon, TicketPill, TicketShop, TriviaUnlock } from '../components/EventTickets.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
+import { TICKET_COST, canPlay, newPass, triviaAccess, useTickets, type TicketMode } from '../services/eventTickets.ts';
 import { EventGame } from './EventGame.tsx';
 import { TriviaGame } from './TriviaGame.tsx';
 
@@ -12,30 +14,76 @@ const LEVELS: Array<{ id: Difficulty; key: TKey }> = [
   { id: 'hard', key: 'ev.lvlHard' },
 ];
 
-/** /event — the Event hub; /event/quiz and /event/kings — the games */
+type ModeId = TicketMode | 'trivia';
+const MODES: Array<{ id: ModeId; title: TKey; desc: TKey; isNew?: boolean }> = [
+  { id: 'quiz', title: 'ev.quizTitle', desc: 'ev.quizDesc', isNew: true },
+  { id: 'kings', title: 'ev.kingsTitle', desc: 'ev.kingsDesc' },
+  { id: 'reverse', title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
+  { id: 'bomb', title: 'ev.bombTitle', desc: 'ev.bombDesc', isNew: true },
+  { id: 'fog', title: 'ev.fogTitle', desc: 'ev.fogDesc', isNew: true },
+  { id: 'trivia', title: 'tv.title', desc: 'tv.desc', isNew: true },
+];
+
+/** /event — the Event hub; /event/<mode> — the games */
 export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
-  if (sub === 'quiz') return <EventGame mode="quiz" />;
   if (sub === 'trivia') return <TriviaGame />;
-  if (sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse') return <EventGame mode={sub} />;
+  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse') return <EventGame mode={sub} />;
   return <EventHub />;
 }
 
 function EventHub() {
   const { t } = useI18n();
+  const tickets = useTickets();
   const [lvl, setLvl] = useState<Difficulty>('medium');
+  const [open, setOpen] = useState<ModeId | null>(null);
+  const [shop, setShop] = useState(false);
+  const [out, setOut] = useState(false);
+  const [unlock, setUnlock] = useState(false);
   const soon: Array<{ ico: JSX.Element; title: TKey; desc: TKey }> = [
     { ico: <LuZap />, title: 'ev.blitzTitle', desc: 'ev.blitzDesc' },
     { ico: <LuPuzzle />, title: 'ev.puzzleTitle', desc: 'ev.puzzleDesc' },
   ];
+  const mode = MODES.find((m) => m.id === open) ?? null;
+  const trivia = triviaAccess();
+
+  const priceTag = (id: ModeId) =>
+    id === 'trivia' ? (
+      <span className={`ev-cost ev-cost-tv ${trivia}`}>{trivia === 'free' ? `🎁 ${t('tk.firstFree')}` : trivia === 'unlocked' ? `✅ ${t('tk.open')}` : `🔒 5 900 so'm`}</span>
+    ) : (
+      <span className="ev-cost">
+        <TicketIcon size={26} /> <b>{TICKET_COST[id]}</b>
+      </span>
+    );
+
+  const play = (id: ModeId) => {
+    if (id === 'trivia') {
+      if (trivia === 'locked') {
+        setOpen(null);
+        setUnlock(true);
+        return;
+      }
+      navigate('/event/trivia');
+      return;
+    }
+    if (!canPlay(id)) {
+      setOpen(null);
+      setOut(true);
+      return;
+    }
+    navigate(`/event/${id}?lvl=${lvl}&t=${newPass()}`); // the ticket is taken when the game starts (once per pass)
+  };
 
   return (
-    <div className="page ev-hub">
-      <section className="ev-hero">
-        <span className="ev-kicker">🎉 {t('ev.kicker')}</span>
-        <h1 className="ev-hero-title">{t('ev.heroTitle')}</h1>
-        <p className="ev-hero-sub">{t('ev.heroSub')}</p>
+    <div className="page ev-hub ev-hub2">
+      <section className="ev2-hero">
+        <div className="ev2-hero-top">
+          <span className="ev-kicker">❄️ {t('ev.kicker')}</span>
+          <TicketPill onClick={() => setShop(true)} />
+        </div>
+        <img className="ev2-hero-img" src="event/hero.webp" alt={t('ev.title')} />
+        <p className="ev2-hero-sub">{t('ev.heroSub2')}</p>
       </section>
 
       <div className="ev-lvl" role="radiogroup" aria-label={t('ev.lvl')}>
@@ -47,74 +95,22 @@ function EventHub() {
         ))}
       </div>
 
-      <article className="ev-card ev-card-quiz">
-        <span className="ev-card-new">{t('ev.new')}</span>
-        <div className="ev-card-head">
-          <span className="ev-card-ico" aria-hidden="true">
-            ❓
-          </span>
-          <h2>{t('ev.quizTitle')}</h2>
-        </div>
-        <p>{t('ev.quizDesc')}</p>
-        <ul className="ev-rules">
-          <li>⏱ {t('ev.quizR1')}</li>
-          <li>❌ {t('ev.quizR2')}</li>
-          <li>🤝 {t('ev.quizR3')}</li>
-        </ul>
-        <button type="button" className="ev-play" onClick={() => navigate(`/event/quiz?lvl=${lvl}`)}>
-          {t('ev.play')}
-        </button>
-      </article>
-
-      <article className="ev-card ev-card-kings">
-        <div className="ev-card-head">
-          <span className="ev-card-ico" aria-hidden="true">
-            <LuCrown />
-          </span>
-          <h2>{t('ev.kingsTitle')}</h2>
-        </div>
-        <p>{t('ev.kingsDesc')}</p>
-        <button type="button" className="ev-play" onClick={() => navigate(`/event/kings?lvl=${lvl}`)}>
-          {t('ev.play')}
-        </button>
-      </article>
-
-      <article className="ev-card ev-card-trivia">
-        <span className="ev-card-new">{t('ev.new')}</span>
-        <div className="ev-card-head">
-          <span className="ev-card-ico" aria-hidden="true">
-            💞
-          </span>
-          <h2>{t('tv.title')}</h2>
-        </div>
-        <p>{t('tv.desc')}</p>
-        <span className="ev-soon-tag">🌐 {t('tv.online')}</span>
-        <button type="button" className="ev-play" onClick={() => navigate('/event/trivia')}>
-          {t('ev.play')}
-        </button>
-      </article>
-
-      {(
-        [
-          { id: 'bomb', ico: '💣', title: 'ev.bombTitle', desc: 'ev.bombDesc' },
-          { id: 'fog', ico: '🌫️', title: 'ev.fogTitle', desc: 'ev.fogDesc' },
-          { id: 'reverse', ico: '🔄', title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
-        ] as Array<{ id: string; ico: string; title: TKey; desc: TKey }>
-      ).map((m) => (
-        <article key={m.id} className={`ev-card ev-card-${m.id}`}>
-          <span className="ev-card-new">{t('ev.new')}</span>
-          <div className="ev-card-head">
-            <span className="ev-card-ico" aria-hidden="true">
-              {m.ico}
-            </span>
-            <h2>{t(m.title)}</h2>
-          </div>
-          <p>{t(m.desc)}</p>
-          <button type="button" className="ev-play" onClick={() => navigate(`/event/${m.id}?lvl=${lvl}`)}>
-            {t('ev.play')}
+      <div className="ev2-grid">
+        {MODES.map((m) => (
+          <button key={m.id} type="button" className="ev2-tile" onClick={() => setOpen(m.id)} aria-label={t(m.title)}>
+            {m.isNew && <span className="ev-card-new">{t('ev.new')}</span>}
+            <img src={`event/m-${m.id}.webp`} alt="" aria-hidden="true" />
+            {priceTag(m.id)}
           </button>
-        </article>
-      ))}
+        ))}
+      </div>
+
+      <button type="button" className="ev2-buy" onClick={() => setShop(true)}>
+        <TicketIcon size={34} />
+        <span>{t('tk.buy')}</span>
+        <LuChevronRight />
+      </button>
+      <p className="ev2-rule">{t('tk.rules', { n: tickets })}</p>
 
       <h3 className="ev-soon-h">{t('ev.soon')}</h3>
       <div className="ev-soon">
@@ -133,6 +129,55 @@ function EventHub() {
       </div>
 
       <p className="ev-note">{t('ev.betaNote')}</p>
+
+      {mode && (
+        <Overlay onClose={() => setOpen(null)}>
+          <div className="ev2-detail" role="dialog" aria-modal="true" aria-label={t(mode.title)} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="tk-x" onClick={() => setOpen(null)} aria-label={t('common.close')}>
+              <LuX />
+            </button>
+            <img className="ev2-detail-ico" src={`event/m-${mode.id}.webp`} alt="" aria-hidden="true" />
+            <h2>{t(mode.title)}</h2>
+            <p>{t(mode.desc)}</p>
+            {mode.id === 'quiz' && (
+              <ul className="ev-rules">
+                <li>⏱ {t('ev.quizR1')}</li>
+                <li>❌ {t('ev.quizR2')}</li>
+                <li>🤝 {t('ev.quizR3')}</li>
+              </ul>
+            )}
+            <button type="button" className="ev-play ev2-play" onClick={() => play(mode.id)}>
+              {t('ev.play')} ·{' '}
+              {mode.id === 'trivia' ? (
+                trivia === 'locked' ? '🔒' : trivia === 'free' ? t('tk.free') : '∞'
+              ) : (
+                <>
+                  <TicketIcon size={24} /> {TICKET_COST[mode.id]}
+                </>
+              )}
+            </button>
+            {mode.id !== 'trivia' && <small className="ev2-have">{t('tk.have', { n: tickets })}</small>}
+          </div>
+        </Overlay>
+      )}
+
+      <TicketShop open={shop} onClose={() => setShop(false)} />
+      <OutOfTickets
+        open={out}
+        onClose={() => setOut(false)}
+        onShop={() => {
+          setOut(false);
+          setShop(true);
+        }}
+      />
+      <TriviaUnlock
+        open={unlock}
+        onClose={() => setUnlock(false)}
+        onDone={() => {
+          setUnlock(false);
+          navigate('/event/trivia');
+        }}
+      />
     </div>
   );
 }

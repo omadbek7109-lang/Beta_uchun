@@ -6,6 +6,8 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
 import { haptic } from '../services/telegram.ts';
+import { TriviaUnlock } from '../components/EventTickets.tsx';
+import { claimTrivia } from '../services/eventTickets.ts';
 import { TRIVIA_CATS, triviaDeck, type TriviaCat } from '../services/triviaQuestions.ts';
 
 /**
@@ -70,7 +72,13 @@ export function TriviaGame() {
     setCustom(false);
   }, []);
 
+  const [locked, setLocked] = useState(false);
   const start = () => {
+    // first game is free, after that a one-time unlock (beta: test payment)
+    if (!claimTrivia()) {
+      setLocked(true);
+      return;
+    }
     deckRef.current = triviaDeck(cats.length ? cats : TRIVIA_CATS);
     setGame(initialState());
     setIds(startIds());
@@ -209,6 +217,14 @@ export function TriviaGame() {
             {t('ev.play')}
           </button>
         </section>
+        <TriviaUnlock
+          open={locked}
+          onClose={() => setLocked(false)}
+          onDone={() => {
+            setLocked(false);
+            start();
+          }}
+        />
       </div>
     );
   }
@@ -333,6 +349,14 @@ export function TriviaGame() {
           </div>
         </div>
       )}
+      <TriviaUnlock
+        open={locked}
+        onClose={() => setLocked(false)}
+        onDone={() => {
+          setLocked(false);
+          start();
+        }}
+      />
     </div>
   );
 }
