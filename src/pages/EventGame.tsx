@@ -155,6 +155,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [tSecret, setTSecret] = useState<number | null>(null);
   const [tGuess, setTGuess] = useState<number | null>(null);
   const [tRes, setTRes] = useState<{ ok: boolean; sec: number; g: number } | null>(null);
+  const [tHist, setTHist] = useState<Array<{ ok: boolean; mine: boolean }>>([]);
   const tMsgs = useRef({ ready: new Set<number>(), swap: new Map<number, number>(), guess: new Map<number, number>(), res: new Map<number, { ok: boolean; sec: number; g: number }>() });
   const token = useRef(0);
   /* online: question counter (both phones count the same), the opponent's answers by question, his moves */
@@ -431,6 +432,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     (ok: boolean, sec: number, g: number, guesser: Color) => {
       tDeadline.current = 0;
       setTRes({ ok, sec, g });
+      if (sec >= 0) setTHist((h) => [...h, { ok, mine: guesser === HUMAN }]);
       setPhase('reveal');
       if (ok && sec >= 0) setScore((sc) => (guesser === HUMAN ? { ...sc, me: sc.me + 1 } : { ...sc, bot: sc.bot + 1 }));
       quizSound(ok ? 'right' : 'wrong');
@@ -492,6 +494,11 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       online.room.send('tguess', { qn: n, i: -1 });
     }
   }, [trivia, online, now, phase, iHold, tSecret, tGuess, asker, revealT]);
+  const qPanel = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!trivia || (phase !== 'secret' && phase !== 'guess')) return;
+    qPanel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [trivia, phase]);
   const pickSecret = (i: number) => {
     if (!online || phase !== 'secret' || !iHold || tSecret !== null) return;
     setTSecret(i);
@@ -753,6 +760,170 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       </div>
     );
 
+  const overNode = over && (
+
+        <div className="ev-over">
+          <div className="ev-over-card">
+            <span className="ev-over-ico">{res.status === 'draw' ? '🤝' : won ? '🏆' : '🙂'}</span>
+            <strong>{res.status === 'draw' ? t('ev.draw') : won ? t('ev.win') : t('ev.loss')}</strong>
+            {forfeit && <span className="ev-over-sub">{t('ev.oppGone')}</span>}
+            {(quiz || trivia) && <span className="ev-over-sub">{t(online ? 'ev.answersOpp' : 'ev.answers', { me: score.me, bot: score.bot })}</span>}
+            {(mode === 'kings' || mode === 'reverse' || mode === 'bomb') && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
+            <div className="ev-over-btns">
+              {online ? (
+                <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}`)}>
+                  <LuRotateCcw /> {t('rm.newRoom')}
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={restart}>
+                  <LuRotateCcw /> {t('ev.again')} · <TicketIcon size={22} /> {TICKET_COST[mode]}
+                </button>
+              )}
+              <small className="ev-over-sub">{t('tk.have', { n: tickets })}</small>
+              <button type="button" className="btn btn-ghost" onClick={() => navigate('/event')}>
+                {t('ev.toEvents')}
+              </button>
+            </div>
+          </div>
+        </div>
+  );
+
+  if (trivia) {
+    const secs = Math.ceil(left / 1000);
+    const clock = `0:${String(Math.max(0, secs)).padStart(2, '0')}`;
+    const asking = phase === 'secret' || phase === 'guess';
+    const card = (isMe: boolean) => {
+      const color = isMe ? HUMAN : BOT;
+      // who acts now: the holder marks (secret), the mover guesses (guess), then moves
+      const holderIsThis = isMe ? iHold : !iHold;
+      const acting = !over && ((phase === 'secret' && holderIsThis) || (phase === 'guess' && !holderIsThis) || (phase === 'move' && mover === color));
+      const what = phase === 'secret' ? t('tv.cMarks') : phase === 'guess' ? t('tv.cGuesses') : t('tv.cMoves');
+      const name = isMe ? (me?.username ?? t('common.you')) : oppName;
+      return (
+        <div className={`tv2-pl ${isMe ? 'is-me' : 'is-opp'} ${acting ? 'is-acting' : ''}`}>
+          <span className="tv2-ava">
+            {isMe ? <Avatar name={name} seed={me?.avatar} size={38} userId={me?.id} /> : <Avatar name={name} size={38} />}
+            <i className="tv2-online" aria-hidden="true" />
+          </span>
+          <span className="tv2-pl-text">
+            <b>{name}</b>
+            <small>
+              {t('ev.pieces', { n: counts[color] })} · ✔ {num(isMe ? score.me : score.bot)}
+            </small>
+            <span className={`tv2-chip ${acting ? 'is-on' : ''}`}>
+              {acting ? (
+                asking ? (
+                  <>
+                    {phase === 'secret' ? '🤫' : '🎯'} <em>⏱ {clock}</em>
+                  </>
+                ) : (
+                  what
+                )
+              ) : (
+                t('tv.cWaits')
+              )}
+            </span>
+          </span>
+        </div>
+      );
+    };
+    return (
+      <div className="page ev-game ev-trivia tv2">
+        <div className="tv2-head">
+          <button type="button" className="icon-btn" onClick={leave} aria-label={t('ev.back')}>
+            <LuArrowLeft />
+          </button>
+          <span className="tv2-title">
+            <img src="event/m-trivia.webp" alt="" aria-hidden="true" />
+            <span>
+              <strong>{t('tv.title')}</strong>
+              <small>{t('tv.sub')}</small>
+            </span>
+          </span>
+          <button type="button" className={`icon-btn ev-music ${music ? 'is-on' : ''}`} onClick={() => setMusic((v) => !v)} aria-label={t('ev.music')} aria-pressed={music}>
+            {music ? <LuMusic /> : <LuMusic2 />}
+          </button>
+        </div>
+
+        <div className="tv2-players">
+          {card(true)}
+          <span className="tv2-vs" aria-hidden="true">VS</span>
+          {card(false)}
+        </div>
+
+        <div className="ev-board tv2-board">
+          <Board
+            board={shownBoard}
+            ids={shownIds}
+            flipped={HUMAN === 'b'}
+            selected={selected}
+            targets={targets}
+            pathMarks={prefix}
+            mustMove={mustMove}
+            hint={null}
+            lastMove={shownLast}
+            showLegal
+            disabled={!myTurn}
+            shake={shake}
+            onSquare={onSquare}
+          />
+        </div>
+
+        <section ref={qPanel} className={`tv2-q ${tq && (asking || phase === 'reveal') ? '' : 'is-idle'} ${iHold ? 'is-about-me' : 'is-about-opp'}`} aria-live="polite">
+          <span className="tv2-q-badge" aria-hidden="true">?</span>
+          {tq && (asking || phase === 'reveal') ? (
+            <>
+              <p className="tv2-q-who">{iHold ? t('tv.aboutYou') : t('tv.aboutOpp', { a: oppName })}</p>
+              <p className="tv2-q-text">{tq.q}</p>
+              <div className="tv2-opts">
+                {tq.o.map((o, i) => {
+                  const reveal = phase === 'reveal' && tRes;
+                  const cls = reveal ? (i === tRes!.sec ? 'is-right' : i === tRes!.g ? 'is-wrong' : '') : (iHold ? tSecret === i : tGuess === i) ? 'is-picked' : '';
+                  const can = (phase === 'secret' && iHold && tSecret === null) || (phase === 'guess' && !iHold && tGuess === null);
+                  return (
+                    <button key={i} type="button" className={`tv2-opt ${cls}`} disabled={!can} onClick={() => (iHold ? pickSecret(i) : pickGuess(i))}>
+                      <span className="tv2-opt-l" aria-hidden="true">{'ABCD'[i]}</span>
+                      <span className="tv2-opt-t">{o}</span>
+                      {cls === 'is-right' && <LuCheck className="tv2-opt-i" aria-hidden="true" />}
+                      {cls === 'is-wrong' && <LuX className="tv2-opt-i" aria-hidden="true" />}
+                      {cls === 'is-picked' && <LuCheck className="tv2-opt-i" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {phase === 'secret' && iHold && tSecret === null ? (
+                <div className="tv2-q-foot">
+                  <button type="button" className="tv-swap" onClick={swapQ} disabled={tk >= SWAPS_PER_TURN}>
+                    🎲 {t('tv.swap', { n: SWAPS_PER_TURN - tk })}
+                  </button>
+                  <small>🤫 {t('tv.secretNote')}</small>
+                </div>
+              ) : (
+                <p className="tv2-q-status">{status}</p>
+              )}
+            </>
+          ) : (
+            <p className="tv2-q-status is-big">{status}</p>
+          )}
+        </section>
+
+        <div className="tv2-strip">
+          <span>{t('tv.qNo', { n: Math.max(1, qn.current) })}</span>
+          <span className="tv2-dots" aria-hidden="true">
+            {tHist.slice(-8).map((h, i) => (
+              <i key={i} className={`${h.ok ? 'ok' : 'miss'} ${h.mine ? 'mine' : ''}`} />
+            ))}
+            {asking && <i className="now" />}
+          </span>
+          <span className="tv2-tk">
+            <TicketIcon size={20} /> {TICKET_COST.trivia}
+          </span>
+        </div>
+        {overNode}
+      </div>
+    );
+  }
+
   return (
     <div className={`page ev-game ev-${mode}`}>
       <div className="ev-top">
@@ -784,47 +955,6 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           shake={shake}
           onSquare={onSquare}
         />
-        {trivia && (phase === 'secret' || phase === 'guess' || phase === 'reveal') && tq && (
-          <div className={`ev-q tv-q ${iHold ? 'is-theirs' : 'is-mine'}`} role="dialog" aria-live="polite">
-            <p className="ev-q-who">
-              {iHold ? t('tv.aboutYou') : t('tv.aboutOpp', { a: oppName })}
-            </p>
-            <div className="ev-q-time" aria-hidden="true">
-              <span style={{ width: `${phase === 'reveal' ? 0 : (left / (phase === 'secret' ? SECRET_MS : GUESS_MS)) * 100}%` }} />
-            </div>
-            <p className="ev-q-text">{tq.q}</p>
-            <div className="ev-q-opts tv-opts">
-              {tq.o.map((o, i) => {
-                const reveal = phase === 'reveal' && tRes;
-                const cls = reveal
-                  ? i === tRes!.sec
-                    ? 'is-right'
-                    : i === tRes!.g
-                      ? 'is-wrong'
-                      : ''
-                  : iHold && tSecret === i
-                    ? 'is-picked'
-                    : !iHold && tGuess === i
-                      ? 'is-picked'
-                      : '';
-                const can = (phase === 'secret' && iHold && tSecret === null) || (phase === 'guess' && !iHold && tGuess === null);
-                return (
-                  <button key={i} type="button" className={`ev-q-opt ${cls}`} disabled={!can} onClick={() => (iHold ? pickSecret(i) : pickGuess(i))}>
-                    <span>{o}</span>
-                    {cls === 'is-right' && <LuCheck aria-hidden="true" />}
-                    {cls === 'is-wrong' && <LuX aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-            {phase === 'secret' && iHold && tSecret === null && (
-              <button type="button" className="tv-swap" onClick={swapQ} disabled={tk >= SWAPS_PER_TURN}>
-                🎲 {t('tv.swap', { n: SWAPS_PER_TURN - tk })}
-              </button>
-            )}
-            {phase === 'secret' && iHold && <p className="ev-q-note">🤫 {t('tv.secretNote')}</p>}
-          </div>
-        )}
         {quiz && (phase === 'ask' || phase === 'reveal') && q && (
           <div className={`ev-q ${asker === HUMAN ? 'is-mine' : 'is-theirs'}`} role="dialog" aria-live="polite">
             <p className="ev-q-who">{asker === HUMAN ? t('ev.qForYou') : t(online ? 'ev.qForOpp' : 'ev.qForBot')}</p>
@@ -858,32 +988,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         {boom?.miss && <span className="ev-plies"> · {t('ev.bombMissed')}</span>}
       </p>
 
-      {over && (
-        <div className="ev-over">
-          <div className="ev-over-card">
-            <span className="ev-over-ico">{res.status === 'draw' ? '🤝' : won ? '🏆' : '🙂'}</span>
-            <strong>{res.status === 'draw' ? t('ev.draw') : won ? t('ev.win') : t('ev.loss')}</strong>
-            {forfeit && <span className="ev-over-sub">{t('ev.oppGone')}</span>}
-            {(quiz || trivia) && <span className="ev-over-sub">{t(online ? 'ev.answersOpp' : 'ev.answers', { me: score.me, bot: score.bot })}</span>}
-            {(mode === 'kings' || mode === 'reverse' || mode === 'bomb') && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts.w, bot: counts.b })}</span>}
-            <div className="ev-over-btns">
-              {online ? (
-                <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}`)}>
-                  <LuRotateCcw /> {t('rm.newRoom')}
-                </button>
-              ) : (
-                <button type="button" className="btn btn-primary" onClick={restart}>
-                  <LuRotateCcw /> {t('ev.again')} · <TicketIcon size={22} /> {TICKET_COST[mode]}
-                </button>
-              )}
-              <small className="ev-over-sub">{t('tk.have', { n: tickets })}</small>
-              <button type="button" className="btn btn-ghost" onClick={() => navigate('/event')}>
-                {t('ev.toEvents')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {overNode}
     </div>
   );
 }

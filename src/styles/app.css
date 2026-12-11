@@ -10393,12 +10393,84 @@ html.theme-winter .ps-elite-emblem { right: 4px; top: 8px; width: 96px; opacity:
 .rm-pay { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: rgba(225, 236, 255, 0.8); }
 .rm-err { margin: 6px 0; font-weight: 700; line-height: 1.45; color: #fecaca; }
 .rm-conn { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #fcd34d; }
-<<<<<<< HEAD
 .ev-bomb-new { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ef4444, #991b1b); box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); animation: evQIn 0.3s ease both; }
-=======
 .ev-q-opts.tv-opts { display: grid; grid-template-columns: 1fr 1fr; }
 .ev-q-opt.is-picked { border-color: #ffd76a; box-shadow: 0 0 0 2px rgba(255, 215, 106, 0.55) inset; }
 .tv-swap { align-self: center; margin-top: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(170, 205, 255, 0.45); background: rgba(10, 22, 56, 0.75); color: #fff; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
 .tv-swap:disabled { opacity: 0.4; cursor: default; }
 .ev-cost-on { font-size: 0.8rem; margin-left: 2px; }
->>>>>>> 483c393 (Beta 'Meni qanchalar bilasan?': online only (room code), 5 tickets from each player per game, the 5 900 so'm unlock removed; new flow — the player the question is about secretly marks his real answer (20 s, up to 2 swaps), the other guesses from 4 options (15 s): right → moves, wrong → the move passes over; 60 new questions with options; the one-phone version is gone)
+
+/* ===================== "Meni qanchalar bilasan?" — game screen (beta, owner's mockup, adapted) ===================== */
+.tv2 { gap: 10px; }
+.tv2-head { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 6px; }
+.tv2-title { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; }
+.tv2-title img { width: 52px; height: auto; margin-bottom: -6px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
+.tv2-title strong { font-family: var(--wn-serif, Georgia, serif); font-size: clamp(1.2rem, 5.6vw, 1.55rem); line-height: 1.1; text-align: center; color: #ffe39a; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); white-space: nowrap; }
+.tv2-sub { align-self: center; margin: -2px 0 0; padding: 3px 14px; border-radius: 999px; font-size: 0.78rem; color: rgba(225, 236, 255, 0.9); background: rgba(10, 22, 56, 0.7); border: 1px solid rgba(170, 205, 255, 0.35); }
+.tv2-players { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.tv2-vs { font-family: var(--wn-serif, Georgia, serif); font-weight: 900; font-style: italic; font-size: 1.25rem; color: #ffd76a; text-shadow: 0 0 12px rgba(255, 190, 80, 0.7); }
+.tv2-pl { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 9px; border-radius: 18px; background: linear-gradient(180deg, rgba(30, 50, 110, 0.85), rgba(10, 20, 52, 0.9)); border: 1px solid rgba(170, 205, 255, 0.3); transition: box-shadow 0.25s, border-color 0.25s; }
+.tv2-pl.is-opp { flex-direction: row-reverse; text-align: right; }
+.tv2-pl.is-acting { border-color: #b79bff; box-shadow: 0 0 0 1px rgba(183, 155, 255, 0.6), 0 0 18px rgba(150, 110, 255, 0.45); }
+.tv2-ava { position: relative; flex: none; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, #ffd76a, #9b7bff); }
+.tv2-online { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid #0b1838; }
+.tv2-pl.is-opp .tv2-online { right: auto; left: -1px; }
+.tv2-pl-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tv2-pl.is-opp .tv2-pl-text { align-items: flex-end; }
+.tv2-pl-text b { font-size: 0.92rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tv2-pl-text small { font-size: 0.7rem; color: rgba(220, 230, 255, 0.7); white-space: nowrap; }
+.tv2-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; white-space: nowrap; color: rgba(220, 230, 255, 0.7); background: rgba(4, 10, 30, 0.55); }
+.tv2-chip.is-on { color: #fff; background: linear-gradient(180deg, #7b5cff, #4f35c9); }
+.tv2-chip em { font-style: normal; font-variant-numeric: tabular-nums; }
+.tv2-board { width: 100%; }
+.tv2-q { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 20px 12px 12px; border-radius: 22px; background: radial-gradient(120% 70% at 50% 0%, rgba(110, 150, 255, 0.22), transparent 70%), linear-gradient(180deg, rgba(24, 44, 104, 0.95), rgba(8, 18, 50, 0.97)); border: 1.5px solid rgba(170, 210, 255, 0.5); box-shadow: 0 0 24px rgba(110, 170, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.tv2-q::before { content: ''; position: absolute; left: 14px; right: 14px; top: -5px; height: 10px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #ffffff, #dbe8ff); opacity: 0.85; filter: blur(0.3px); }
+.tv2-q-badge { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 900; font-size: 1.2rem; color: #2a1a00; background: radial-gradient(circle at 35% 30%, #fff3b8, #f1b93a 60%, #b97a12); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(20, 30, 70, 0.9); }
+.tv2-q-who { margin: 0; text-align: center; font-size: 0.78rem; font-weight: 900; }
+.tv2-q.is-about-me .tv2-q-who { color: #fcd34d; }
+.tv2-q.is-about-opp .tv2-q-who { color: #86efac; }
+.tv2-q-text { margin: 0; text-align: center; font-family: var(--wn-serif, Georgia, serif); font-weight: 700; font-size: 1.15rem; line-height: 1.3; color: #fff; }
+.tv2-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tv2-opt { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px; border-radius: 14px; text-align: left; border: 1px solid rgba(170, 205, 255, 0.45); background: linear-gradient(180deg, rgba(36, 64, 140, 0.9), rgba(14, 28, 72, 0.95)); color: #fff; font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; }
+.tv2-opt:active:not(:disabled) { transform: scale(0.97); }
+.tv2-opt:disabled { cursor: default; }
+.tv2-opt-l { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 0.75rem; font-weight: 900; color: #c7d7ff; background: rgba(4, 10, 30, 0.6); }
+.tv2-opt-t { flex: 1; min-width: 0; line-height: 1.2; }
+.tv2-opt-i { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.95); color: #5b3fd6; }
+.tv2-opt.is-picked { border-color: #b79bff; background: linear-gradient(180deg, #6b4cf0, #3f28b0); box-shadow: 0 0 16px rgba(140, 100, 255, 0.55); }
+.tv2-opt.is-right { border-color: #4ade80; background: linear-gradient(180deg, #22a456, #13703a); }
+.tv2-opt.is-right .tv2-opt-i { color: #13703a; }
+.tv2-opt.is-wrong { border-color: #f87171; background: linear-gradient(180deg, #c93131, #8a1c1c); }
+.tv2-opt.is-wrong .tv2-opt-i { color: #8a1c1c; }
+.tv2-q-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tv2-q-foot small { font-size: 0.72rem; color: #fcd34d; }
+.tv2-q-status { margin: 0; text-align: center; font-weight: 800; font-size: 0.88rem; color: rgba(230, 238, 255, 0.95); }
+.tv2-q-status.is-big { padding: 10px 0 4px; font-size: 1.02rem; }
+.tv2-q.is-idle { padding-top: 18px; }
+.tv2-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; color: rgba(225, 236, 255, 0.9); background: rgba(10, 22, 56, 0.75); border: 1px solid rgba(170, 205, 255, 0.3); }
+.tv2-dots { display: flex; flex: 1; justify-content: center; gap: 5px; }
+.tv2-dots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(120, 140, 200, 0.35); }
+.tv2-dots i.ok { background: #22c55e; }
+.tv2-dots i.miss { background: #ef4444; }
+.tv2-dots i.mine { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+.tv2-dots i.now { background: transparent; box-shadow: 0 0 0 2px #b79bff; }
+.tv2-tk { display: inline-flex; align-items: center; gap: 4px; }
+
+/* compact pass: everything (board + 4 answers) fits one phone screen, the board stays full width */
+.tv2 { gap: 8px; }
+.tv2-title { flex-direction: row; justify-content: center; gap: 8px; }
+.tv2-title img { width: 40px; margin: 0; }
+.tv2-title > span { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.tv2-title strong { font-size: clamp(1.05rem, 4.9vw, 1.3rem); }
+.tv2-title small { font-size: 0.68rem; color: rgba(225, 236, 255, 0.75); white-space: nowrap; }
+.tv2-players { position: relative; grid-template-columns: 1fr 1fr; gap: 24px; }
+.tv2-vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; font-size: 1.1rem; }
+.tv2-pl { padding: 6px 8px; gap: 7px; }
+.tv2-pl-text { flex: 1; }
+.tv2-pl-text b { font-size: 0.86rem; }
+.tv2-pl-text small { font-size: 0.66rem; }
+.tv2-chip { max-width: 100%; overflow: hidden; font-size: 0.64rem; gap: 4px; padding: 2px 7px; }
+.tv2-q { margin-top: 14px; padding: 18px 10px 10px; gap: 6px; scroll-margin-bottom: 12px; }
+.tv2-q-text { font-size: 1.04rem; }
+.tv2-opt { min-height: 42px; padding: 6px 8px; font-size: 0.86rem; }
+.tv2-strip { padding: 6px 12px; }

@@ -1531,6 +1531,12 @@ export const en: Record<TKey, string> = {
   // beta: Event — Kim ko'proq biladi?
   'tv.title': "How well do you know me?",
   'tv.desc': "For couples and friends, online on two phones. The question is about your opponent: he secretly marks the real answer, you guess it. Right — you move; wrong — your move is lost 😂",
+  'tv.sub': "Special mode · Online with a friend",
+  'tv.cMarks': "🤫 Marks",
+  'tv.cGuesses': "🎯 Guesses",
+  'tv.cMoves': "♟ Moves",
+  'tv.cWaits': "Waiting",
+  'tv.qNo': "Question {n}",
   'tv.r1': "The player the question is about secretly marks his answer (20 seconds)",
   'tv.r2': "The other one guesses from 4 options (15 seconds). Right — he moves, wrong — the move passes over",
   'tv.r3': "Each player pays 5 tickets",

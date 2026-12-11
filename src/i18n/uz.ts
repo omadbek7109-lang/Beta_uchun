@@ -1529,6 +1529,12 @@ export const uz = {
   // beta: Event — Kim ko'proq biladi?
   'tv.title': "Meni qanchalar bilasan?",
   'tv.desc': "Juftliklar va do'stlar uchun, ikki telefonda onlayn. Savol raqibingiz haqida: u to'g'ri javobni yashirincha belgilaydi, siz topasiz. Topsangiz — yurasiz, topolmasangiz — navbatingiz kuyadi 😂",
+  'tv.sub': "Maxsus rejim · Do'st bilan onlayn",
+  'tv.cMarks': "🤫 Belgilaydi",
+  'tv.cGuesses': "🎯 Topadi",
+  'tv.cMoves': "♟ Yuradi",
+  'tv.cWaits': "Kutmoqda",
+  'tv.qNo': "Savol {n}",
   'tv.r1': "Savol o'zi haqida bo'lgan o'yinchi javobni yashirincha belgilaydi (20 soniya)",
   'tv.r2': "Ikkinchisi 4 ta variantdan topadi (15 soniya). Topsa — yuradi, topolmasa — navbat raqibga",
   'tv.r3': "Har bir o'yinchidan 5 tadan chipta olinadi",
