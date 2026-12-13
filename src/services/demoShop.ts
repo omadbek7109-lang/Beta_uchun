@@ -8,6 +8,7 @@
 import fixture from './fixtures/shopCatalog.ts';
 import { NY_ITEMS } from './newYear.ts';
 import { S2_ITEMS } from './passS2.ts';
+import { FAIR_ITEMS, fairOpen } from './fair.ts';
 import { demoWalletApply } from './demoWallet.ts';
 import { readJSON, writeJSON } from './localStore.ts';
 import { SbError } from './supabase.ts';
@@ -40,7 +41,7 @@ const F = fixture as unknown as {
 /** Profile frames need the server (they are tied to the public profile), so the beta shop leaves that tab out. */
 /** Same tabs as main DAMEO (no New Year tab); the NY / Season 02 items stay known so Pass rewards can grant them. */
 const CATEGORIES = F.catalog.categories.filter((c) => c.id !== 'frames');
-const ALL_ITEMS = [...NY_ITEMS, ...S2_ITEMS, ...F.catalog.items];
+const ALL_ITEMS = [...NY_ITEMS, ...S2_ITEMS, ...FAIR_ITEMS, ...F.catalog.items];
 const items = () => ALL_ITEMS;
 const find = (slug: string) => items().find((i) => i.slug === slug);
 const limitedBase = (slug: string) => [...F.stones, ...F.boards].find((s) => s.slug === slug && s.supply !== null);
@@ -74,6 +75,8 @@ export async function demoBuy(slug: string, key: string): Promise<{ ok: boolean;
   if (!item || item.retired) throw new SbError('item not on sale', 400);
   if (s.keys[key] === slug) return { ok: true, balance: demoWalletApply(0, 'purchase', 'shop', slug, null, `buy:${key}`), duplicate: true };
   if (item.is_free || s.owned[slug]) throw new SbError('already owned', 409);
+  // Winter Fair items: only while the fair is open (afterwards they are never sold again)
+  if (item.collection === 'fair' && !fairOpen()) throw new SbError('fair closed', 409);
   const lim = limitedBase(slug);
   let serial: number | null = null;
   if (lim) {

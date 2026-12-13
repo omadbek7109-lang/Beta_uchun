@@ -8,6 +8,7 @@
 import type { MatchSummary } from '../../types/models.ts';
 import { demoGrant, demoOwns, demoRevokePass } from '../demoShop.ts';
 import { NY_FRAMES } from '../newYear.ts';
+import { FAIR_FRAME_IDS } from '../fair.ts';
 import type { Slot } from '../skins.ts';
 import { demoBalance, demoWalletApply } from '../demoWallet.ts';
 import { loadLocal } from '../localProfile.ts';
@@ -161,7 +162,7 @@ export function demoSetAllOpen(on: boolean) {
 
 /** what is mine and still valid now */
 /** Beta test: the New Year avatar frames are owned by everyone (not stored, so a season reset never takes them). */
-const BETA_OWNED: Owned[] = [...NY_FRAMES.map((f) => ({ id: f.id, kind: 'frame' as const, season: 0, until: null })), { id: 'cb-ice', kind: 'combo', season: 0, until: null }];
+const BETA_OWNED: Owned[] = [...NY_FRAMES.filter((f) => !FAIR_FRAME_IDS.has(f.id)).map((f) => ({ id: f.id, kind: 'frame' as const, season: 0, until: null })), { id: 'cb-ice', kind: 'combo', season: 0, until: null }];
 const live = (s: State, now: number) => [
   ...s.owned.filter((o) => o.until === null || o.until > now),
   ...BETA_OWNED.filter((b) => !s.owned.some((o) => o.kind === b.kind && o.id === b.id)),
@@ -283,6 +284,15 @@ export function demoRevokeElite(now = Date.now()) {
     ss.elite = false;
     delete ss.eliteBy;
   });
+}
+
+/** Winter Fair: a bought frame is the player's for ever */
+export function demoGrantFrame(id: string): boolean {
+  const s = load();
+  if (s.owned.some((o) => o.kind === 'frame' && o.id === id)) return false;
+  s.owned.push({ id, kind: 'frame', season: 0, until: null });
+  save(s);
+  return true;
 }
 
 export function demoEquip(kind: CosmeticKind, id: string | null, now = Date.now()) {

@@ -10738,3 +10738,32 @@ html.theme-winter .pd-close { background: rgba(150, 175, 230, 0.16) !important; 
   .spw2-art, .spw2-glow, .spw2-lamp, .spw-snow i { animation: none; }
   .spw2-bar span { animation: none; }
 }
+
+/* ❄️ Qishki yarmarka (Winter Fair) — time-limited shop tab */
+.chip-tab-fair { background: linear-gradient(180deg, #e9f4ff, #9cc8ff); color: #0b2447; font-weight: 800; border-color: #cfe6ff; }
+.chip-tab-fair.chip-tab-on { background: linear-gradient(180deg, #ffe38a, #e9a923); color: #1b1405; border-color: #ffe9a8; }
+.fair { display: grid; gap: 12px; }
+.fair-hero { position: relative; overflow: hidden; padding: 16px; border-radius: 18px; color: #fff; text-align: center; background: radial-gradient(120% 90% at 50% 0%, rgba(140, 190, 255, 0.35), transparent 60%), linear-gradient(180deg, #16305e, #0b1838); border: 1px solid rgba(190, 220, 255, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+.fair-hero::before { content: '❄ ❅ ❆ ❄ ❅ ❆ ❄'; position: absolute; inset: 6px 0 auto; font-size: 0.8rem; letter-spacing: 1.4em; opacity: 0.25; pointer-events: none; }
+.fair-hero.is-off { filter: grayscale(0.6); }
+.fair-title { margin: 6px 0 4px; font-size: 1.3rem; font-weight: 900; }
+.fair-sub { margin: 0; font-size: 0.82rem; color: #d6e4ff; }
+.fair-timer { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; color: #1b1405; background: linear-gradient(180deg, #ffe38a, #e9a923); font-variant-numeric: tabular-nums; }
+.fair-timer b { font-weight: 900; }
+.fair-h { margin: 4px 2px 0; font-size: 1rem; font-weight: 800; }
+.fair-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.fair-card { display: grid; gap: 7px; align-content: start; padding: 10px; border-radius: 16px; background: var(--wn-glass, rgba(255, 255, 255, 0.06)); border: 1px solid var(--wn-edge, rgba(255, 255, 255, 0.14)); }
+.fair-card.fair-mythic { border-color: rgba(255, 215, 106, 0.7); box-shadow: 0 0 14px rgba(255, 200, 80, 0.18); }
+.fair-card.fair-legendary { border-color: rgba(180, 140, 255, 0.6); }
+.fair-card.fair-epic { border-color: rgba(120, 190, 255, 0.55); }
+.fair-card.is-closed { opacity: 0.55; }
+.fair-art { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 40%, rgba(150, 200, 255, 0.25), rgba(10, 20, 45, 0.6)); }
+.fair-art img { width: 100%; height: 100%; object-fit: contain; }
+.fair-art-frame img { width: 86%; height: 86%; }
+.fair-only { position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.62rem; font-weight: 900; color: #0b2447; background: #d9ecff; }
+.fair-name { margin: 0; font-size: 0.9rem; font-weight: 800; }
+.fair-mine { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: #86efac; }
+.fair-price { justify-self: start; }
+.fair-test { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; font-size: 0.75rem; border: 1px dashed rgba(255, 255, 255, 0.25); }
+.fair-confirm { display: grid; gap: 12px; text-align: center; }
+.fair-confirm .fair-art { width: 160px; justify-self: center; }
