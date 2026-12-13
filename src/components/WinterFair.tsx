@@ -5,7 +5,7 @@ import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { backendConfigured } from '../services/config.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
-import { countdown, FAIR_OFFERS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
+import { countdown, FAIR_ITEMS, FAIR_OFFERS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
 import { equipCosmetic, getPass, PASS_EVENT } from '../services/pass/index.ts';
 import { demoGrantFrame } from '../services/pass/demo.ts';
 import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
@@ -89,7 +89,12 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   };
   const wear = async (o: FairOffer) => {
     const off = worn(o);
-    if (o.kind === 'board') await equipItem('board', off ? null : o.id).catch(() => undefined);
+    if (o.kind === 'board') {
+      const ok = await equipItem('board', off ? null : o.id).then(() => true).catch(() => false);
+      const item = FAIR_ITEMS.find((i) => i.slug === o.id);
+      // games read the worn board from the cosmetics context: update it at once
+      if (ok) cos?.setEquipped('board', off || !item ? null : { slug: item.slug, style: item.style });
+    }
     else await equipCosmetic('frame', off ? null : o.id).catch(() => undefined);
     haptic('move');
     await onChanged();

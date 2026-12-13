@@ -51,6 +51,9 @@ export interface BoardStyle {
   /** ornamental frame from the artwork (`boards/<fr>.webp`, transparent centre) and where its opening is: [x0, y0, x1, y1] (0–1) */
   fr?: string;
   fi?: [number, number, number, number];
+  /** the whole 8×8 playing area as one picture (`boards/<gi>.webp`, straightened from the artwork): squares show it
+   * instead of tiles, so art that spans several squares (a whale under the ice) stays whole */
+  gi?: string;
 }
 export type FxKind = 'ripple' | 'sparkle' | 'fire' | 'lightning' | 'stardust' | 'trail' | 'royal';
 export interface EffectStyle {
@@ -245,6 +248,8 @@ function boardCss(scope: string, s: Partial<BoardStyle>): string {
   const dt = texUrl(s.dt);
   css += `.${scope} .sq-light{background-color:${light};background-image:${lt ?? squarePattern(oneOf(s.lp, SQ_PATTERNS, 'none'))};${lt ? 'background-size:cover;' : ''}}`;
   css += `.${scope} .sq-dark{background-color:${dark};background-image:${dt ?? squarePattern(oneOf(s.dp, SQ_PATTERNS, 'sheen'))};${dt ? 'background-size:cover;' : ''}}`;
+  const gi = texUrl(s.gi);
+  if (gi) css += `.${scope} .board{background:${dark} ${gi} 0 0/100% 100% no-repeat;}.${scope} .sq-light,.${scope} .sq-dark{background:transparent;}`;
   if (s.coord) css += `.${scope} .coord{color:${col(s.coord, '#ffffff')};opacity:.85;}`;
   css += frameCss(scope, s);
   return css;

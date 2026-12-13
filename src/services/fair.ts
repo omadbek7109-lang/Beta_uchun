@@ -2,11 +2,10 @@
  * ❄️ Qishki yarmarka (Winter Fair) — a time-limited shop: boards and avatar frames that can be bought ONLY while the
  * fair is open (3 days). After it closes they are never sold again; whoever bought one keeps it forever.
  *
- * BETA: everything runs on the device with TEST coins (demoShop / pass demo). The art is a placeholder (the beta's
- * New Year boards and frames) until the owner sends the fair's own pictures — swap `from` / `image` below.
+ * BETA: everything runs on the device with TEST coins (demoShop / pass demo). Art: the owner's 7 boards and 8 frames
+ * (public/boards/wf-*, public/pass/fr-wf-*).
  * Main DAMEO: the window and prices must live on the server (fair table + checks in shop_buy / frame_buy).
  */
-import { NY_ITEMS } from './newYear.ts';
 import { readJSON, writeJSON } from './localStore.ts';
 import type { ShopItem } from './shop.ts';
 
@@ -32,43 +31,50 @@ export interface FairOffer {
   rarity: 'rare' | 'epic' | 'legendary' | 'mythic';
 }
 
-/** boards: [placeholder art from, fair slug, name uz, name en, price, rarity] */
-const BOARDS: Array<[string, string, string, string, number, FairOffer['rarity']]> = [
-  ['ny-aurora-board', 'wf-aurora-board', 'Shimol Qiroli', 'King of the North', 6000, 'mythic'],
-  ['ny-castle-board', 'wf-castle-board', "Qor Qal'asi", 'Snow Castle', 4500, 'legendary'],
-  ['ny-crystal-board', 'wf-crystal-board', 'Muz Kristali', 'Ice Crystal', 3000, 'epic'],
+/** boards (the owner's artwork, cut by tools: frame + straightened 8×8 picture): [art, name uz, name en, price, rarity, light, dark, opening] */
+const BOARDS: Array<[string, string, string, number, FairOffer['rarity'], string, string, [number, number, number, number]]> = [
+  ["lion", "Muz Sher", "Ice Lion", 6000, "mythic", "#98c9f1", "#024284", [0.1536, 0.1585, 0.8477, 0.8604]],
+  ["whale", "Muz ostidagi Kit", "Whale Under Ice", 6000, "mythic", "#76b6e3", "#02447c", [0.121, 0.1073, 0.8819, 0.8892]],
+  ["aurora", "Shimoliy Toj", "Aurora Crown", 5500, "legendary", "#d1c7e5", "#280845", [0.1367, 0.1218, 0.865, 0.8607]],
+  ["gold", "Oltin Qish", "Golden Winter", 5000, "legendary", "#e1bf9d", "#282324", [0.1462, 0.152, 0.851, 0.8661]],
+  ["stars", "Yulduzli Tun", "Starry Night", 4500, "epic", "#96a5cc", "#0d1f56", [0.1218, 0.1069, 0.8805, 0.8715]],
+  ["snow", "Qor Parchasi", "Snowflake", 3500, "epic", "#c0d8f4", "#03428f", [0.1326, 0.1194, 0.8673, 0.8653]],
+  ["wood", "Qishki Kulba", "Winter Cabin", 3000, "rare", "#ab9780", "#381f17", [0.1439, 0.1411, 0.8574, 0.8366]],
 ];
-/** frames: [cosmetic id, art, name uz, name en, price, rarity] */
+/** frames: [cosmetic id, art, name uz, name en, price, rarity] (hole: pass/core FRAME_FIT / FRAME_MASK) */
 const FRAMES: Array<[string, string, string, string, number, FairOffer['rarity']]> = [
-  ['f-ny-royal', 'pass/frame-ny-royal.webp', 'Qirollik', 'Royal', 6000, 'mythic'],
-  ['f-ny-dragon', 'pass/frame-ny-dragon.webp', "Bo'ron", 'Blizzard', 5000, 'legendary'],
-  ['f-ny-aurora', 'pass/frame-ny-aurora.webp', 'Shimoliy Nur', 'Northern Lights', 3500, 'epic'],
+  ["f-wf-lion", "pass/fr-wf-lion.webp", "Muz Sher", "Ice Lion", 6000, "mythic"],
+  ["f-wf-phoenix", "pass/fr-wf-phoenix.webp", "Muz Feniks", "Ice Phoenix", 6000, "mythic"],
+  ["f-wf-dragon", "pass/fr-wf-dragon.webp", "Muz Ajdar", "Frost Dragon", 5500, "legendary"],
+  ["f-wf-royal", "pass/fr-wf-royal.webp", "Qirollik Qishi", "Royal Winter", 5500, "legendary"],
+  ["f-wf-wolves", "pass/fr-wf-wolves.webp", "Oy Bo'rilari", "Moon Wolves", 5000, "legendary"],
+  ["f-wf-butterfly", "pass/fr-wf-butterfly.webp", "Kristal Kapalaklar", "Crystal Butterflies", 4500, "epic"],
+  ["f-wf-icecrown", "pass/fr-wf-icecrown.webp", "Muz Toj", "Ice Crown", 4000, "epic"],
+  ["f-wf-santa", "pass/fr-wf-santa.webp", "Qorbobo Gulchambari", "Santa Wreath", 3000, "rare"],
 ];
 
 /** the fair boards as shop items (sold only through the fair tab: category 'fair') */
-export const FAIR_ITEMS: ShopItem[] = BOARDS.flatMap(([from, slug, uz, en, price, rarity]) => {
-  const src = NY_ITEMS.find((i) => i.slug === from);
-  if (!src) return [];
-  return [{
-    ...src,
-    slug,
-    category_id: 'fair',
-    collection: 'fair',
-    name_uz: uz,
-    name_en: en,
-    desc_uz: "❄️ Qishki yarmarka: faqat 3 kun sotiladi, keyin hech qachon qaytmaydi.",
-    desc_en: '❄️ Winter Fair: on sale for 3 days only, never again after that.',
-    rarity,
-    price,
-    final_price: price,
-    discount_percent: 0,
-    is_free: false,
-    is_default: false,
-    retired: false,
-    premium_only: false,
-    owned: false,
-  }];
-});
+export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, light, dark, fi]) => ({
+  slug: `wf-${art}-board`,
+  category_id: 'fair',
+  collection: 'fair',
+  slot: 'board',
+  name_uz: uz,
+  name_en: en,
+  desc_uz: "❄️ Qishki yarmarka: faqat 3 kun sotiladi, keyin hech qachon qaytmaydi.",
+  desc_en: '❄️ Winter Fair: on sale for 3 days only, never again after that.',
+  rarity,
+  image_url: `boards/wf-${art}.webp`,
+  style: { light, dark, edge: dark, edge2: light, hl: '#ffcf6b', coord: '#e2ecff', lt: `wf-${art}-l`, dt: `wf-${art}-d`, gi: `wf-${art}-g`, fr: `wf-${art}-frame`, fi },
+  price,
+  final_price: price,
+  discount_percent: 0,
+  is_free: false,
+  is_default: false,
+  retired: false,
+  premium_only: false,
+  owned: false,
+}) as ShopItem);
 
 export const FAIR_OFFERS: FairOffer[] = [
   ...FAIR_ITEMS.map((i) => ({ kind: 'board' as const, id: i.slug, name_uz: i.name_uz, name_en: i.name_en, price: i.final_price, image: i.image_url ?? '', rarity: i.rarity as FairOffer['rarity'] })),
