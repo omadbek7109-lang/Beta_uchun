@@ -259,17 +259,19 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
   useEffect(() => {
     if (!hasEyes) return;
     let off: number | undefined;
+    let left = 2; // two blinks after a move, then the board rests completely until the next one
     const stop = everyActive(() => {
       const l = eyeIds.current;
-      if (l.length === 0) return;
+      if (l.length === 0 || left-- <= 0) return;
       setBlink(l[Math.floor(Math.random() * l.length)]);
       off = window.setTimeout(() => setBlink(null), 420);
-    }, 3400);
+    }, 4200);
     return () => {
       stop();
       clearTimeout(off);
+      setBlink(null);
     };
-  }, [hasEyes]);
+  }, [hasEyes, lastMove]);
 
   // a quiet move that ended on the last row made a king (a king moving there looks the same: the previous cell decides)
   const cellBefore = useRef<{ key: string; crown: boolean }>({ key: '', crown: false });

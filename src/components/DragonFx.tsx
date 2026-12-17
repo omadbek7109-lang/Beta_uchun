@@ -85,7 +85,7 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
     const W = cu.offsetWidth; // layout size: not affected by the 3D tilt
     if (W < 40) return;
     const S = W / 9; // the canvas is the 8×8 board plus half a square on every side
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.4, window.devicePixelRatio || 1); // soft flames: more pixels only cost heat
     const ctxs = [cu, co].map((c) => {
       c.width = c.height = Math.round(W * dpr);
       const x = c.getContext('2d')!;
@@ -129,16 +129,16 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
         const f = FIRE[`${side}${kingNow(k) ? 'k' : ''}` as 'w'];
         const len = Math.hypot(b.x - a.x, b.y - a.y) / S;
         const boost = 1 + Math.min(3, k) * 0.18; // every further hop burns hotter
-        const m = Math.min(46, Math.round((10 + len * 9) * boost));
+        const m = Math.min(26, Math.round((7 + len * 5) * boost));
         for (let i = 0; i < m; i++) {
           const u = i / m;
           const e = ease(u);
-          ps.push({ x: a.x + (b.x - a.x) * e + rnd(-0.12, 0.12) * S, y: a.y + (b.y - a.y) * e + rnd(-0.08, 0.16) * S, vx: rnd(-0.25, 0.25) * S, vy: rnd(-0.9, -0.25) * S, born: t0(k) + u * SLIDE + 0.03, max: rnd(0.3, 0.52) * (kingNow(k) ? 1.25 : 1), r: rnd(0.2, 0.34) * S * boost, f });
+          ps.push({ x: a.x + (b.x - a.x) * e + rnd(-0.12, 0.12) * S, y: a.y + (b.y - a.y) * e + rnd(-0.08, 0.16) * S, vx: rnd(-0.25, 0.25) * S, vy: rnd(-0.9, -0.25) * S, born: t0(k) + u * SLIDE + 0.03, max: rnd(0.3, 0.52) * (kingNow(k) ? 1.25 : 1), r: rnd(0.24, 0.38) * S * boost, f });
           if (i % 3 === 0) ps.push({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, vx: rnd(-0.7, 0.7) * S, vy: rnd(-1.5, -0.5) * S, born: t0(k) + u * SLIDE + 0.05, max: rnd(0.35, 0.65), r: rnd(0.022, 0.045) * S, top: true, ember: true, f });
         }
         // landing: dust thrown outward
-        for (let i = 0; i < 12; i++) {
-          const g = (i / 12) * Math.PI * 2 + rnd(-0.2, 0.2);
+        for (let i = 0; i < 8; i++) {
+          const g = (i / 8) * Math.PI * 2 + rnd(-0.2, 0.2);
           ps.push({ x: b.x + Math.cos(g) * S * 0.32, y: b.y + Math.sin(g) * S * 0.32, vx: Math.cos(g) * S * rnd(0.8, 1.5), vy: Math.sin(g) * S * rnd(0.8, 1.5), born: t0(k) + SLIDE - 0.02, max: rnd(0.24, 0.4), r: rnd(0.07, 0.13) * S, f: [[214, 196, 170], [150, 128, 104], [90, 74, 60]] });
         }
       }
@@ -165,8 +165,15 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
     };
     let raf = 0;
     let start = 0;
+    let drawn = 0;
     const frame = (now: number) => {
       if (!start) start = now;
+      // ~30 pictures a second are enough for fire (also on 90 / 120 Hz phones, which would otherwise draw 3–4× more)
+      if (now - drawn < 24) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      drawn = now;
       const t = (now - start) / 1000;
       U.clearRect(0, 0, W, W);
       O.clearRect(0, 0, W, W);
@@ -179,10 +186,10 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
           const tail = ease((t - t0(k) - 0.16) / (kingNow(k) ? 0.46 : 0.34));
           if (t > t0(k) && head > tail + 0.01) {
             // scorched streak on the board: wide and dim, then a bright core, tapering to the tail
-            for (let i = 0; i < 12; i++) {
-              const q0 = tail + ((head - tail) * i) / 12;
-              const q1 = tail + ((head - tail) * (i + 1)) / 12;
-              const w = (i + 1) / 12;
+            for (let i = 0; i < 8; i++) {
+              const q0 = tail + ((head - tail) * i) / 8;
+              const q1 = tail + ((head - tail) * (i + 1)) / 8;
+              const w = (i + 1) / 8;
               U.lineCap = 'round';
               for (const [lw, c, al] of [[0.5, f[2], 0.22], [0.28, f[1], 0.5], [0.1, f[0], 0.85]] as Array<[number, C3, number]>) {
                 U.strokeStyle = rgba(c, al * w);
