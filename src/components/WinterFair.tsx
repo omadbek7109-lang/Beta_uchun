@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { LuCheck, LuClock, LuLock } from 'react-icons/lu';
+import { LuBot, LuBox, LuCheck, LuClock, LuLock } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { backendConfigured } from '../services/config.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
-import { countdown, FAIR_ITEMS, FAIR_OFFERS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
+import { navigate } from '../router.tsx';
+import { demoBuyStars } from '../services/demoShop.ts';
+import { countdown, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
 import { equipCosmetic, getPass, PASS_EVENT } from '../services/pass/index.ts';
 import { demoGrantFrame } from '../services/pass/demo.ts';
 import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
+import { FairStone3D } from './FairStone3D.tsx';
 import { CoinBadge } from './ShopParts.tsx';
 import { Modal } from './Modal.tsx';
 import { useToast } from './Toast.tsx';
@@ -18,14 +21,15 @@ import { useToast } from './Toast.tsx';
 interface Mine {
   owned: Set<string>; // `${kind}:${id}`
   board: string | null;
+  piece: string | null;
   frame: string | null;
 }
 async function loadMine(): Promise<Mine> {
   const [cat, pass] = await Promise.all([shopCatalog(), getPass().catch(() => null)]);
   const owned = new Set<string>();
-  for (const i of cat.items) if (i.collection === 'fair' && i.owned) owned.add(`board:${i.slug}`);
+  for (const i of cat.items) if (i.collection === 'fair' && i.owned) owned.add(`${i.slot}:${i.slug}`);
   for (const o of pass?.owned ?? []) if (o.kind === 'frame') owned.add(`frame:${o.id}`);
-  return { owned, board: cat.equipped?.board ?? null, frame: pass?.equipped?.frame ?? null };
+  return { owned, board: cat.equipped?.board ?? null, piece: cat.equipped?.piece ?? null, frame: pass?.equipped?.frame ?? null };
 }
 
 /** ❄️ Qishki yarmarka — the Shop tab: 3 days only, then the items are never sold again. */
@@ -37,6 +41,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   const [now, setNow] = useState(Date.now());
   const [mine, setMine] = useState<Mine | null>(null);
   const [pick, setPick] = useState<FairOffer | null>(null);
+  const [view, setView] = useState<FairOffer | null>(null);
   const [busy, setBusy] = useState(false);
   const [test, setTest] = useState<FairTest>(fairTest());
 
@@ -55,13 +60,17 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   const open = state === 'open';
   const name = (o: FairOffer) => (lang === 'uz' ? o.name_uz : o.name_en);
   const has = (o: FairOffer) => !!mine?.owned.has(`${o.kind}:${o.id}`);
-  const worn = (o: FairOffer) => (o.kind === 'board' ? mine?.board === o.id : mine?.frame === o.id);
+  const worn = (o: FairOffer) => mine?.[o.kind] === o.id;
 
   const buy = async (o: FairOffer) => {
     setBusy(true);
     try {
       if (fairState() !== 'open') throw new SbError('fair closed', 409);
-      if (o.kind === 'board') {
+      if (o.stars) {
+        // beta: no Stars are charged; main DAMEO: a Telegram Stars invoice, the server hands the item over
+        if (backendConfigured) throw new SbError('server needed', 501);
+        await demoBuyStars(o.id);
+      } else if (o.kind === 'board') {
         await shopBuy(o.id, newKey());
       } else {
         // beta: test coins on this device; main DAMEO: a server frame_buy that checks the fair window
@@ -89,11 +98,11 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   };
   const wear = async (o: FairOffer) => {
     const off = worn(o);
-    if (o.kind === 'board') {
-      const ok = await equipItem('board', off ? null : o.id).then(() => true).catch(() => false);
-      const item = FAIR_ITEMS.find((i) => i.slug === o.id);
-      // games read the worn board from the cosmetics context: update it at once
-      if (ok) cos?.setEquipped('board', off || !item ? null : { slug: item.slug, style: item.style });
+    if (o.kind !== 'frame') {
+      const ok = await equipItem(o.kind, off ? null : o.id).then(() => true).catch(() => false);
+      const item = [...FAIR_ITEMS, ...FAIR_PIECE_ITEMS].find((i) => i.slug === o.id);
+      // games read the worn skin from the cosmetics context: update it at once
+      if (ok) cos?.setEquipped(o.kind, off || !item ? null : { slug: item.slug, style: item.style });
     }
     else await equipCosmetic('frame', off ? null : o.id).catch(() => undefined);
     haptic('move');
@@ -121,12 +130,52 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
           </>
         ) : (
           <>
-            <CoinBadge value={o.price} className="fair-price" />
+            {o.stars ? <strong className="fair-stars">⭐ {o.stars}</strong> : <CoinBadge value={o.price} className="fair-price" />}
             <button className="btn btn-sm btn-block btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
               {open ? t('fair.buy') : <><LuLock /> {t('fair.closedTitle')}</>}
             </button>
           </>
         )}
+      </article>
+    );
+  };
+
+  const tryIt = (o: FairOffer) => navigate(`/game?mode=bot&level=easy&try=${o.id}`);
+  const pieceCard = (o: FairOffer) => {
+    const own = has(o);
+    return (
+      <article key={o.id} className={`fair-card fair-piece fair-${o.rarity} ${own ? 'is-mine' : ''}`}>
+        <button className="fair-art fair-art-piece" onClick={() => setView(o)} aria-label={t('fair.view')}>
+          <img src={o.image} alt="" />
+          {!own && <span className="fair-only">{t('fair.only')}</span>}
+          <span className="fair-3d">
+            <LuBox /> {t('fair.view')}
+          </span>
+        </button>
+        <div className="fair-piece-row">
+          <h3 className="fair-name">{name(o)}</h3>
+          {own ? (
+            <span className="fair-mine">
+              <LuCheck /> {t('fair.owned')}
+            </span>
+          ) : (
+            <strong className="fair-stars">⭐ {o.stars}</strong>
+          )}
+        </div>
+        <div className="fair-piece-row">
+          <button className="btn btn-sm btn-secondary" onClick={() => tryIt(o)}>
+            <LuBot /> {t('fair.try')}
+          </button>
+          {own ? (
+            <button className={`btn btn-sm ${worn(o) ? 'btn-secondary' : 'btn-primary'}`} onClick={() => void wear(o)}>
+              {worn(o) ? t('fair.worn') : t('fair.wear')}
+            </button>
+          ) : (
+            <button className="btn btn-sm btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
+              {open ? t('fair.buy') : <><LuLock /> {t('fair.testClosed')}</>}
+            </button>
+          )}
+        </div>
       </article>
     );
   };
@@ -144,11 +193,6 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
           </div>
         )}
       </div>
-
-      <h3 className="fair-h">{t('fair.boards')}</h3>
-      <div className="fair-grid">{boards.map(card)}</div>
-      <h3 className="fair-h">{t('fair.frames')}</h3>
-      <div className="fair-grid">{frames.map(card)}</div>
 
       {!backendConfigured && (
         <div className="fair-test">
@@ -168,15 +212,32 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
         </div>
       )}
 
+      <h3 className="fair-h">{t('fair.pieces')}</h3>
+      {FAIR_OFFERS.filter((o) => o.kind === 'piece').map(pieceCard)}
+      <h3 className="fair-h">{t('fair.boards')}</h3>
+      <div className="fair-grid">{boards.map(card)}</div>
+      <h3 className="fair-h">{t('fair.frames')}</h3>
+      <div className="fair-grid">{frames.map(card)}</div>
+
+      <Modal open={!!view} onClose={() => setView(null)} title={view ? name(view) : ''} wide>
+        {view && (
+          <FairStone3D slug={view.id}>
+            <button className="btn btn-primary btn-block" onClick={() => tryIt(view)}>
+              <LuBot /> {t('fair.try')}
+            </button>
+          </FairStone3D>
+        )}
+      </Modal>
       <Modal open={!!pick} onClose={() => !busy && setPick(null)} title={t('fair.title')}>
         {pick && (
           <div className="fair-confirm">
             <div className={`fair-art fair-art-${pick.kind}`}>
               <img src={pick.image} alt="" />
             </div>
-            <p>{t('fair.confirm', { name: name(pick), price: coins(pick.price) })}</p>
+            <p>{pick.stars ? t('fair.confirmStars', { name: name(pick), stars: pick.stars }) : t('fair.confirm', { name: name(pick), price: coins(pick.price) })}</p>
+            {!!pick.stars && !backendConfigured && <p className="muted small">{t('fair.betaStars')}</p>}
             <button className="btn btn-primary btn-block" disabled={busy} onClick={() => void buy(pick)}>
-              {t('fair.buy')} · {coins(pick.price)}
+              {t('fair.buy')} · {pick.stars ? `${pick.stars} ⭐` : coins(pick.price)}
             </button>
           </div>
         )}

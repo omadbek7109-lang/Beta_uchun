@@ -62,7 +62,7 @@ export function Shop() {
   // the Football tab shows the football collection (those sets also stay on the main pieces page)
   // default tab: the server's first category (Toshlar)
   // ❄️ Winter Fair: its tab comes first and opens by default while the fair is on (hidden once it is over)
-  const fairOn = fairState() !== 'closed' || picked === 'fair';
+  const fairOn = !backendConfigured || fairState() !== 'closed' || picked === 'fair'; // beta: always there, for testing
   const cat = picked ?? (fairState() === 'open' ? 'fair' : (data?.categories[0]?.id ?? 'stones'));
   // DAMEO Pass items (collection 'pass') are not sold: they only come from the Pass and live in the inventory
   const items = useMemo(() => (data?.items ?? []).filter((i) => i.collection !== 'pass' && (cat === 'football' ? i.collection === 'football' : i.category_id === cat)), [data, cat]);

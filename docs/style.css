@@ -10767,3 +10767,88 @@ html.theme-winter .pd-close { background: rgba(150, 175, 230, 0.16) !important; 
 .fair-test { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; font-size: 0.75rem; border: 1px dashed rgba(255, 255, 255, 0.25); }
 .fair-confirm { display: grid; gap: 12px; text-align: center; }
 .fair-confirm .fair-art { width: 160px; justify-self: center; }
+
+/* ================================================================ Winter Fair — "Ajdar ko'zi" living stones + 3D board
+ * Layers: iris + pupil, glint, eyelid, scales with the eye opening (components/EyeRig.tsx). Transforms only. */
+.eye-rig { position: absolute; inset: -6%; z-index: 2; pointer-events: none; }
+.eye-rig i { position: absolute; display: block; background: center / 100% 100% no-repeat; }
+.er-face { inset: 0; background-image: var(--f) !important; }
+.er-ball { background-image: var(--b) !important; transform: translate(calc(var(--gx, 0) * 8%), calc(var(--gy, 0) * 7%)); transition: transform 0.34s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.er-pupil { background-image: var(--p) !important; transform: translate(calc(var(--gx, 0) * 26%), calc(var(--gy, 0) * 4%)) scaleX(var(--pw, 1)); transition: transform 0.4s ease; }
+.er-glint { left: 58%; top: 33%; width: 15%; height: 6.5%; border-radius: 45% 60% 40% 50%; background: linear-gradient(90deg, #fff 62%, transparent 62% 72%, rgba(255, 255, 255, 0.9) 72%) !important; transform: rotate(34deg); opacity: 0.9; }
+.er-lid { background-image: var(--l) !important; transform: scaleY(0); transform-origin: 50% 0; }
+.er-blink .er-lid { animation: er-blink 0.38s ease-in-out; }
+@keyframes er-blink { 0%, 100% { transform: scaleY(0); } 40%, 58% { transform: scaleY(1); } }
+/* the side to move is alert: wide pupils; the other side waits with narrow ones */
+.eyes-turn-w .piece-w, .eyes-turn-b .piece-b { --pw: 1.5; }
+.eyes-turn-w .piece-b, .eyes-turn-b .piece-w { --pw: 0.8; }
+.piece.piece-selected.has-rig { --pw: 2; }
+.board-wrap .piece.has-rig .piece-disc { width: 86%; height: 86%; background: none; }
+.piece.has-rig .piece-disc > .p-gloss, .piece.has-rig .piece-disc > .pfx, .piece.has-rig .piece-disc::after { display: none; }
+.piece.has-rig .piece-edge { width: 86%; height: 94%; transform: translateY(4.55%); }
+.piece.has-rig.piece-king .piece-edge { height: 101%; transform: translateY(8%); }
+.piece.has-rig.piece-king::after { display: none; } /* the horns already say "king" */
+.piece.has-rig.piece-king .piece-edge { background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.24) 26%, rgba(255, 255, 255, 0.06) 50%, rgba(0, 0, 0, 0.55) 100%), linear-gradient(var(--edge-base), var(--edge-base)), #151c32; }
+/* a thin light rim keeps the dark stone apart from dark squares */
+.piece-b.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(206, 160, 255, 0.6); }
+.piece-w.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(255, 226, 160, 0.5); }
+.piece.has-rig::before { inset: -1%; }
+/* captured: the eye shuts first, then the stone breaks into scales */
+.piece-gone.has-rig .er-lid { animation: er-shut 0.17s ease-in forwards; }
+.piece-gone.has-rig .piece-disc { animation-delay: 0.17s; }
+.piece-gone.has-rig::after, .piece-gone.has-rig .shard { animation-delay: 0.2s; }
+@keyframes er-shut { to { transform: scaleY(1); } }
+/* crowned: the horns grow out of the stone and the iris flares */
+.piece-crowned.has-rig .er-face { animation: er-horns 0.9s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.piece-crowned.has-rig .er-ball { animation: er-flare 0.9s ease-out; }
+@keyframes er-horns { 0% { clip-path: circle(26% at 50% 62%); } 100% { clip-path: circle(80% at 50% 50%); } }
+@keyframes er-flare { 25% { filter: brightness(2.2); } 100% { filter: none; } }
+.board-wrap.stone-solo .piece.has-rig .piece-disc { width: 88%; height: 88%; }
+.st3d-face .piece.has-rig .piece-disc { width: 100%; height: 100%; }
+.st3d-face .piece.has-rig .eye-rig { inset: -6%; }
+html.calm .er-ball, html.calm .er-pupil { transition: none; }
+html.calm .er-blink .er-lid, html.calm .piece-crowned.has-rig .er-face, html.calm .piece-crowned.has-rig .er-ball { animation: none; }
+@media (prefers-reduced-motion: reduce) { .er-ball, .er-pupil { transition: none; } .er-blink .er-lid, .piece-crowned.has-rig .er-face, .piece-crowned.has-rig .er-ball { animation: none !important; } }
+.eye-rig.er-wm { --f: url("stones/eye-wm-face.webp"); --b: url("stones/eye-wm-ball.webp"); --p: url("stones/eye-wm-pupil.webp"); --l: url("stones/eye-wm-lid.webp"); }
+.eye-rig.er-wm .er-ball { left: 19.80%; top: 19.38%; width: 62.77%; height: 62.77%; }
+.eye-rig.er-wm .er-pupil { left: 40.57%; top: 15.79%; width: 18.86%; height: 68.43%; }
+.eye-rig.er-wm .er-lid { left: 23.87%; top: 28.61%; width: 56.82%; height: 45.83%; }
+.eye-rig.er-bm { --f: url("stones/eye-bm-face.webp"); --b: url("stones/eye-bm-ball.webp"); --p: url("stones/eye-bm-pupil.webp"); --l: url("stones/eye-bm-lid.webp"); }
+.eye-rig.er-bm .er-ball { left: 19.36%; top: 19.20%; width: 63.11%; height: 63.11%; }
+.eye-rig.er-bm .er-pupil { left: 40.48%; top: 16.42%; width: 19.04%; height: 67.17%; }
+.eye-rig.er-bm .er-lid { left: 23.88%; top: 28.55%; width: 56.24%; height: 45.23%; }
+.eye-rig.er-wk { --f: url("stones/eye-wk-face.webp"); --b: url("stones/eye-wk-ball.webp"); --p: url("stones/eye-wk-pupil.webp"); --l: url("stones/eye-wk-lid.webp"); }
+.eye-rig.er-wk .er-ball { left: 19.67%; top: 19.28%; width: 62.88%; height: 62.88%; }
+.eye-rig.er-wk .er-pupil { left: 40.62%; top: 15.52%; width: 18.76%; height: 68.97%; }
+.eye-rig.er-wk .er-lid { left: 24.17%; top: 28.32%; width: 55.64%; height: 46.08%; }
+.eye-rig.er-bk { --f: url("stones/eye-bk-face.webp"); --b: url("stones/eye-bk-ball.webp"); --p: url("stones/eye-bk-pupil.webp"); --l: url("stones/eye-bk-lid.webp"); }
+.eye-rig.er-bk .er-ball { left: 20.02%; top: 20.18%; width: 62.00%; height: 62.00%; }
+.eye-rig.er-bk .er-pupil { left: 40.37%; top: 15.52%; width: 19.27%; height: 68.97%; }
+.eye-rig.er-bk .er-lid { left: 24.46%; top: 28.94%; width: 54.86%; height: 45.43%; }
+/* 3D board: one transform on the whole board (clicks keep working); thickness is drawn toward the viewer (--rz turns it) */
+.board-wrap.b3d { --rx: 27deg; --rz: 0deg; position: relative; transform: perspective(1100px) rotateX(var(--rx)) rotateZ(var(--rz)); transform-origin: 50% 55%; transition: transform 0.35s ease; }
+.board-wrap.b3d::before { --s: sin(var(--rz)); --c: cos(var(--rz)); content: ''; position: absolute; inset: 4% 6.5%; z-index: -1; border-radius: 22px; background: #1c140c;
+  box-shadow: calc(var(--s) * 7px) calc(var(--c) * 7px) 0 5px #8a6427, calc(var(--s) * 13px) calc(var(--c) * 13px) 0 5px #6d4c1b, calc(var(--s) * 19px) calc(var(--c) * 19px) 0 5px #543a14, calc(var(--s) * 24px) calc(var(--c) * 24px) 0 5px #3a280e, calc(var(--s) * 40px) calc(var(--c) * 44px) 30px 4px rgba(0, 0, 0, 0.55); }
+.board-wrap.b3d .board { position: relative; z-index: 5; overflow: visible; background-clip: padding-box; } /* front-row stones stand in front of the frame */
+.b3d .piece-edge { transform: rotate(calc(var(--rz) * -1)) translateY(8.5%); }
+.b3d .piece .piece-edge { height: 100%; }
+.b3d .piece.has-rig .piece-edge { height: 104%; transform: rotate(calc(var(--rz) * -1)) translateY(8.6%); }
+.b3d .piece.has-rig.piece-king .piece-edge { height: 114%; transform: rotate(calc(var(--rz) * -1)) translateY(12.6%); }
+.game-main > .board-wrap.b3d { margin-block: -2.5% 1%; }
+.fair-liked { display: grid; gap: 8px; width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(255, 215, 106, 0.5); background: rgba(255, 200, 80, 0.08); }
+.fair-liked p { margin: 0; font-weight: 700; }
+
+.fs3d { display: grid; gap: 12px; }
+.fs3d-stage { min-height: 320px; overflow: hidden; padding: 12px 8px 26px; position: relative; }
+.fs3d-board { width: min(100%, 440px); touch-action: none; cursor: grab; }
+.fs3d-board .board-wrap { width: 84%; margin-inline: auto; min-width: 0; }
+.fs3d-board .board-wrap.b3d { --rx: inherit; --rz: inherit; transition: none; }
+.fs3d-hint { position: absolute; inset: auto 0 8px; text-align: center; font-size: 0.72rem; opacity: 0.6; }
+.fair-card.fair-piece { gap: 10px; }
+button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: inherit; }
+.fair-art.fair-art-piece { aspect-ratio: 16 / 9; }
+.fair-art.fair-art-piece img { object-fit: cover; }
+.fair-3d { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: #fff; background: rgba(8, 14, 34, 0.78); }
+.fair-piece-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fair-piece-row .btn { flex: 1 1 130px; }
+.fair-stars { font-size: 1rem; color: #ffd76a; }

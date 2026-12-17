@@ -19,14 +19,17 @@ export const FAIR = {
   end: tashkent(2026, 12, 16), // 3 days
 };
 
-export type FairKind = 'board' | 'frame';
+export type FairKind = 'board' | 'frame' | 'piece';
 export interface FairOffer {
   kind: FairKind;
   /** board: shop slug · frame: cosmetic id */
   id: string;
   name_uz: string;
   name_en: string;
+  /** DAMEO Coins (0 when the item is sold for Telegram Stars) */
   price: number;
+  /** price in Telegram Stars */
+  stars?: number;
   image: string;
   rarity: 'rare' | 'epic' | 'legendary' | 'mythic';
 }
@@ -53,6 +56,47 @@ const FRAMES: Array<[string, string, string, string, number, FairOffer['rarity']
   ["f-wf-santa", "pass/fr-wf-santa.webp", "Qorbobo Gulchambari", "Santa Wreath", 3000, "rare"],
 ];
 
+/** 3D stones sold for Telegram Stars (art: public/stones/eye-*, drawn in layers by components/EyeRig.tsx) */
+const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: number; rarity: FairOffer['rarity']; image: string; style: unknown; board: string }> = [
+  {
+    slug: 'wf-eye-stones',
+    name_uz: "Ajdar ko'zi",
+    name_en: 'Dragon Eye',
+    stars: 50,
+    rarity: 'mythic',
+    image: 'stones/wf-eye-card.webp',
+    style: {
+      w: { c1: '#fff4e0', c2: '#e3c9a8', c3: '#b8741a', ring: '#c98a2b', tex: 'st-eye-w', mat: 'eyegold' },
+      b: { c1: '#7d5aa0', c2: '#2a1b3a', c3: '#150c20', ring: '#4a2f66', tex: 'st-eye-b', mat: 'eyeviolet' },
+    },
+    board: 'wf-gold-board', // the board it is shown and tried on
+  },
+];
+export const FAIR_PIECE_ITEMS: ShopItem[] = PIECES.map((p) => ({
+  slug: p.slug,
+  category_id: 'fair',
+  collection: 'fair',
+  slot: 'piece',
+  name_uz: p.name_uz,
+  name_en: p.name_en,
+  desc_uz: "Tirik ko'zlar: yurilgan donaga qaraydi, navbatda qorachig'i kengayadi, urilganda yumiladi.",
+  desc_en: 'Living eyes: they follow the moved stone, widen on their turn and close when captured.',
+  rarity: p.rarity,
+  image_url: p.image,
+  style: p.style,
+  price: 0,
+  final_price: 0,
+  discount_percent: 0,
+  is_free: false,
+  is_default: false,
+  retired: false,
+  premium_only: false,
+  owned: false,
+}) as unknown as ShopItem);
+/** what a fair stone set costs in Stars (undefined = not a Stars item) */
+export const fairStars = (slug: string) => PIECES.find((p) => p.slug === slug)?.stars;
+export const fairTryBoard = (slug: string) => PIECES.find((p) => p.slug === slug)?.board ?? null;
+
 /** the fair boards as shop items (sold only through the fair tab: category 'fair') */
 export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, light, dark, fi]) => ({
   slug: `wf-${art}-board`,
@@ -77,6 +121,7 @@ export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, l
 }) as ShopItem);
 
 export const FAIR_OFFERS: FairOffer[] = [
+  ...PIECES.map((p) => ({ kind: 'piece' as const, id: p.slug, name_uz: p.name_uz, name_en: p.name_en, price: 0, stars: p.stars, image: p.image, rarity: p.rarity })),
   ...FAIR_ITEMS.map((i) => ({ kind: 'board' as const, id: i.slug, name_uz: i.name_uz, name_en: i.name_en, price: i.final_price, image: i.image_url ?? '', rarity: i.rarity as FairOffer['rarity'] })),
   ...FRAMES.map(([id, image, name_uz, name_en, price, rarity]) => ({ kind: 'frame' as const, id, name_uz, name_en, price, image, rarity })),
 ];
