@@ -37,7 +37,7 @@ export function FairStone3D({ slug, children }: { slug: string; children?: React
       board[i] = c;
       ids[i] = i;
     }
-    let last: { from: number; to: number } | null = null;
+    let last: { from: number; to: number; path: number[] } | null = null;
     for (let k = 0; k <= step; k++) {
       const m = STEPS[k].mv;
       if (!m) continue;
@@ -50,7 +50,7 @@ export function FairStone3D({ slug, children }: { slug: string; children?: React
         board[cap] = 0 as Cell;
         ids[cap] = -1;
       }
-      last = { from, to };
+      last = { from, to, path: [to] };
     }
     return { board, ids, last, sel: STEPS[step].sel ?? null };
   }, [step]);

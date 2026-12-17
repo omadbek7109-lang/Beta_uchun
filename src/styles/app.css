@@ -10793,6 +10793,14 @@ html.theme-winter .pd-close { background: rgba(150, 175, 230, 0.16) !important; 
 .piece-b.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(206, 160, 255, 0.6); }
 .piece-w.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(255, 226, 160, 0.5); }
 .piece.has-rig::before { inset: -1%; }
+/* won: every eye looks straight at the player, pupils wide */
+.eyes-stare .piece { --pw: 1.9; }
+/* move effects (components/DragonFx.tsx): the board plus half a square around it, under and over the stones */
+.dfx { position: absolute; left: -6.25%; top: -6.25%; width: 112.5%; height: 112.5%; pointer-events: none; }
+.dfx-under { z-index: 1; }
+.dfx-over { z-index: 6; }
+.has-rig .crown-burst { display: none; } /* the ring of fire replaces the golden rays */
+html.calm .dfx { display: none; }
 /* kings: the eye turns red (art: eye-*k-*) and glows */
 .board-wrap .piece.piece-king.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(255, 120, 90, 0.75), 0 0 12px 2px rgba(255, 40, 20, 0.6); }
 /* captured: the eye shuts first, then the stone breaks into scales */

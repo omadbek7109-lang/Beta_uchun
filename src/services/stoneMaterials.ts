@@ -105,14 +105,14 @@ export const MATERIALS: Record<StoneMat, Mat> = {
     c: '#ffb52e',
     c2: '#b8741a',
     idle: ['display:none;'],
-    trail: 'linear-gradient(90deg,transparent,rgba(255,160,30,0) 8%,rgba(255,160,30,.8) 65%,#ffe9a8)',
+    trail: 'none', // components/DragonFx.tsx draws it
     shard: 'background:linear-gradient(140deg,#fff4e0,#e3c9a8 55%,#b8741a);clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);',
   },
   eyeviolet: {
     c: '#b54bff',
     c2: '#2a1440',
     idle: ['display:none;'],
-    trail: 'linear-gradient(90deg,transparent,rgba(170,60,255,0) 8%,rgba(170,60,255,.8) 65%,#f0c8ff)',
+    trail: 'none',
     shard: 'background:linear-gradient(140deg,#c58bff,#3b2352 45%,#120a1c);clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);',
   },
 };

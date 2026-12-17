@@ -801,6 +801,7 @@ function GameScreen({ g, kind, humanColor, top, bottom, canRestart, canUndo, can
             fx={skin?.fx}
             combo={combo}
             tilt={tilt}
+            stare={g.game.result.status === 'won' && (kind === 'local' || g.game.result.winner === humanColor)}
           />
           {bar(bottom, g.game.turn === bottom.color, bottom.color === 'w' ? counts.w : counts.b)}
           <p className={`msg-line ${g.message?.tone === 'error' ? 'msg-error' : ''}`} role="status" aria-live="polite" key={g.message?.n ?? 0}>
