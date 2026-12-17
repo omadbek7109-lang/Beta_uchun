@@ -64,7 +64,7 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
     name_en: 'Dragon Eye',
     stars: 50,
     rarity: 'mythic',
-    image: 'stones/wf-eye-card.webp',
+    image: 'stones/wf-eye-card2.webp',
     style: {
       w: { c1: '#fff4e0', c2: '#e3c9a8', c3: '#b8741a', ring: '#c98a2b', tex: 'st-eye-w', mat: 'eyegold' },
       b: { c1: '#7d5aa0', c2: '#2a1b3a', c3: '#150c20', ring: '#4a2f66', tex: 'st-eye-b', mat: 'eyeviolet' },
@@ -109,7 +109,7 @@ export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, l
   desc_en: '❄️ Winter Fair: on sale for 3 days only, never again after that.',
   rarity,
   image_url: `boards/wf-${art}.webp`,
-  style: { light, dark, edge: dark, edge2: light, hl: '#ffcf6b', coord: '#e2ecff', lt: `wf-${art}-l`, dt: `wf-${art}-d`, gi: `wf-${art}-g`, fr: `wf-${art}-frame`, fi },
+  style: { light, dark, edge: dark, edge2: light, hl: '#ffcf6b', coord: '#e2ecff', lt: `wf-${art}-l`, dt: `wf-${art}-d`, gi: `wf-${art}-g`, fr: `wf-${art}-cut`, ba: `wf-${art}-base`, fi },
   price,
   final_price: price,
   discount_percent: 0,

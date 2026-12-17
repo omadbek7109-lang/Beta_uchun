@@ -10793,6 +10793,8 @@ html.theme-winter .pd-close { background: rgba(150, 175, 230, 0.16) !important; 
 .piece-b.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(206, 160, 255, 0.6); }
 .piece-w.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(255, 226, 160, 0.5); }
 .piece.has-rig::before { inset: -1%; }
+/* kings: the eye turns red (art: eye-*k-*) and glows */
+.board-wrap .piece.piece-king.has-rig .piece-disc { box-shadow: 0 0 0 1px rgba(255, 120, 90, 0.75), 0 0 12px 2px rgba(255, 40, 20, 0.6); }
 /* captured: the eye shuts first, then the stone breaks into scales */
 .piece-gone.has-rig .er-lid { animation: er-shut 0.17s ease-in forwards; }
 .piece-gone.has-rig .piece-disc { animation-delay: 0.17s; }
@@ -10817,11 +10819,11 @@ html.calm .er-blink .er-lid, html.calm .piece-crowned.has-rig .er-face, html.cal
 .eye-rig.er-bm .er-ball { left: 19.36%; top: 19.20%; width: 63.11%; height: 63.11%; }
 .eye-rig.er-bm .er-pupil { left: 40.48%; top: 16.42%; width: 19.04%; height: 67.17%; }
 .eye-rig.er-bm .er-lid { left: 23.88%; top: 28.55%; width: 56.24%; height: 45.23%; }
-.eye-rig.er-wk { --f: url("stones/eye-wk-face.webp"); --b: url("stones/eye-wk-ball.webp"); --p: url("stones/eye-wk-pupil.webp"); --l: url("stones/eye-wk-lid.webp"); }
+.eye-rig.er-wk { --f: url("stones/eye-wk2-face.webp"); --b: url("stones/eye-wk2-ball.webp"); --p: url("stones/eye-wk2-pupil.webp"); --l: url("stones/eye-wk2-lid.webp"); }
 .eye-rig.er-wk .er-ball { left: 19.67%; top: 19.28%; width: 62.88%; height: 62.88%; }
 .eye-rig.er-wk .er-pupil { left: 40.62%; top: 15.52%; width: 18.76%; height: 68.97%; }
 .eye-rig.er-wk .er-lid { left: 24.17%; top: 28.32%; width: 55.64%; height: 46.08%; }
-.eye-rig.er-bk { --f: url("stones/eye-bk-face.webp"); --b: url("stones/eye-bk-ball.webp"); --p: url("stones/eye-bk-pupil.webp"); --l: url("stones/eye-bk-lid.webp"); }
+.eye-rig.er-bk { --f: url("stones/eye-bk2-face.webp"); --b: url("stones/eye-bk2-ball.webp"); --p: url("stones/eye-bk2-pupil.webp"); --l: url("stones/eye-bk2-lid.webp"); }
 .eye-rig.er-bk .er-ball { left: 20.02%; top: 20.18%; width: 62.00%; height: 62.00%; }
 .eye-rig.er-bk .er-pupil { left: 40.37%; top: 15.52%; width: 19.27%; height: 68.97%; }
 .eye-rig.er-bk .er-lid { left: 24.46%; top: 28.94%; width: 54.86%; height: 45.43%; }
