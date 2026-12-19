@@ -19,6 +19,12 @@ import { FairStone3D } from './FairStone3D.tsx';
 import { Modal } from './Modal.tsx';
 import { useToast } from './Toast.tsx';
 
+/** the fair window's tiles open a section: /shop?cat=fair&tab=board */
+function askedTab(): FairKind | null {
+  const v = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab');
+  return v === 'piece' || v === 'board' || v === 'frame' ? v : null;
+}
+
 /** both prices of an item: Stars first, coins as the dearer way */
 function FairPrice({ o }: { o: FairOffer }) {
   return (
@@ -53,10 +59,15 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   const [mine, setMine] = useState<Mine | null>(null);
   const [pick, setPick] = useState<FairOffer | null>(null);
   const [view, setView] = useState<FairOffer | null>(null);
-  const [tab, setTab] = useState<FairKind>('piece');
+  const [tab, setTab] = useState<FairKind>(() => askedTab() ?? 'piece');
   const [busy, setBusy] = useState(false);
   const [test, setTest] = useState<FairTest>(fairTest());
 
+  useEffect(() => {
+    const on = () => askedTab() && setTab(askedTab()!);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
@@ -199,15 +210,17 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   return (
     <section className="fair" aria-label={t('fair.title')}>
       <div className={`fair-hero ${state === 'closed' ? 'is-off' : ''}`}>
-        <img className="fair-hero-art" src="promo/fair-cover.webp" alt="" />
+        <img className="fair-hero-art" src="promo/fair-scene.webp" alt="" />
+        {state !== 'closed' && <img className="fair-hero-title" src="promo/fair-title.webp" alt={t('fair.title')} />}
         <div className="fair-hero-txt">
-          <h2 className="fair-title">{state === 'closed' ? t('fair.closedTitle') : t('fair.title')}</h2>
-          <p className="fair-sub">{state === 'closed' ? t('fair.closedSub') : t('fair.sub')}</p>
+          {state === 'closed' && <h2 className="fair-title">{t('fair.closedTitle')}</h2>}
+          {state === 'closed' && <p className="fair-sub">{t('fair.closedSub')}</p>}
           {state !== 'closed' && (
             <div className="fair-timer" role="timer">
               <LuClock aria-hidden="true" /> {open ? t('fair.endsIn') : t('fair.startsIn')} <b>{countdown((open ? fairEndsAt(now) : FAIR.start) - now, t('fair.day'))}</b>
             </div>
           )}
+          {state !== 'closed' && <p className="fair-sub">{t('fair.heroSub')}</p>}
         </div>
       </div>
 
