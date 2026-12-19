@@ -8,7 +8,7 @@
 import type { CSSProperties } from 'react';
 
 export type RigKind = 'eye' | 'candle' | 'snow';
-const KINDS: Record<string, RigKind> = { 'wf-eye-stones': 'eye', 'wf-candle-stones': 'candle', 'wf-snow-stones': 'snow' };
+const KINDS: Record<string, RigKind> = { 'wf-eye-stones': 'eye', 'wf-snow-stones': 'snow' };
 export const rigOf = (slug: string): RigKind | null => KINDS[slug] ?? null;
 const SIDE = Object.entries(KINDS).map(([slug, kind]) => ({ kind, w: new RegExp(`(^| )sk-(p|pw)-${slug}( |$)`), b: new RegExp(`(^| )sk-(p|pb)-${slug}( |$)`) }));
 /** which sides of a board with these skin classes are living stones, and of what kind */

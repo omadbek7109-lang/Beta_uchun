@@ -74,21 +74,6 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
     desc_en: 'Living eyes: they follow the moved stone, widen on their turn and close when captured.',
   },
   {
-    slug: 'wf-candle-stones',
-    name_uz: 'Muz nilufardagi sham',
-    name_en: 'Candle in Ice Lotus',
-    stars: 35,
-    rarity: 'legendary',
-    image: 'stones/wf-candle-card2.webp',
-    style: {
-      w: { c1: '#f3ddb0', c2: '#d9a441', c3: '#8a5a14', ring: '#c98a2b', tex: 'st-candle-w', mat: 'candlegold' },
-      b: { c1: '#3a62b8', c2: '#16307a', c3: '#0b1a44', ring: '#3f7bff', tex: 'st-candle-b', mat: 'candleblue' },
-    },
-    board: 'wf-aurora-board',
-    desc_uz: "Alangasi yurilgan tomonga egiladi, urilganda o'chib tutaydi, damkada katta yonadi.",
-    desc_en: 'The flame leans to the moved stone, goes out in smoke when captured and burns tall on a king.',
-  },
-  {
     slug: 'wf-snow-stones',
     name_uz: 'Qorbolalar',
     name_en: 'Snowmen',
