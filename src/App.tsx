@@ -4,6 +4,7 @@ import { useAuth } from './auth/AuthProvider.tsx';
 import { Header, BottomNav } from './components/Header.tsx';
 import { SplashLoader } from './components/States.tsx';
 import { ChallengeInbox } from './components/Lobby.tsx';
+import { FairCover } from './components/FairCover.tsx';
 import { ResumeGame } from './components/ResumeGame.tsx';
 import { useI18n } from './i18n/index.tsx';
 import { Friends } from './pages/Friends.tsx';
@@ -191,6 +192,7 @@ export function App() {
         <span>© DAMEO · {t('brand.tagline')}</span>
         <span className="muted">{t('footer.free')}</span>
       </footer>
+      <FairCover home={top === ''} />
       <ChallengeInbox />
       {!route.path.startsWith('/game') && !route.path.startsWith('/chat') && !route.path.startsWith('/event/') && <BottomNav />}
     </div>

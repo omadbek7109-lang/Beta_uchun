@@ -84,7 +84,7 @@ export function Shop() {
           <h1 className="h1">
             <LuShoppingBag /> {t('shop.title')}
           </h1>
-          <p className="muted">{t('shop.sub')}</p>
+          {cat !== 'fair' && <p className="muted">{t('shop.sub')}</p>}
         </div>
         {signedIn && (
           <div className="shop-wallet">
@@ -96,7 +96,7 @@ export function Shop() {
         )}
       </div>
 
-      {!backendConfigured && <p className="beta-note">{t('shop.betaNote')}</p>}
+      {!backendConfigured && cat !== 'fair' && <p className="beta-note">{t('shop.betaNote')}</p>}
 
       <div className="chip-tabs" role="tablist" aria-label={t('shop.categories')}>
         {fairOn && (

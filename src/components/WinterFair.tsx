@@ -7,12 +7,13 @@ import { backendConfigured } from '../services/config.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
 import { navigate } from '../router.tsx';
 import { demoBuyStars } from '../services/demoShop.ts';
-import { countdown, FAIR, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, fairTryBoard, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
+import { countdown, FAIR, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, fairTryBoard, setFairTest, type FairKind, type FairOffer, type FairTest } from '../services/fair.ts';
 import { equipCosmetic, getPass, PASS_EVENT } from '../services/pass/index.ts';
 import { demoGrantFrame } from '../services/pass/demo.ts';
 import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
+import { FAIR_COVER_EVENT } from './FairCover.tsx';
 import { FairFrame3D } from './FairFrame3D.tsx';
 import { FairStone3D } from './FairStone3D.tsx';
 import { Modal } from './Modal.tsx';
@@ -52,6 +53,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   const [mine, setMine] = useState<Mine | null>(null);
   const [pick, setPick] = useState<FairOffer | null>(null);
   const [view, setView] = useState<FairOffer | null>(null);
+  const [tab, setTab] = useState<FairKind>('piece');
   const [busy, setBusy] = useState(false);
   const [test, setTest] = useState<FairTest>(fairTest());
 
@@ -121,111 +123,112 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
     refresh();
   };
 
-  const card = (o: FairOffer) => {
-    const own = has(o);
-    return (
-      <article key={`${o.kind}:${o.id}`} className={`fair-card fair-${o.rarity} ${own ? 'is-mine' : ''} ${!open && !own ? 'is-closed' : ''}`}>
-        {o.kind === 'frame' ? (
-          <button className="fair-art fair-art-frame" onClick={() => setView(o)} aria-label={`${name(o)}: ${t('fair.view')}`}>
-            <img src={o.image} alt="" loading="lazy" />
-            {!own && <span className="fair-only">{t('fair.only')}</span>}
-            <span className="fair-3d">
-              <LuBox /> 3D
-            </span>
-          </button>
-        ) : (
-          <div className={`fair-art fair-art-${o.kind}`}>
-            <img src={o.image} alt="" loading="lazy" />
-            {!own && <span className="fair-only">{t('fair.only')}</span>}
-          </div>
+  const lockLabel = state === 'soon' ? t('fair.soonBtn') : t('fair.testClosed');
+  const buyBtn = (o: FairOffer) => (
+    <button className="btn btn-sm btn-block btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
+      {open ? t('fair.buy') : <><LuLock /> {lockLabel}</>}
+    </button>
+  );
+  const wearBtn = (o: FairOffer) => (
+    <button className={`btn btn-sm btn-block ${worn(o) ? 'btn-secondary' : 'btn-primary'}`} onClick={() => void wear(o)}>
+      {worn(o) ? t('fair.worn') : t('fair.wear')}
+    </button>
+  );
+  const mineTag = (
+    <span className="fair-mine">
+      <LuCheck /> {t('fair.owned')}
+    </span>
+  );
+  const dim = (o: FairOffer) => (state === 'closed' && !has(o) ? 'is-closed' : '');
+
+  /** boards and frames: every one costs the same, so the price stands once above the grid */
+  const card = (o: FairOffer) => (
+    <article key={`${o.kind}:${o.id}`} className={`fair-card fair-${o.rarity} ${dim(o)}`}>
+      <button className={`fair-art fair-art-${o.kind}`} onClick={() => setView(o)} aria-label={`${name(o)}: ${t('fair.view')}`}>
+        <img src={o.image} alt="" loading="lazy" />
+        {o.kind === 'frame' && (
+          <span className="fair-3d">
+            <LuBox /> 3D
+          </span>
         )}
+      </button>
+      <div className="fair-info">
         <h3 className="fair-name">{name(o)}</h3>
-        {own ? (
-          <>
-            <span className="fair-mine">
-              <LuCheck /> {t('fair.owned')}
-            </span>
-            <button className={`btn btn-sm btn-block ${worn(o) ? 'btn-secondary' : 'btn-primary'}`} onClick={() => void wear(o)}>
-              {worn(o) ? t('fair.worn') : t('fair.wear')}
-            </button>
-          </>
-        ) : (
-          <>
-            <FairPrice o={o} />
-            <button className="btn btn-sm btn-block btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
-              {open ? t('fair.buy') : <><LuLock /> {t('fair.testClosed')}</>}
-            </button>
-          </>
-        )}
-      </article>
-    );
-  };
+        {has(o) ? mineTag : null}
+        {has(o) ? wearBtn(o) : buyBtn(o)}
+      </div>
+    </article>
+  );
 
   const setBoard = (o: FairOffer) => (o.kind === 'piece' ? FAIR_OFFERS.find((b) => b.kind === 'board' && b.id === fairTryBoard(o.id)) : undefined);
   const tryIt = (o: FairOffer) => navigate(`/game?mode=bot&level=easy&try=${o.id}`);
   const pieceCard = (o: FairOffer) => {
-    const own = has(o);
+    const board = setBoard(o);
     return (
-      <article key={o.id} className={`fair-card fair-piece fair-${o.rarity} ${own ? 'is-mine' : ''}`}>
+      <article key={o.id} className={`fair-card fair-piece fair-${o.rarity} ${dim(o)}`}>
         <button className="fair-art fair-art-piece" onClick={() => setView(o)} aria-label={t('fair.view')}>
           <img src={o.image} alt="" />
-          {!own && <span className="fair-only">{t('fair.only')}</span>}
           <span className="fair-3d">
             <LuBox /> {t('fair.view')}
           </span>
         </button>
-        <div className="fair-piece-row">
-          <h3 className="fair-name">{name(o)}</h3>
-          {own ? (
-            <span className="fair-mine">
-              <LuCheck /> {t('fair.owned')}
-            </span>
-          ) : (
-            <FairPrice o={o} />
-          )}
-        </div>
-        {!own && setBoard(o) && (
-          <div className="fair-set">
-            <img src={setBoard(o)!.image} alt="" />
-            <span>{t('fair.withBoard', { name: name(setBoard(o)!) })}</span>
+        <div className="fair-set">
+          {board && <img src={board.image} alt="" />}
+          <div className="fair-set-txt">
+            <h3 className="fair-name">{name(o)}</h3>
+            {board && <span>{t('fair.plusBoard', { name: name(board) })}</span>}
           </div>
-        )}
-        <div className="fair-piece-row">
-          <button className="btn btn-sm btn-secondary" onClick={() => tryIt(o)}>
-            <LuBot /> {t('fair.try')}
+          {has(o) ? mineTag : <FairPrice o={o} />}
+        </div>
+        <div className="fair-two">
+          <button className="btn btn-sm btn-block btn-secondary" onClick={() => tryIt(o)}>
+            <LuBot /> {t('fair.tryShort')}
           </button>
-          {own ? (
-            <button className={`btn btn-sm ${worn(o) ? 'btn-secondary' : 'btn-primary'}`} onClick={() => void wear(o)}>
-              {worn(o) ? t('fair.worn') : t('fair.wear')}
-            </button>
-          ) : (
-            <button className="btn btn-sm btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
-              {open ? t('fair.buy') : <><LuLock /> {t('fair.testClosed')}</>}
-            </button>
-          )}
+          {has(o) ? wearBtn(o) : buyBtn(o)}
         </div>
       </article>
     );
   };
 
-  const boards = FAIR_OFFERS.filter((o) => o.kind === 'board');
-  const frames = FAIR_OFFERS.filter((o) => o.kind === 'frame');
+  const list = FAIR_OFFERS.filter((o) => o.kind === tab);
+  const TABS: Array<[FairKind, string]> = [
+    ['piece', t('fair.sets')],
+    ['board', t('fair.boards')],
+    ['frame', t('fair.frames')],
+  ];
   return (
     <section className="fair" aria-label={t('fair.title')}>
-      <div className={`fair-hero ${open ? '' : 'is-off'}`}>
-        <h2 className="fair-title">❄️ {open ? t('fair.title') : state === 'soon' ? t('fair.soon') : t('fair.closedTitle')}</h2>
-        <p className="fair-sub">{open ? t('fair.sub') : state === 'closed' ? t('fair.closedSub') : t('fair.sub')}</p>
-        {state === 'soon' && (
-          <div className="fair-timer" role="timer">
-            <LuClock aria-hidden="true" /> {t('fair.startsIn')} <b>{countdown(FAIR.start - now, t('fair.day'))}</b>
-          </div>
-        )}
-        {open && (
-          <div className="fair-timer" role="timer">
-            <LuClock aria-hidden="true" /> {t('fair.endsIn')} <b>{countdown(fairEndsAt(now) - now, t('fair.day'))}</b>
-          </div>
-        )}
+      <div className={`fair-hero ${state === 'closed' ? 'is-off' : ''}`}>
+        <img className="fair-hero-art" src="promo/fair-cover.webp" alt="" />
+        <div className="fair-hero-txt">
+          <h2 className="fair-title">{state === 'closed' ? t('fair.closedTitle') : t('fair.title')}</h2>
+          <p className="fair-sub">{state === 'closed' ? t('fair.closedSub') : t('fair.sub')}</p>
+          {state !== 'closed' && (
+            <div className="fair-timer" role="timer">
+              <LuClock aria-hidden="true" /> {open ? t('fair.endsIn') : t('fair.startsIn')} <b>{countdown((open ? fairEndsAt(now) : FAIR.start) - now, t('fair.day'))}</b>
+            </div>
+          )}
+        </div>
       </div>
+
+      <div className="fair-tabs" role="tablist">
+        {TABS.map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+            {label} <small>{FAIR_OFFERS.filter((o) => o.kind === k).length}</small>
+          </button>
+        ))}
+      </div>
+
+      {tab === 'piece' ? (
+        list.map(pieceCard)
+      ) : (
+        <>
+          <div className="fair-each">
+            <span>{t('fair.each')}</span> <FairPrice o={list[0]} />
+          </div>
+          <div className={`fair-grid ${list.length % 2 ? 'is-odd' : ''}`}>{list.map(card)}</div>
+        </>
+      )}
 
       {!backendConfigured && (
         <div className="fair-test">
@@ -242,15 +245,11 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
               {v === 'open' ? t('fair.testOpen') : v === 'closed' ? t('fair.testClosed') : t('fair.testReal')}
             </button>
           ))}
+          <button className="chip-tab" onClick={() => window.dispatchEvent(new Event(FAIR_COVER_EVENT))}>
+            {t('fair.cover')}
+          </button>
         </div>
       )}
-
-      <h3 className="fair-h">{t('fair.pieces')}</h3>
-      {FAIR_OFFERS.filter((o) => o.kind === 'piece').map(pieceCard)}
-      <h3 className="fair-h">{t('fair.boards')}</h3>
-      <div className="fair-grid">{boards.map(card)}</div>
-      <h3 className="fair-h">{t('fair.frames')}</h3>
-      <div className="fair-grid">{frames.map(card)}</div>
 
       <Modal open={!!view} onClose={() => setView(null)} title={view ? name(view) : ''} wide>
         {view?.kind === 'frame' && (
@@ -268,10 +267,29 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
                   setView(null);
                 }}
               >
-                {open ? <>{t('fair.buy')} · {view.stars} ⭐ {t('fair.or')} {coins(view.price)} 🪙</> : <><LuLock /> {t('fair.testClosed')}</>}
+                {open ? <>{t('fair.buy')} · {view.stars} ⭐ {t('fair.or')} {coins(view.price)} 🪙</> : <><LuLock /> {lockLabel}</>}
               </button>
             )}
           </FairFrame3D>
+        )}
+        {view?.kind === 'board' && (
+          <div className="fair-big">
+            <img src={view.image} alt="" />
+            {has(view) ? (
+              wearBtn(view)
+            ) : (
+              <button
+                className="btn btn-primary btn-block"
+                disabled={!open || !signedIn}
+                onClick={() => {
+                  setPick(view);
+                  setView(null);
+                }}
+              >
+                {open ? <>{t('fair.buy')} · {view.stars} ⭐ {t('fair.or')} {coins(view.price)} 🪙</> : <><LuLock /> {lockLabel}</>}
+              </button>
+            )}
+          </div>
         )}
         {view?.kind === 'piece' && (
           <FairStone3D slug={view.id}>
