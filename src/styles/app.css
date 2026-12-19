@@ -10946,3 +10946,6 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ff3d-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: #0c1020; border: 1px solid rgba(255, 255, 255, 0.08); }
 .ff3d-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ff3d-row i { font-style: normal; font-weight: 900; color: #ffd76a; }
+
+.fair-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.fair-coins { font-size: 0.86rem; font-weight: 600; color: #cfdcf5; white-space: nowrap; }

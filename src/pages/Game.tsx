@@ -966,7 +966,7 @@ function ResultDialog({ trial, open, onClose, result, onPlayAgain, onExit, kind,
         )}
         {trial && (
           <div className="fair-liked">
-            <p>{t('fair.liked', { name: lang === 'uz' ? trial.name_uz : trial.name_en, stars: trial.stars ?? 0 })}</p>
+            <p>{t('fair.liked', { name: lang === 'uz' ? trial.name_uz : trial.name_en, stars: trial.stars, price: trial.price.toLocaleString('ru-RU') })}</p>
             <button className="btn btn-primary btn-block" onClick={onExit}>
               ❄️ {t('fair.toFair')}
             </button>

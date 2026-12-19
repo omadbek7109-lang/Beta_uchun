@@ -15,9 +15,18 @@ import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
 import { FairFrame3D } from './FairFrame3D.tsx';
 import { FairStone3D } from './FairStone3D.tsx';
-import { CoinBadge } from './ShopParts.tsx';
 import { Modal } from './Modal.tsx';
 import { useToast } from './Toast.tsx';
+
+/** both prices of an item: Stars first, coins as the dearer way */
+function FairPrice({ o }: { o: FairOffer }) {
+  return (
+    <span className="fair-prices">
+      <strong className="fair-stars">⭐ {o.stars}</strong>
+      <span className="fair-coins">🪙 {coins(o.price)}</span>
+    </span>
+  );
+}
 
 interface Mine {
   owned: Set<string>; // `${kind}:${id}`
@@ -63,16 +72,16 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   const has = (o: FairOffer) => !!mine?.owned.has(`${o.kind}:${o.id}`);
   const worn = (o: FairOffer) => mine?.[o.kind] === o.id;
 
-  const buy = async (o: FairOffer) => {
+  const buy = async (o: FairOffer, pay: 'stars' | 'coins') => {
     setBusy(true);
     try {
       if (fairState() !== 'open') throw new SbError('fair closed', 409);
-      if (o.stars) {
+      if (pay === 'stars') {
         // beta: no Stars are charged; main DAMEO: a Telegram Stars invoice, the server hands the item over
         if (backendConfigured) throw new SbError('server needed', 501);
         if (o.kind === 'frame') demoGrantFrame(o.id);
         else await demoBuyStars(o.id);
-      } else if (o.kind === 'board') {
+      } else if (o.kind !== 'frame') {
         await shopBuy(o.id, newKey());
       } else {
         // beta: test coins on this device; main DAMEO: a server frame_buy that checks the fair window
@@ -142,7 +151,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
           </>
         ) : (
           <>
-            {o.stars ? <strong className="fair-stars">⭐ {o.stars}</strong> : <CoinBadge value={o.price} className="fair-price" />}
+            <FairPrice o={o} />
             <button className="btn btn-sm btn-block btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
               {open ? t('fair.buy') : <><LuLock /> {t('fair.testClosed')}</>}
             </button>
@@ -171,7 +180,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
               <LuCheck /> {t('fair.owned')}
             </span>
           ) : (
-            <strong className="fair-stars">⭐ {o.stars}</strong>
+            <FairPrice o={o} />
           )}
         </div>
         <div className="fair-piece-row">
@@ -252,7 +261,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
                   setView(null);
                 }}
               >
-                {open ? <>{t('fair.buy')} · {view.stars ? `${view.stars} ⭐` : coins(view.price)}</> : <><LuLock /> {t('fair.testClosed')}</>}
+                {open ? <>{t('fair.buy')} · {view.stars} ⭐ {t('fair.or')} {coins(view.price)} 🪙</> : <><LuLock /> {t('fair.testClosed')}</>}
               </button>
             )}
           </FairFrame3D>
@@ -271,10 +280,13 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
             <div className={`fair-art fair-art-${pick.kind}`}>
               <img src={pick.image} alt="" />
             </div>
-            <p>{pick.stars ? t('fair.confirmStars', { name: name(pick), stars: pick.stars }) : t('fair.confirm', { name: name(pick), price: coins(pick.price) })}</p>
-            {!!pick.stars && !backendConfigured && <p className="muted small">{t('fair.betaStars')}</p>}
-            <button className="btn btn-primary btn-block" disabled={busy} onClick={() => void buy(pick)}>
-              {t('fair.buy')} · {pick.stars ? `${pick.stars} ⭐` : coins(pick.price)}
+            <p>{t('fair.choose', { name: name(pick) })}</p>
+            {!backendConfigured && <p className="muted small">{t('fair.betaStars')}</p>}
+            <button className="btn btn-primary btn-block" disabled={busy} onClick={() => void buy(pick, 'stars')}>
+              ⭐ {t('fair.payStars', { stars: pick.stars })}
+            </button>
+            <button className="btn btn-secondary btn-block" disabled={busy} onClick={() => void buy(pick, 'coins')}>
+              🪙 {t('fair.payCoins', { price: coins(pick.price) })}
             </button>
           </div>
         )}

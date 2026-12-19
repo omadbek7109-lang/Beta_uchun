@@ -77,7 +77,6 @@ export async function demoBuy(slug: string, key: string): Promise<{ ok: boolean;
   if (item.is_free || s.owned[slug]) throw new SbError('already owned', 409);
   // Winter Fair items: only while the fair is open (afterwards they are never sold again)
   if (item.collection === 'fair' && !fairOpen()) throw new SbError('fair closed', 409);
-  if (fairStars(slug)) throw new SbError('stars only', 400); // sold for Telegram Stars (demoBuyStars)
   const lim = limitedBase(slug);
   let serial: number | null = null;
   if (lim) {

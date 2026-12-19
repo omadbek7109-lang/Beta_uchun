@@ -2,7 +2,7 @@
  * ❄️ Qishki yarmarka (Winter Fair) — a time-limited shop: boards and avatar frames that can be bought ONLY while the
  * fair is open (3 days). After it closes they are never sold again; whoever bought one keeps it forever.
  *
- * Everything is sold for Telegram Stars. BETA: no Stars are charged, the item is handed over on the device. Art: the owner's 7 boards and 8 frames
+ * Everything is sold for Telegram Stars or (5x dearer) for DAMEO Coins. BETA: no Stars are charged, the item is handed over on the device. Art: the owner's 7 boards and 8 frames
  * (public/boards/wf-*, public/pass/fr-wf-*).
  * Main DAMEO: the window and prices must live on the server (fair table + checks in shop_buy / frame_buy).
  */
@@ -19,6 +19,13 @@ export const FAIR = {
   end: tashkent(2026, 12, 28), // 3 days: 25, 26, 27 December
 };
 
+/**
+ * Every item can be bought with Stars OR with DAMEO Coins. Coins are earned for free, so the coin price is 5x the
+ * wallet rate (1 000 coins = 25 Stars, i.e. 40 coins per Star).
+ */
+export const COINS_PER_STAR = 200;
+export const fairCoins = (stars: number) => stars * COINS_PER_STAR;
+
 export type FairKind = 'board' | 'frame' | 'piece';
 export interface FairOffer {
   kind: FairKind;
@@ -26,10 +33,10 @@ export interface FairOffer {
   id: string;
   name_uz: string;
   name_en: string;
-  /** DAMEO Coins (0 when the item is sold for Telegram Stars) */
+  /** price in DAMEO Coins */
   price: number;
   /** price in Telegram Stars */
-  stars?: number;
+  stars: number;
   image: string;
   rarity: 'rare' | 'epic' | 'legendary' | 'mythic';
 }
@@ -117,8 +124,8 @@ export const FAIR_PIECE_ITEMS: ShopItem[] = PIECES.map((p) => ({
   rarity: p.rarity,
   image_url: p.image,
   style: p.style,
-  price: 0,
-  final_price: 0,
+  price: fairCoins(p.stars),
+  final_price: fairCoins(p.stars),
   discount_percent: 0,
   is_free: false,
   is_default: false,
@@ -131,7 +138,7 @@ export const fairStars = (slug: string) => PIECES.find((p) => p.slug === slug)?.
 export const fairTryBoard = (slug: string) => PIECES.find((p) => p.slug === slug)?.board ?? null;
 
 /** the fair boards as shop items (sold only through the fair tab: category 'fair') */
-export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, , rarity, light, dark, fi]) => ({
+export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, stars, rarity, light, dark, fi]) => ({
   slug: `wf-${art}-board`,
   category_id: 'fair',
   collection: 'fair',
@@ -143,8 +150,8 @@ export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, , rarity, light,
   rarity,
   image_url: `boards/wf-${art}.webp`,
   style: { light, dark, edge: dark, edge2: light, hl: '#ffcf6b', coord: '#e2ecff', lt: `wf-${art}-l`, dt: `wf-${art}-d`, gi: `wf-${art}-g`, fr: `wf-${art}-cut`, ba: `wf-${art}-base`, fi },
-  price: 0,
-  final_price: 0,
+  price: fairCoins(stars),
+  final_price: fairCoins(stars),
   discount_percent: 0,
   is_free: false,
   is_default: false,
@@ -154,9 +161,9 @@ export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, , rarity, light,
 }) as ShopItem);
 
 export const FAIR_OFFERS: FairOffer[] = [
-  ...PIECES.map((p) => ({ kind: 'piece' as const, id: p.slug, name_uz: p.name_uz, name_en: p.name_en, price: 0, stars: p.stars, image: p.image, rarity: p.rarity })),
-  ...FAIR_ITEMS.map((i) => ({ kind: 'board' as const, id: i.slug, name_uz: i.name_uz, name_en: i.name_en, price: 0, stars: fairStars(i.slug), image: i.image_url ?? '', rarity: i.rarity as FairOffer['rarity'] })),
-  ...FRAMES.map(([id, image, name_uz, name_en, stars, rarity]) => ({ kind: 'frame' as const, id, name_uz, name_en, price: 0, stars, image, rarity })),
+  ...PIECES.map((p) => ({ kind: 'piece' as const, id: p.slug, name_uz: p.name_uz, name_en: p.name_en, price: fairCoins(p.stars), stars: p.stars, image: p.image, rarity: p.rarity })),
+  ...FAIR_ITEMS.map((i) => ({ kind: 'board' as const, id: i.slug, name_uz: i.name_uz, name_en: i.name_en, price: i.final_price, stars: fairStars(i.slug) ?? 0, image: i.image_url ?? '', rarity: i.rarity as FairOffer['rarity'] })),
+  ...FRAMES.map(([id, image, name_uz, name_en, stars, rarity]) => ({ kind: 'frame' as const, id, name_uz, name_en, price: fairCoins(stars), stars, image, rarity })),
 ];
 /** frame ids that are sold in the fair (the beta no longer hands them to everyone) */
 export const FAIR_FRAME_IDS = new Set(FRAMES.map((f) => f[0]));
