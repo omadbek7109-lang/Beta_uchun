@@ -2,7 +2,7 @@
  * ❄️ Qishki yarmarka (Winter Fair) — a time-limited shop: boards and avatar frames that can be bought ONLY while the
  * fair is open (3 days). After it closes they are never sold again; whoever bought one keeps it forever.
  *
- * BETA: everything runs on the device with TEST coins (demoShop / pass demo). Art: the owner's 7 boards and 8 frames
+ * Everything is sold for Telegram Stars. BETA: no Stars are charged, the item is handed over on the device. Art: the owner's 7 boards and 8 frames
  * (public/boards/wf-*, public/pass/fr-wf-*).
  * Main DAMEO: the window and prices must live on the server (fair table + checks in shop_buy / frame_buy).
  */
@@ -15,8 +15,8 @@ const tashkent = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) - 5 
 
 export const FAIR = {
   id: 'winter-fair-1',
-  start: tashkent(2026, 12, 13),
-  end: tashkent(2026, 12, 16), // 3 days
+  start: tashkent(2026, 12, 25),
+  end: tashkent(2026, 12, 28), // 3 days: 25, 26, 27 December
 };
 
 export type FairKind = 'board' | 'frame' | 'piece';
@@ -34,26 +34,26 @@ export interface FairOffer {
   rarity: 'rare' | 'epic' | 'legendary' | 'mythic';
 }
 
-/** boards (the owner's artwork, cut by tools: frame + straightened 8×8 picture): [art, name uz, name en, price, rarity, light, dark, opening] */
+/** boards (the owner's artwork, cut by tools: frame + straightened 8×8 picture): [art, name uz, name en, Stars, rarity, light, dark, opening] */
 const BOARDS: Array<[string, string, string, number, FairOffer['rarity'], string, string, [number, number, number, number]]> = [
-  ["lion", "Muz Sher", "Ice Lion", 6000, "mythic", "#98c9f1", "#024284", [0.1536, 0.1585, 0.8477, 0.8604]],
-  ["whale", "Muz ostidagi Kit", "Whale Under Ice", 6000, "mythic", "#76b6e3", "#02447c", [0.121, 0.1073, 0.8819, 0.8892]],
-  ["aurora", "Shimoliy Toj", "Aurora Crown", 5500, "legendary", "#d1c7e5", "#280845", [0.1367, 0.1218, 0.865, 0.8607]],
-  ["gold", "Oltin Qish", "Golden Winter", 5000, "legendary", "#e1bf9d", "#282324", [0.1462, 0.152, 0.851, 0.8661]],
-  ["stars", "Yulduzli Tun", "Starry Night", 4500, "epic", "#96a5cc", "#0d1f56", [0.1218, 0.1069, 0.8805, 0.8715]],
-  ["snow", "Qor Parchasi", "Snowflake", 3500, "epic", "#c0d8f4", "#03428f", [0.1326, 0.1194, 0.8673, 0.8653]],
-  ["wood", "Qishki Kulba", "Winter Cabin", 3000, "rare", "#ab9780", "#381f17", [0.1439, 0.1411, 0.8574, 0.8366]],
+  ["lion", "Muz Sher", "Ice Lion", 40, "mythic", "#98c9f1", "#024284", [0.1536, 0.1585, 0.8477, 0.8604]],
+  ["whale", "Muz ostidagi Kit", "Whale Under Ice", 40, "mythic", "#76b6e3", "#02447c", [0.121, 0.1073, 0.8819, 0.8892]],
+  ["aurora", "Shimoliy Toj", "Aurora Crown", 35, "legendary", "#d1c7e5", "#280845", [0.1367, 0.1218, 0.865, 0.8607]],
+  ["gold", "Oltin Qish", "Golden Winter", 30, "legendary", "#e1bf9d", "#282324", [0.1462, 0.152, 0.851, 0.8661]],
+  ["stars", "Yulduzli Tun", "Starry Night", 25, "epic", "#96a5cc", "#0d1f56", [0.1218, 0.1069, 0.8805, 0.8715]],
+  ["snow", "Qor Parchasi", "Snowflake", 20, "epic", "#c0d8f4", "#03428f", [0.1326, 0.1194, 0.8673, 0.8653]],
+  ["wood", "Qishki Kulba", "Winter Cabin", 15, "rare", "#ab9780", "#381f17", [0.1439, 0.1411, 0.8574, 0.8366]],
 ];
-/** frames: [cosmetic id, art, name uz, name en, price, rarity] (hole: pass/core FRAME_FIT / FRAME_MASK) */
+/** frames: [cosmetic id, art, name uz, name en, Stars, rarity] (hole: pass/core FRAME_FIT / FRAME_MASK) */
 const FRAMES: Array<[string, string, string, string, number, FairOffer['rarity']]> = [
-  ["f-wf-lion", "pass/fr-wf-lion.webp", "Muz Sher", "Ice Lion", 6000, "mythic"],
-  ["f-wf-phoenix", "pass/fr-wf-phoenix.webp", "Muz Feniks", "Ice Phoenix", 6000, "mythic"],
-  ["f-wf-dragon", "pass/fr-wf-dragon.webp", "Muz Ajdar", "Frost Dragon", 5500, "legendary"],
-  ["f-wf-royal", "pass/fr-wf-royal.webp", "Qirollik Qishi", "Royal Winter", 5500, "legendary"],
-  ["f-wf-wolves", "pass/fr-wf-wolves.webp", "Oy Bo'rilari", "Moon Wolves", 5000, "legendary"],
-  ["f-wf-butterfly", "pass/fr-wf-butterfly.webp", "Kristal Kapalaklar", "Crystal Butterflies", 4500, "epic"],
-  ["f-wf-icecrown", "pass/fr-wf-icecrown.webp", "Muz Toj", "Ice Crown", 4000, "epic"],
-  ["f-wf-santa", "pass/fr-wf-santa.webp", "Qorbobo Gulchambari", "Santa Wreath", 3000, "rare"],
+  ["f-wf-lion", "pass/fr-wf-lion.webp", "Muz Sher", "Ice Lion", 30, "mythic"],
+  ["f-wf-phoenix", "pass/fr-wf-phoenix.webp", "Muz Feniks", "Ice Phoenix", 30, "mythic"],
+  ["f-wf-dragon", "pass/fr-wf-dragon.webp", "Muz Ajdar", "Frost Dragon", 25, "legendary"],
+  ["f-wf-royal", "pass/fr-wf-royal.webp", "Qirollik Qishi", "Royal Winter", 25, "legendary"],
+  ["f-wf-wolves", "pass/fr-wf-wolves.webp", "Oy Bo'rilari", "Moon Wolves", 25, "legendary"],
+  ["f-wf-butterfly", "pass/fr-wf-butterfly.webp", "Kristal Kapalaklar", "Crystal Butterflies", 20, "epic"],
+  ["f-wf-icecrown", "pass/fr-wf-icecrown.webp", "Muz Toj", "Ice Crown", 15, "epic"],
+  ["f-wf-santa", "pass/fr-wf-santa.webp", "Qorbobo Gulchambari", "Santa Wreath", 10, "rare"],
 ];
 
 /** 3D stones sold for Telegram Stars (art: public/stones/eye-*, drawn in layers by components/EyeRig.tsx) */
@@ -104,6 +104,7 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
     desc_en: 'They turn their heads to the move, hop, melt when captured and become kings with a crown.',
   },
 ];
+const boardStars = (slug: string) => BOARDS.find((b) => `wf-${b[0]}-board` === slug)?.[3];
 export const FAIR_PIECE_ITEMS: ShopItem[] = PIECES.map((p) => ({
   slug: p.slug,
   category_id: 'fair',
@@ -125,12 +126,12 @@ export const FAIR_PIECE_ITEMS: ShopItem[] = PIECES.map((p) => ({
   premium_only: false,
   owned: false,
 }) as unknown as ShopItem);
-/** what a fair stone set costs in Stars (undefined = not a Stars item) */
-export const fairStars = (slug: string) => PIECES.find((p) => p.slug === slug)?.stars;
+/** what a fair stone set or board costs in Stars (undefined = not a Stars item) */
+export const fairStars = (slug: string) => PIECES.find((p) => p.slug === slug)?.stars ?? boardStars(slug);
 export const fairTryBoard = (slug: string) => PIECES.find((p) => p.slug === slug)?.board ?? null;
 
 /** the fair boards as shop items (sold only through the fair tab: category 'fair') */
-export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, light, dark, fi]) => ({
+export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, , rarity, light, dark, fi]) => ({
   slug: `wf-${art}-board`,
   category_id: 'fair',
   collection: 'fair',
@@ -142,8 +143,8 @@ export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, l
   rarity,
   image_url: `boards/wf-${art}.webp`,
   style: { light, dark, edge: dark, edge2: light, hl: '#ffcf6b', coord: '#e2ecff', lt: `wf-${art}-l`, dt: `wf-${art}-d`, gi: `wf-${art}-g`, fr: `wf-${art}-cut`, ba: `wf-${art}-base`, fi },
-  price,
-  final_price: price,
+  price: 0,
+  final_price: 0,
   discount_percent: 0,
   is_free: false,
   is_default: false,
@@ -154,8 +155,8 @@ export const FAIR_ITEMS: ShopItem[] = BOARDS.map(([art, uz, en, price, rarity, l
 
 export const FAIR_OFFERS: FairOffer[] = [
   ...PIECES.map((p) => ({ kind: 'piece' as const, id: p.slug, name_uz: p.name_uz, name_en: p.name_en, price: 0, stars: p.stars, image: p.image, rarity: p.rarity })),
-  ...FAIR_ITEMS.map((i) => ({ kind: 'board' as const, id: i.slug, name_uz: i.name_uz, name_en: i.name_en, price: i.final_price, image: i.image_url ?? '', rarity: i.rarity as FairOffer['rarity'] })),
-  ...FRAMES.map(([id, image, name_uz, name_en, price, rarity]) => ({ kind: 'frame' as const, id, name_uz, name_en, price, image, rarity })),
+  ...FAIR_ITEMS.map((i) => ({ kind: 'board' as const, id: i.slug, name_uz: i.name_uz, name_en: i.name_en, price: 0, stars: fairStars(i.slug), image: i.image_url ?? '', rarity: i.rarity as FairOffer['rarity'] })),
+  ...FRAMES.map(([id, image, name_uz, name_en, stars, rarity]) => ({ kind: 'frame' as const, id, name_uz, name_en, price: 0, stars, image, rarity })),
 ];
 /** frame ids that are sold in the fair (the beta no longer hands them to everyone) */
 export const FAIR_FRAME_IDS = new Set(FRAMES.map((f) => f[0]));

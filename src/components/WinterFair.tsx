@@ -7,7 +7,7 @@ import { backendConfigured } from '../services/config.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
 import { navigate } from '../router.tsx';
 import { demoBuyStars } from '../services/demoShop.ts';
-import { countdown, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
+import { countdown, FAIR, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
 import { equipCosmetic, getPass, PASS_EVENT } from '../services/pass/index.ts';
 import { demoGrantFrame } from '../services/pass/demo.ts';
 import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
@@ -70,7 +70,8 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
       if (o.stars) {
         // beta: no Stars are charged; main DAMEO: a Telegram Stars invoice, the server hands the item over
         if (backendConfigured) throw new SbError('server needed', 501);
-        await demoBuyStars(o.id);
+        if (o.kind === 'frame') demoGrantFrame(o.id);
+        else await demoBuyStars(o.id);
       } else if (o.kind === 'board') {
         await shopBuy(o.id, newKey());
       } else {
@@ -198,6 +199,11 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
       <div className={`fair-hero ${open ? '' : 'is-off'}`}>
         <h2 className="fair-title">❄️ {open ? t('fair.title') : state === 'soon' ? t('fair.soon') : t('fair.closedTitle')}</h2>
         <p className="fair-sub">{open ? t('fair.sub') : state === 'closed' ? t('fair.closedSub') : t('fair.sub')}</p>
+        {state === 'soon' && (
+          <div className="fair-timer" role="timer">
+            <LuClock aria-hidden="true" /> {t('fair.startsIn')} <b>{countdown(FAIR.start - now, t('fair.day'))}</b>
+          </div>
+        )}
         {open && (
           <div className="fair-timer" role="timer">
             <LuClock aria-hidden="true" /> {t('fair.endsIn')} <b>{countdown(fairEndsAt(now) - now, t('fair.day'))}</b>
@@ -246,7 +252,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
                   setView(null);
                 }}
               >
-                {open ? <>{t('fair.buy')} · {view.stars ? `${view.stars} ⭐` : coins(view.price)}</> : <><LuLock /> {t('fair.closedTitle')}</>}
+                {open ? <>{t('fair.buy')} · {view.stars ? `${view.stars} ⭐` : coins(view.price)}</> : <><LuLock /> {t('fair.testClosed')}</>}
               </button>
             )}
           </FairFrame3D>
