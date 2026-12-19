@@ -10870,7 +10870,12 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
 .piece.has-fig .piece-disc > .p-gloss, .piece.has-fig .piece-disc > .pfx, .has-fig .crown-burst { display: none !important; }
 .piece.has-fig .piece-edge, .b3d .piece.has-fig .piece-edge { width: 104%; height: 58%; transform: translateY(14%); border-radius: 50%; box-shadow: none; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62) 55%, rgba(0, 0, 0, 0)); }
 .fig { position: absolute; left: -21%; top: -61%; width: 142%; height: 142%; pointer-events: none; transform-origin: 50% 83%; transition: transform 0.2s ease-out; }
-.piece-king .fig { left: -25%; top: -68%; width: 150%; height: 150%; }
+.piece-king .fig { left: -35%; top: -85%; width: 170%; height: 170%; }
+/* kings are told apart by colour, not only by shape: ruby (gold side) / amethyst (blue side), standing in a ring of light */
+.piece.has-fig.piece-king .piece-edge, .b3d .piece.has-fig.piece-king .piece-edge { width: 136%; height: 84%; transform: translateY(8%);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.25) 60%, var(--kr) 74%, var(--kr2) 82%, transparent); }
+.piece-w.has-fig { --kr: #ff4a2e; --kr2: rgba(255, 70, 40, 0.45); }
+.piece-b.has-fig { --kr: #d65bff; --kr2: rgba(190, 60, 255, 0.45); }
 .fig i { position: absolute; inset: 0; display: block; background: center / 100% 100% no-repeat; }
 .fig-a { background-image: var(--a) !important; }
 .fig-b { background-image: var(--b) !important; transform-origin: var(--o); transition: transform 0.26s ease-out; }
@@ -10884,8 +10889,10 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
 /* tall stones of the back row stand in front of the frame */
 .board-wrap.has-figs .board { position: relative; z-index: 5; overflow: visible; background-clip: padding-box; }
 .fig-candle .fig-glow { inset: auto; left: 22%; top: 8%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(closest-side, var(--gl), transparent); opacity: 0.5; }
-.fig-candle-wm, .fig-candle-wk { --gl: rgba(255, 190, 70, 0.75); }
-.fig-candle-bm, .fig-candle-bk { --gl: rgba(60, 160, 255, 0.75); }
+.fig-candle-wm { --gl: rgba(255, 190, 70, 0.75); }
+.fig-candle-wk { --gl: rgba(255, 110, 50, 0.8); }
+.fig-candle-bm { --gl: rgba(60, 160, 255, 0.75); }
+.fig-candle-bk { --gl: rgba(170, 90, 255, 0.8); }
 .fig-candle-wk .fig-glow, .fig-candle-bk .fig-glow { left: 12%; top: -6%; width: 76%; height: 76%; opacity: 0.8; }
 .eyes-turn-w .piece-w, .eyes-turn-b .piece-b { --fl: 1.14; }
 .eyes-turn-w .piece-b, .eyes-turn-b .piece-w { --fl: 0.9; }
@@ -10922,15 +10929,15 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
 @keyframes fig-crown { 0% { transform: rotate(calc(var(--rz, 0deg) * -1)) scale(0.7, 0.5); filter: brightness(2.4); } 60% { filter: brightness(1.3); } }
 /* big previews */
 .stone-solo .piece.has-fig .piece-disc { width: 66% !important; height: 66% !important; transform: translateY(26%); }
-.stone-solo .piece.has-fig .piece-edge { width: 70%; height: 30%; transform: translateY(92%); }
+.stone-solo .piece.has-fig .piece-edge { width: 70% !important; height: 30% !important; transform: translateY(92%) !important; }
 html.calm .fig, html.calm .fig i { transition: none; }
 html.calm .fig-alive .fig-b, html.calm .piece-crowned .fig { animation: none; }
 @media (prefers-reduced-motion: reduce) { .fig, .fig i { transition: none; } .fig-alive .fig-b, .piece-crowned.has-fig .fig { animation: none !important; } }
 .fig.fig-candle-wm { --a: url("stones/fig-candle-wm-a.webp"); --b: url("stones/fig-candle-wm-b.webp"); --o: 50.44% 48.41%; }
 .fig.fig-candle-bm { --a: url("stones/fig-candle-bm-a.webp"); --b: url("stones/fig-candle-bm-b.webp"); --o: 50.06% 48.41%; }
-.fig.fig-candle-wk { --a: url("stones/fig-candle-wk-a.webp"); --b: url("stones/fig-candle-wk-b.webp"); --o: 49.76% 38.18%; }
-.fig.fig-candle-bk { --a: url("stones/fig-candle-bk-a.webp"); --b: url("stones/fig-candle-bk-b.webp"); --o: 49.39% 38.18%; }
+.fig.fig-candle-wk { --a: url("stones/fig-candle-wk2-a.webp"); --b: url("stones/fig-candle-wk2-b.webp"); --o: 49.76% 38.18%; }
+.fig.fig-candle-bk { --a: url("stones/fig-candle-bk2-a.webp"); --b: url("stones/fig-candle-bk2-b.webp"); --o: 49.39% 38.18%; }
 .fig.fig-snow-wm { --a: url("stones/fig-snow-wm-a.webp"); --b: url("stones/fig-snow-wm-b.webp"); --o: 50.0% 56.63%; }
 .fig.fig-snow-bm { --a: url("stones/fig-snow-bm-a.webp"); --b: url("stones/fig-snow-bm-b.webp"); --o: 50.0% 56.71%; }
-.fig.fig-snow-wk { --a: url("stones/fig-snow-wk-a.webp"); --b: url("stones/fig-snow-wk-b.webp"); --o: 50.0% 45.28%; }
-.fig.fig-snow-bk { --a: url("stones/fig-snow-bk-a.webp"); --b: url("stones/fig-snow-bk-b.webp"); --o: 50.0% 45.49%; }
+.fig.fig-snow-wk { --a: url("stones/fig-snow-wk2-a.webp"); --b: url("stones/fig-snow-wk2-b.webp"); --o: 50.0% 45.28%; }
+.fig.fig-snow-bk { --a: url("stones/fig-snow-bk2-a.webp"); --b: url("stones/fig-snow-bk2-b.webp"); --o: 50.0% 45.49%; }

@@ -79,7 +79,7 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
     name_en: 'Candle in Ice Lotus',
     stars: 35,
     rarity: 'legendary',
-    image: 'stones/wf-candle-card.webp',
+    image: 'stones/wf-candle-card2.webp',
     style: {
       w: { c1: '#f3ddb0', c2: '#d9a441', c3: '#8a5a14', ring: '#c98a2b', tex: 'st-candle-w', mat: 'candlegold' },
       b: { c1: '#3a62b8', c2: '#16307a', c3: '#0b1a44', ring: '#3f7bff', tex: 'st-candle-b', mat: 'candleblue' },
@@ -94,7 +94,7 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
     name_en: 'Snowmen',
     stars: 25,
     rarity: 'epic',
-    image: 'stones/wf-snow-card.webp',
+    image: 'stones/wf-snow-card2.webp',
     style: {
       w: { c1: '#ffffff', c2: '#e6dcc8', c3: '#b88a3a', ring: '#c98a2b', tex: 'st-snow-w', mat: 'snowgold' },
       b: { c1: '#3a62b8', c2: '#1a2340', c3: '#0b1024', ring: '#3f7bff', tex: 'st-snow-b', mat: 'snowblue' },
