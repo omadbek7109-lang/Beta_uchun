@@ -10949,3 +10949,5 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 
 .fair-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .fair-coins { font-size: 0.86rem; font-weight: 600; color: #cfdcf5; white-space: nowrap; }
+.fair-set { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: rgba(8, 16, 38, 0.6); border: 1px solid rgba(255, 215, 106, 0.35); text-align: left; font-size: 0.86rem; font-weight: 600; }
+.fair-set img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; flex: none; }

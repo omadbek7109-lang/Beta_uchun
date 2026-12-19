@@ -8,7 +8,7 @@
 import fixture from './fixtures/shopCatalog.ts';
 import { NY_ITEMS } from './newYear.ts';
 import { S2_ITEMS } from './passS2.ts';
-import { FAIR_ITEMS, FAIR_PIECE_ITEMS, fairOpen, fairStars } from './fair.ts';
+import { FAIR_ITEMS, FAIR_PIECE_ITEMS, fairOpen, fairStars, fairTryBoard } from './fair.ts';
 import { demoWalletApply } from './demoWallet.ts';
 import { readJSON, writeJSON } from './localStore.ts';
 import { SbError } from './supabase.ts';
@@ -69,6 +69,12 @@ export function demoCatalog(): Catalog {
   };
 }
 
+/** a fair stone set comes together with its board */
+function grantSetBoard(s: ReturnType<typeof load>, slug: string) {
+  const board = fairTryBoard(slug);
+  if (board && !s.owned[board]) s.owned[board] = { serial: null, at: new Date().toISOString() };
+}
+
 export async function demoBuy(slug: string, key: string): Promise<{ ok: boolean; balance: number; duplicate?: boolean; serial?: number; supply?: number | null }> {
   const s = load();
   const item = find(slug) as ShopItem | undefined;
@@ -91,6 +97,7 @@ export async function demoBuy(slug: string, key: string): Promise<{ ok: boolean;
     throw new SbError('insufficient funds', 402);
   }
   s.owned[slug] = { serial, at: new Date().toISOString() };
+  grantSetBoard(s, slug);
   s.keys[key] = slug;
   save(s);
   return { ok: true, balance, serial: serial ?? undefined, supply: lim?.supply ?? null };
@@ -103,6 +110,7 @@ export async function demoBuyStars(slug: string): Promise<{ ok: boolean }> {
   if (s.owned[slug]) throw new SbError('already owned', 409);
   if (!fairOpen()) throw new SbError('fair closed', 409);
   s.owned[slug] = { serial: null, at: new Date().toISOString() };
+  grantSetBoard(s, slug);
   save(s);
   return { ok: true };
 }

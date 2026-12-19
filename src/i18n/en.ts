@@ -1640,6 +1640,7 @@ export const en: Record<TKey, string> = {
   'fair.owned': "Yours",
   'fair.wear': "Wear",
   'fair.worn': "Worn",
+  'fair.withBoard': "🎁 Comes with the «{name}» board",
   'fair.or': "or",
   'fair.choose': "How do you want to pay for «{name}»?",
   'fair.payStars': "Pay {stars} Stars",

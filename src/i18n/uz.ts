@@ -1638,6 +1638,7 @@ export const uz = {
   'fair.owned': "Sizda bor",
   'fair.wear': "Kiyish",
   'fair.worn': "Kiyilgan",
+  'fair.withBoard': "🎁 «{name}» doskasi bilan birga beriladi",
   'fair.or': "yoki",
   'fair.choose': "«{name}» ni nima bilan olasiz?",
   'fair.payStars': "{stars} Stars bilan",

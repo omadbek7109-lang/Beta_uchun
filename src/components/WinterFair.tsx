@@ -7,7 +7,7 @@ import { backendConfigured } from '../services/config.ts';
 import { demoWalletApply } from '../services/demoWallet.ts';
 import { navigate } from '../router.tsx';
 import { demoBuyStars } from '../services/demoShop.ts';
-import { countdown, FAIR, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
+import { countdown, FAIR, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, fairTryBoard, setFairTest, type FairOffer, type FairTest } from '../services/fair.ts';
 import { equipCosmetic, getPass, PASS_EVENT } from '../services/pass/index.ts';
 import { demoGrantFrame } from '../services/pass/demo.ts';
 import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
@@ -161,6 +161,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
     );
   };
 
+  const setBoard = (o: FairOffer) => (o.kind === 'piece' ? FAIR_OFFERS.find((b) => b.kind === 'board' && b.id === fairTryBoard(o.id)) : undefined);
   const tryIt = (o: FairOffer) => navigate(`/game?mode=bot&level=easy&try=${o.id}`);
   const pieceCard = (o: FairOffer) => {
     const own = has(o);
@@ -183,6 +184,12 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
             <FairPrice o={o} />
           )}
         </div>
+        {!own && setBoard(o) && (
+          <div className="fair-set">
+            <img src={setBoard(o)!.image} alt="" />
+            <span>{t('fair.withBoard', { name: name(setBoard(o)!) })}</span>
+          </div>
+        )}
         <div className="fair-piece-row">
           <button className="btn btn-sm btn-secondary" onClick={() => tryIt(o)}>
             <LuBot /> {t('fair.try')}
@@ -281,6 +288,12 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
               <img src={pick.image} alt="" />
             </div>
             <p>{t('fair.choose', { name: name(pick) })}</p>
+            {setBoard(pick) && (
+              <div className="fair-set">
+                <img src={setBoard(pick)!.image} alt="" />
+                <span>{t('fair.withBoard', { name: name(setBoard(pick)!) })}</span>
+              </div>
+            )}
             {!backendConfigured && <p className="muted small">{t('fair.betaStars')}</p>}
             <button className="btn btn-primary btn-block" disabled={busy} onClick={() => void buy(pick, 'stars')}>
               ⭐ {t('fair.payStars', { stars: pick.stars })}
