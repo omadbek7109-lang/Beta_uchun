@@ -10,13 +10,13 @@ import { readJSON, writeJSON } from './localStore.ts';
 import type { ShopItem } from './shop.ts';
 
 const H = 3600_000;
-/** 00:00 Tashkent (UTC+5) of a date */
-const tashkent = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) - 5 * H;
+/** a Tashkent (UTC+5) date and hour */
+const tashkent = (y: number, m: number, d: number, h = 0) => Date.UTC(y, m - 1, d, h) - 5 * H;
 
 export const FAIR = {
   id: 'winter-fair-1',
-  start: tashkent(2026, 12, 25),
-  end: tashkent(2026, 12, 28), // 3 days: 25, 26, 27 December
+  start: tashkent(2026, 12, 20, 8),
+  end: tashkent(2026, 12, 23, 8), // 3 days, as in the main DAMEO
 };
 
 /** Every item can be bought with Telegram Stars OR with DAMEO Coins (the owner's prices, 19 Dec 2026). */

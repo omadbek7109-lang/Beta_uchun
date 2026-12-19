@@ -1646,7 +1646,7 @@ export const en: Record<TKey, string> = {
   'fair.sets': "Sets",
   'fair.tryShort': "Try it",
   'fair.each': "Each",
-  'fair.soonBtn': "On 25 Dec",
+  'fair.soonBtn': "20 Dec, 08:00",
   'fair.setHint': "Pieces + board together",
   'fair.plusBoard': "+ «{name}» board as a gift",
   'fair.cover': "Show the cover",

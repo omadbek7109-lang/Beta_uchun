@@ -1644,7 +1644,7 @@ export const uz = {
   'fair.sets': "To'plamlar",
   'fair.tryShort': "Sinab ko'rish",
   'fair.each': "Har biri",
-  'fair.soonBtn': "25-dekabrda",
+  'fair.soonBtn': "20-dek. 08:00",
   'fair.setHint': "Donalar + doska birga",
   'fair.plusBoard': "+ «{name}» doskasi sovg'a",
   'fair.cover': "Muqovani ko'rish",
