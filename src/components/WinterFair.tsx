@@ -13,6 +13,7 @@ import { demoGrantFrame } from '../services/pass/demo.ts';
 import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
+import { FairFrame3D } from './FairFrame3D.tsx';
 import { FairStone3D } from './FairStone3D.tsx';
 import { CoinBadge } from './ShopParts.tsx';
 import { Modal } from './Modal.tsx';
@@ -114,10 +115,20 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
     const own = has(o);
     return (
       <article key={`${o.kind}:${o.id}`} className={`fair-card fair-${o.rarity} ${own ? 'is-mine' : ''} ${!open && !own ? 'is-closed' : ''}`}>
-        <div className={`fair-art fair-art-${o.kind}`}>
-          <img src={o.image} alt="" loading="lazy" />
-          {!own && <span className="fair-only">{t('fair.only')}</span>}
-        </div>
+        {o.kind === 'frame' ? (
+          <button className="fair-art fair-art-frame" onClick={() => setView(o)} aria-label={`${name(o)}: ${t('fair.view')}`}>
+            <img src={o.image} alt="" loading="lazy" />
+            {!own && <span className="fair-only">{t('fair.only')}</span>}
+            <span className="fair-3d">
+              <LuBox /> 3D
+            </span>
+          </button>
+        ) : (
+          <div className={`fair-art fair-art-${o.kind}`}>
+            <img src={o.image} alt="" loading="lazy" />
+            {!own && <span className="fair-only">{t('fair.only')}</span>}
+          </div>
+        )}
         <h3 className="fair-name">{name(o)}</h3>
         {own ? (
           <>
@@ -132,7 +143,7 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
           <>
             {o.stars ? <strong className="fair-stars">⭐ {o.stars}</strong> : <CoinBadge value={o.price} className="fair-price" />}
             <button className="btn btn-sm btn-block btn-primary" disabled={!open || !signedIn} onClick={() => setPick(o)}>
-              {open ? t('fair.buy') : <><LuLock /> {t('fair.closedTitle')}</>}
+              {open ? t('fair.buy') : <><LuLock /> {t('fair.testClosed')}</>}
             </button>
           </>
         )}
@@ -220,7 +231,27 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
       <div className="fair-grid">{frames.map(card)}</div>
 
       <Modal open={!!view} onClose={() => setView(null)} title={view ? name(view) : ''} wide>
-        {view && (
+        {view?.kind === 'frame' && (
+          <FairFrame3D id={view.id} image={view.image}>
+            {has(view) ? (
+              <button className={`btn btn-block ${worn(view) ? 'btn-secondary' : 'btn-primary'}`} onClick={() => void wear(view)}>
+                {worn(view) ? t('fair.worn') : t('fair.wear')}
+              </button>
+            ) : (
+              <button
+                className="btn btn-primary btn-block"
+                disabled={!open || !signedIn}
+                onClick={() => {
+                  setPick(view);
+                  setView(null);
+                }}
+              >
+                {open ? <>{t('fair.buy')} · {view.stars ? `${view.stars} ⭐` : coins(view.price)}</> : <><LuLock /> {t('fair.closedTitle')}</>}
+              </button>
+            )}
+          </FairFrame3D>
+        )}
+        {view?.kind === 'piece' && (
           <FairStone3D slug={view.id}>
             <button className="btn btn-primary btn-block" onClick={() => tryIt(view)}>
               <LuBot /> {t('fair.try')}
