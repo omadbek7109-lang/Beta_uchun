@@ -5,8 +5,8 @@
  * Every loop animates transform / opacity only (GPU-composited). Loops stop with html.calm, prefers-reduced-motion
  * and html.app-paused (see app.css).
  */
-export type StoneMat = 'porcelain' | 'gold' | 'obsidian' | 'sapphire' | 'emerald' | 'ruby' | 'diamond' | 'celestial' | 'eyegold' | 'eyeviolet';
-export const STONE_MATS: readonly StoneMat[] = ['porcelain', 'gold', 'obsidian', 'sapphire', 'emerald', 'ruby', 'diamond', 'celestial', 'eyegold', 'eyeviolet'];
+export type StoneMat = 'porcelain' | 'gold' | 'obsidian' | 'sapphire' | 'emerald' | 'ruby' | 'diamond' | 'celestial' | 'eyegold' | 'eyeviolet' | 'candlegold' | 'candleblue' | 'snowgold' | 'snowblue';
+export const STONE_MATS: readonly StoneMat[] = ['porcelain', 'gold', 'obsidian', 'sapphire', 'emerald', 'ruby', 'diamond', 'celestial', 'eyegold', 'eyeviolet', 'candlegold', 'candleblue', 'snowgold', 'snowblue'];
 
 /** the 8 Stones Collection slugs → material */
 export const STONE_BY_SLUG: Record<string, StoneMat> = {
@@ -114,6 +114,34 @@ export const MATERIALS: Record<StoneMat, Mat> = {
     idle: ['display:none;'],
     trail: 'none',
     shard: 'background:linear-gradient(140deg,#c58bff,#3b2352 45%,#120a1c);clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);',
+  },
+  candlegold: {
+    c: '#ffc04a',
+    c2: '#b8741a',
+    idle: ['display:none;'],
+    trail: 'none',
+    shard: 'background:linear-gradient(140deg,#fff0c0,#ffb02e 50%,#9a5a10);clip-path:polygon(50% 0,85% 35%,62% 100%,30% 92%,12% 30%);',
+  },
+  candleblue: {
+    c: '#4aa8ff',
+    c2: '#16307a',
+    idle: ['display:none;'],
+    trail: 'none',
+    shard: 'background:linear-gradient(140deg,#dff4ff,#3f9bff 50%,#0d2a7a);clip-path:polygon(50% 0,85% 35%,62% 100%,30% 92%,12% 30%);',
+  },
+  snowgold: {
+    c: '#ffffff',
+    c2: '#b88a3a',
+    idle: ['display:none;'],
+    trail: 'none',
+    shard: 'background:radial-gradient(circle at 35% 30%,#fff,#cfe0ff);border-radius:50%;',
+  },
+  snowblue: {
+    c: '#9fd0ff',
+    c2: '#1a2340',
+    idle: ['display:none;'],
+    trail: 'none',
+    shard: 'background:radial-gradient(circle at 35% 30%,#fff,#a9c8ff);border-radius:50%;',
   },
 };
 

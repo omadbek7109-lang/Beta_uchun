@@ -1611,6 +1611,7 @@ export const en: Record<TKey, string> = {
   'fair.drag': "Drag to turn",
   'fair.v3d': "On a board",
   'fair.vspin': "Spin",
+  'fair.vman': "Man",
   'fair.vking': "King",
   'fair.betaStars': "Beta: no Stars are charged, the set is free.",
   'fair.confirmStars': "Buy «{name}» for {stars} ⭐?",

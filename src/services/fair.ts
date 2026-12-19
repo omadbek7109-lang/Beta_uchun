@@ -57,7 +57,7 @@ const FRAMES: Array<[string, string, string, string, number, FairOffer['rarity']
 ];
 
 /** 3D stones sold for Telegram Stars (art: public/stones/eye-*, drawn in layers by components/EyeRig.tsx) */
-const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: number; rarity: FairOffer['rarity']; image: string; style: unknown; board: string }> = [
+const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: number; rarity: FairOffer['rarity']; image: string; style: unknown; board: string; desc_uz: string; desc_en: string }> = [
   {
     slug: 'wf-eye-stones',
     name_uz: "Ajdar ko'zi",
@@ -70,6 +70,38 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
       b: { c1: '#7d5aa0', c2: '#2a1b3a', c3: '#150c20', ring: '#4a2f66', tex: 'st-eye-b', mat: 'eyeviolet' },
     },
     board: 'wf-gold-board', // the board it is shown and tried on
+    desc_uz: "Tirik ko'zlar: yurilgan donaga qaraydi, navbatda qorachig'i kengayadi, urilganda yumiladi.",
+    desc_en: 'Living eyes: they follow the moved stone, widen on their turn and close when captured.',
+  },
+  {
+    slug: 'wf-candle-stones',
+    name_uz: 'Muz nilufardagi sham',
+    name_en: 'Candle in Ice Lotus',
+    stars: 35,
+    rarity: 'legendary',
+    image: 'stones/wf-candle-card.webp',
+    style: {
+      w: { c1: '#f3ddb0', c2: '#d9a441', c3: '#8a5a14', ring: '#c98a2b', tex: 'st-candle-w', mat: 'candlegold' },
+      b: { c1: '#3a62b8', c2: '#16307a', c3: '#0b1a44', ring: '#3f7bff', tex: 'st-candle-b', mat: 'candleblue' },
+    },
+    board: 'wf-aurora-board',
+    desc_uz: "Alangasi yurilgan tomonga egiladi, urilganda o'chib tutaydi, damkada katta yonadi.",
+    desc_en: 'The flame leans to the moved stone, goes out in smoke when captured and burns tall on a king.',
+  },
+  {
+    slug: 'wf-snow-stones',
+    name_uz: 'Qorbolalar',
+    name_en: 'Snowmen',
+    stars: 25,
+    rarity: 'epic',
+    image: 'stones/wf-snow-card.webp',
+    style: {
+      w: { c1: '#ffffff', c2: '#e6dcc8', c3: '#b88a3a', ring: '#c98a2b', tex: 'st-snow-w', mat: 'snowgold' },
+      b: { c1: '#3a62b8', c2: '#1a2340', c3: '#0b1024', ring: '#3f7bff', tex: 'st-snow-b', mat: 'snowblue' },
+    },
+    board: 'wf-wood-board',
+    desc_uz: 'Boshini yurilgan tomonga buradi, yurganda sakraydi, urilganda erib ketadi, damkada shoh bo\'ladi.',
+    desc_en: 'They turn their heads to the move, hop, melt when captured and become kings with a crown.',
   },
 ];
 export const FAIR_PIECE_ITEMS: ShopItem[] = PIECES.map((p) => ({
@@ -79,8 +111,8 @@ export const FAIR_PIECE_ITEMS: ShopItem[] = PIECES.map((p) => ({
   slot: 'piece',
   name_uz: p.name_uz,
   name_en: p.name_en,
-  desc_uz: "Tirik ko'zlar: yurilgan donaga qaraydi, navbatda qorachig'i kengayadi, urilganda yumiladi.",
-  desc_en: 'Living eyes: they follow the moved stone, widen on their turn and close when captured.',
+  desc_uz: p.desc_uz,
+  desc_en: p.desc_en,
   rarity: p.rarity,
   image_url: p.image,
   style: p.style,

@@ -1,10 +1,13 @@
 /**
- * "Ajdar ko'zi" move effects: the stone leaps, leaves a flame trail and lands in a ring of fire; every captured stone
+ * Move effects of the living stones. Themes: dragon (below), candle (embers, a ring of light, smoke over a captured
+ * candle) and snow (powder, flying flakes, a snowball splash on captures).
+ * "Ajdar ko'zi": the stone leaps, leaves a flame trail and lands in a ring of fire; every captured stone
  * is slashed by three burning claws; a man that becomes a king is wrapped in a big ring. Kings burn red.
  * Two canvases (under / over the stones), alive only while a move is being shown — no frames on a resting board.
  * Off with reduced motion and html.calm.
  */
 import { useEffect, useRef, type RefObject } from 'react';
+import type { RigKind } from './EyeRig.tsx';
 
 type V = { x: number; y: number };
 type C3 = [number, number, number];
@@ -20,6 +23,15 @@ const FIRE: Record<'w' | 'b' | 'wk' | 'bk', [C3, C3, C3]> = {
   wk: [[255, 226, 190], [255, 66, 20], [160, 4, 8]],
   bk: [[255, 214, 236], [255, 36, 96], [124, 0, 96]],
 };
+const CANDLE: typeof FIRE = {
+  w: [[255, 246, 200], [255, 190, 70], [236, 120, 10]],
+  b: [[226, 248, 255], [70, 176, 255], [26, 76, 226]],
+  wk: [[255, 246, 200], [255, 170, 40], [240, 96, 0]],
+  bk: [[226, 248, 255], [40, 150, 255], [60, 50, 235]],
+};
+const SNOW: [C3, C3, C3] = [[255, 255, 255], [214, 232, 255], [150, 186, 240]];
+const SMOKE: [C3, C3, C3] = [[214, 218, 228], [150, 156, 172], [96, 102, 120]];
+const paletteOf = (theme: RigKind, key: 'w' | 'b' | 'wk' | 'bk') => (theme === 'snow' ? SNOW : theme === 'candle' ? CANDLE[key] : FIRE[key]);
 const HOP = 0.36; // = HOP_MS in Board
 const SLIDE = 0.3;
 const images = new Map<string, HTMLImageElement>();
@@ -58,7 +70,34 @@ function puff(a: C3, b: C3): HTMLCanvasElement {
   return c;
 }
 
-export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, clawsOnly }: {
+/** a six-armed snowflake, drawn once */
+let flakeImg: HTMLCanvasElement | null = null;
+function flake(): HTMLCanvasElement {
+  if (flakeImg) return flakeImg;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d')!;
+  x.translate(32, 32);
+  x.lineCap = 'round';
+  for (const [w, col] of [[9, 'rgba(70,130,225,.55)'], [4.5, '#fff']] as Array<[number, string]>) {
+    x.strokeStyle = col;
+    x.lineWidth = w;
+    for (let i = 0; i < 6; i++) {
+      x.rotate(Math.PI / 3);
+      x.beginPath();
+      x.moveTo(0, 0);
+      x.lineTo(0, -25);
+      x.moveTo(-8, -23);
+      x.lineTo(0, -14);
+      x.lineTo(8, -23);
+      x.stroke();
+    }
+  }
+  return (flakeImg = c);
+}
+
+export function DragonFx({ theme, side, king, from, to, id, hops, posOf, trigger, clawsOnly }: {
+  theme: RigKind;
   side: 'w' | 'b';
   king: boolean;
   from: V;
@@ -74,8 +113,8 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
   const under = useRef<HTMLCanvasElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    for (const n of ['ring-w', 'ring-b', 'claw-w', 'claw-b']) sprite(n);
-  }, []);
+    if (theme === 'eye') for (const n of ['ring-w', 'ring-b', 'claw-w', 'claw-b']) sprite(n);
+  }, [theme]);
   useEffect(() => {
     const cu = under.current;
     const co = over.current;
@@ -110,8 +149,8 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
         disc.animate(
           [
             { transform: 'translateY(0) scale(1)' },
-            { transform: 'translateY(-17%) scale(1.15)', offset: 0.42 },
-            { transform: 'translateY(0) scale(1.07,.92)', offset: 0.82 },
+            { transform: theme === 'eye' ? 'translateY(-17%) scale(1.15)' : 'translateY(-34%) scale(.97,1.07)', offset: 0.42 },
+            { transform: theme === 'eye' ? 'translateY(0) scale(1.07,.92)' : 'translateY(0) scale(1.12,.86)', offset: 0.82 },
             { transform: 'translateY(0) scale(1)' },
           ],
           { duration: 360, delay: t0(k) * 1000, easing: 'ease-out' },
@@ -120,13 +159,13 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
     // three captures in one move shake the board a little
     if (caps.length >= 3) anims.push(boardEl.animate([{ translate: '0 0' }, { translate: '3px -2px' }, { translate: '-3px 2px' }, { translate: '2px 1px' }, { translate: '0 0' }], { duration: 260, delay: (caps[2].t + 0.1) * 1000 }));
 
-    interface P { x: number; y: number; vx: number; vy: number; born: number; max: number; r: number; top?: boolean; ember?: boolean; f: [C3, C3, C3] }
+    interface P { x: number; y: number; vx: number; vy: number; born: number; max: number; r: number; top?: boolean; ember?: boolean; flake?: boolean; f: [C3, C3, C3] }
     const ps: P[] = [];
     if (!clawsOnly)
       for (let k = 0; k < n; k++) {
         const a = pts[k];
         const b = pts[k + 1];
-        const f = FIRE[`${side}${kingNow(k) ? 'k' : ''}` as 'w'];
+        const f = paletteOf(theme, `${side}${kingNow(k) ? 'k' : ''}` as 'w');
         const len = Math.hypot(b.x - a.x, b.y - a.y) / S;
         const boost = 1 + Math.min(3, k) * 0.18; // every further hop burns hotter
         const m = Math.min(26, Math.round((7 + len * 5) * boost));
@@ -134,33 +173,65 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
           const u = i / m;
           const e = ease(u);
           ps.push({ x: a.x + (b.x - a.x) * e + rnd(-0.12, 0.12) * S, y: a.y + (b.y - a.y) * e + rnd(-0.08, 0.16) * S, vx: rnd(-0.25, 0.25) * S, vy: rnd(-0.9, -0.25) * S, born: t0(k) + u * SLIDE + 0.03, max: rnd(0.3, 0.52) * (kingNow(k) ? 1.25 : 1), r: rnd(0.24, 0.38) * S * boost, f });
-          if (i % 3 === 0) ps.push({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, vx: rnd(-0.7, 0.7) * S, vy: rnd(-1.5, -0.5) * S, born: t0(k) + u * SLIDE + 0.05, max: rnd(0.35, 0.65), r: rnd(0.022, 0.045) * S, top: true, ember: true, f });
+          if (i % 3 === 0) ps.push({ ...(theme === 'snow' ? { flake: true } : null), x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, vx: rnd(-0.7, 0.7) * S, vy: rnd(-1.5, -0.5) * S, born: t0(k) + u * SLIDE + 0.05, max: rnd(0.35, 0.65), r: (theme === 'snow' ? rnd(0.07, 0.13) : rnd(0.022, 0.045)) * S, top: true, ember: theme !== 'snow', f });
         }
         // landing: dust thrown outward
         for (let i = 0; i < 8; i++) {
           const g = (i / 8) * Math.PI * 2 + rnd(-0.2, 0.2);
-          ps.push({ x: b.x + Math.cos(g) * S * 0.32, y: b.y + Math.sin(g) * S * 0.32, vx: Math.cos(g) * S * rnd(0.8, 1.5), vy: Math.sin(g) * S * rnd(0.8, 1.5), born: t0(k) + SLIDE - 0.02, max: rnd(0.24, 0.4), r: rnd(0.07, 0.13) * S, f: [[214, 196, 170], [150, 128, 104], [90, 74, 60]] });
+          ps.push({ x: b.x + Math.cos(g) * S * 0.32, y: b.y + Math.sin(g) * S * 0.32, vx: Math.cos(g) * S * rnd(0.8, 1.5), vy: Math.sin(g) * S * rnd(0.8, 1.5), born: t0(k) + SLIDE - 0.02, max: rnd(0.24, 0.4), r: rnd(0.07, 0.13) * S, f: theme === 'eye' ? [[214, 196, 170], [150, 128, 104], [90, 74, 60]] : SNOW });
         }
       }
     if (crownAt !== null) {
-      const f = FIRE[`${side}k` as 'wk'];
+      const f = paletteOf(theme, `${side}k` as 'wk');
       const c = pts[h ? h.crownStep! + 1 : 1];
       for (let i = 0; i < 26; i++) {
         const g = rnd(0, Math.PI * 2);
-        ps.push({ x: c.x + Math.cos(g) * S * 0.46, y: c.y + Math.sin(g) * S * 0.46, vx: Math.cos(g) * S * 0.4, vy: -rnd(0.9, 2.2) * S, born: crownAt + rnd(0, 0.35), max: rnd(0.4, 0.7), r: rnd(0.025, 0.055) * S, top: true, ember: true, f });
+        ps.push({ x: c.x + Math.cos(g) * S * 0.46, y: c.y + Math.sin(g) * S * 0.46, vx: Math.cos(g) * S * 0.4, vy: -rnd(0.9, 2.2) * S, born: crownAt + rnd(0, 0.35), max: rnd(0.4, 0.7), r: (theme === 'snow' ? rnd(0.08, 0.16) : rnd(0.025, 0.055)) * S, top: true, ember: theme !== 'snow', flake: theme === 'snow', f });
       }
     }
-    for (const c of caps)
-      for (let i = 0; i < 9; i++) ps.push({ x: c.p.x + rnd(-0.3, 0.3) * S, y: c.p.y + rnd(-0.3, 0.3) * S, vx: rnd(-1.6, 0.4) * S, vy: rnd(-0.4, 1.6) * S, born: c.t + 0.06, max: rnd(0.25, 0.45), r: rnd(0.025, 0.05) * S, top: true, ember: true, f: FIRE[side] });
+    for (const c of caps) {
+      if (theme === 'eye') for (let i = 0; i < 9; i++) ps.push({ x: c.p.x + rnd(-0.3, 0.3) * S, y: c.p.y + rnd(-0.3, 0.3) * S, vx: rnd(-1.6, 0.4) * S, vy: rnd(-0.4, 1.6) * S, born: c.t + 0.06, max: rnd(0.25, 0.45), r: rnd(0.025, 0.05) * S, top: true, ember: true, f: FIRE[side] });
+      // a blown out candle: smoke curls up from the wick
+      if (theme === 'candle') for (let i = 0; i < 9; i++) ps.push({ x: c.p.x + rnd(-0.06, 0.06) * S, y: c.p.y - 0.42 * S, vx: rnd(-0.22, 0.22) * S, vy: rnd(-1.15, -0.6) * S, born: c.t + 0.04 + i * 0.045, max: rnd(0.5, 0.8), r: rnd(0.1, 0.18) * S, top: true, f: SMOKE });
+      // a snowman hit by a snowball
+      if (theme === 'snow')
+        for (let i = 0; i < 16; i++) {
+          const g = (i / 16) * Math.PI * 2 + rnd(-0.2, 0.2);
+          const v = rnd(0.7, 2) * S;
+          ps.push({ x: c.p.x, y: c.p.y - 0.15 * S, vx: Math.cos(g) * v, vy: Math.sin(g) * v - 0.5 * S, born: c.t + 0.02, max: rnd(0.35, 0.6), r: (i % 3 === 0 ? rnd(0.1, 0.16) : rnd(0.12, 0.22)) * S, top: true, flake: i % 3 === 0, f: SNOW });
+        }
+    }
 
     const end = Math.max(t0(n - 1) + SLIDE + 0.5, crownAt !== null ? crownAt + 0.95 : 0, ...caps.map((c) => c.t + 0.5));
-    const ring = (im: HTMLImageElement, p: V, size: number, rot: number, alpha: number) => {
-      if (!ready(im) || alpha <= 0) return;
+    const ring = (p: V, size: number, rot: number, alpha: number) => {
+      if (alpha <= 0) return;
       U.save();
-      U.globalAlpha = alpha;
+      U.globalAlpha = Math.min(1, alpha);
       U.translate(p.x, p.y);
-      U.rotate(rot);
-      U.drawImage(im, -size / 2, -size / 2, size, size);
+      if (theme === 'eye') {
+        const im = sprite(`ring-${side}`);
+        U.rotate(rot);
+        if (ready(im)) U.drawImage(im, -size / 2, -size / 2, size, size);
+      } else if (theme === 'candle') {
+        const f = CANDLE[side];
+        const g = U.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.5);
+        g.addColorStop(0, rgba(f[0], 0.75));
+        g.addColorStop(0.6, rgba(f[1], 0.45));
+        g.addColorStop(0.8, rgba(f[0], 0.95));
+        g.addColorStop(0.86, rgba(f[1], 0.6));
+        g.addColorStop(1, rgba(f[2], 0));
+        U.fillStyle = g;
+        U.beginPath();
+        U.arc(0, 0, size / 2, 0, 7);
+        U.fill();
+      } else {
+        U.rotate(rot);
+        const z = S * 0.27;
+        for (let i = 0; i < 10; i++) {
+          U.rotate(Math.PI / 5);
+          U.drawImage(flake(), -z / 2, -size * 0.42 - z / 2, z, z);
+        }
+      }
       U.restore();
     };
     let raf = 0;
@@ -181,7 +252,7 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
         for (let k = 0; k < n; k++) {
           const a = pts[k];
           const b = pts[k + 1];
-          const f = FIRE[`${side}${kingNow(k) ? 'k' : ''}` as 'w'];
+          const f = paletteOf(theme, `${side}${kingNow(k) ? 'k' : ''}` as 'w');
           const head = ease((t - t0(k)) / SLIDE);
           const tail = ease((t - t0(k) - 0.16) / (kingNow(k) ? 0.46 : 0.34));
           if (t > t0(k) && head > tail + 0.01) {
@@ -203,14 +274,14 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
           }
           // ring of fire where it lands
           const u = (t - t0(k) - SLIDE + 0.05) / 0.46;
-          if (u > 0 && u < 1 && !(crownAt !== null && Math.abs(t0(k) + SLIDE - crownAt) < 0.02)) ring(sprite(`ring-${side}`), b, S * (1.15 + 0.75 * ease(u)), u * 0.9, Math.min(1, u * 6) * (1 - u * u));
+          if (u > 0 && u < 1 && !(crownAt !== null && Math.abs(t0(k) + SLIDE - crownAt) < 0.02)) ring(b, S * (1.15 + 0.75 * ease(u)), u * 0.9, Math.min(1, u * 6) * (1 - u * u));
         }
       if (crownAt !== null) {
         const u = (t - crownAt) / 0.92;
         const c = pts[h ? h.crownStep! + 1 : 1];
         if (u > 0 && u < 1) {
-          ring(sprite(`ring-${side}`), c, S * (1.2 + 0.85 * ease(u * 2)), u * 2.6, Math.min(1, u * 8) * (u < 0.6 ? 1 : (1 - u) / 0.4));
-          ring(sprite(`ring-${side}`), c, S * (1.6 + 1.2 * ease(u)), -u * 1.8, 0.55 * (1 - u));
+          ring(c, S * (1.2 + 0.85 * ease(u * 2)), u * 2.6, Math.min(1, u * 8) * (u < 0.6 ? 1 : (1 - u) / 0.4));
+          ring(c, S * (1.6 + 1.2 * ease(u)), -u * 1.8, 0.55 * (1 - u));
         }
       }
       let alive = 0;
@@ -223,7 +294,14 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
         const x = p.x + p.vx * dt;
         const y = p.y + p.vy * dt + (p.ember ? S * 1.1 * dt * dt : 0);
         const g = p.top ? O : U;
-        if (p.ember) {
+        if (p.flake) {
+          g.save();
+          g.globalAlpha = 1 - k * k;
+          g.translate(x, y + S * 0.9 * dt * dt);
+          g.rotate(dt * 5 + p.r);
+          g.drawImage(flake(), -p.r, -p.r, p.r * 2, p.r * 2);
+          g.restore();
+        } else if (p.ember) {
           g.fillStyle = rgba(k < 0.4 ? p.f[0] : p.f[1], 1 - k);
           g.beginPath();
           g.arc(x, y, p.r * (1 - k * 0.5), 0, 7);
@@ -236,7 +314,7 @@ export function DragonFx({ side, king, from, to, id, hops, posOf, trigger, claws
         }
       }
       // claws: ripped open from the top right, then burning out
-      for (const c of caps) {
+      for (const c of theme === 'eye' ? caps : []) {
         const dt = t - c.t;
         if (dt <= 0 || dt > 0.48) continue;
         const im = sprite(`claw-${side}`);

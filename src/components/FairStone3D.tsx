@@ -5,6 +5,7 @@ import { FAIR_ITEMS, FAIR_PIECE_ITEMS, fairTryBoard } from '../services/fair.ts'
 import { registerSkins, skinClasses } from '../services/skins.ts';
 import { everyActive } from '../services/telegram.ts';
 import { Board } from './Board.tsx';
+import { rigOf } from './EyeRig.tsx';
 import { StonePiece, StoneSpin } from './StonesShop.tsx';
 
 type PtrEv = { clientX: number; clientY: number; pointerId: number; currentTarget: EventTarget | null };
@@ -19,7 +20,7 @@ const STEPS: Array<{ sel?: number; mv?: [number, number, number?] }> = [{}, { se
 /** Winter Fair: a stone set on its board in 3D. Drag: left/right turns the board, up/down changes the angle. */
 export function FairStone3D({ slug, children }: { slug: string; children?: ReactNode }) {
   const { t } = useI18n();
-  const [tab, setTab] = useState<'board' | 'spin' | 'king'>('board');
+  const [tab, setTab] = useState<'board' | 'spin' | 'man' | 'king'>('board');
   const [ang, setAng] = useState({ rx: 34, rz: -10 });
   const [step, setStep] = useState(0);
   const drag = useRef<{ x: number; y: number; rx: number; rz: number } | null>(null);
@@ -68,7 +69,7 @@ export function FairStone3D({ slug, children }: { slug: string; children?: React
   return (
     <div className="fs3d">
       <div className="seg" role="tablist">
-        {([['board', t('fair.v3d')], ['spin', t('fair.vspin')], ['king', t('fair.vking')]] as Array<[typeof tab, string]>).map(([id, label]) => (
+        {([['board', t('fair.v3d')], rigOf(slug) === 'eye' ? ['spin', t('fair.vspin')] : ['man', t('fair.vman')], ['king', t('fair.vking')]] as Array<[typeof tab, string]>).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={`seg-btn ${tab === id ? 'seg-on' : ''}`} onClick={() => setTab(id)}>
             {label}
           </button>
@@ -91,8 +92,8 @@ export function FairStone3D({ slug, children }: { slug: string; children?: React
           <StoneSpin slug={slug} style={item?.style} />
         ) : (
           <span className="st-pair">
-            <StonePiece slug={slug} side="w" king size={128} />
-            <StonePiece slug={slug} side="b" king size={128} />
+            <StonePiece slug={slug} side="w" king={tab === 'king'} size={128} />
+            <StonePiece slug={slug} side="b" king={tab === 'king'} size={128} />
           </span>
         )}
       </div>

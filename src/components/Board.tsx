@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Crown } from './Crown.tsx';
 import { DragonFx } from './DragonFx.tsx';
-import { EyeRig, eyeSides, gaze } from './EyeRig.tsx';
+import { EyeRig, eyeSides, gaze, rigClass } from './EyeRig.tsx';
 import { FxCanvas } from './FxCanvas.tsx';
 import { ComboFx, type ComboTier } from './ComboFx.tsx';
 import { isDark, rc, squareName, type Cell } from '../engine/index.ts';
@@ -249,7 +249,7 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
 
   // living stones (Ajdar ko'zi): every eye follows the selected stone, else the last move; one blinks now and then
   const eyes = eyeSides(skinClass);
-  const hasEyes = eyes.w || eyes.b;
+  const hasEyes = !!(eyes.w || eyes.b);
   const focusSq = anim ? (anim.step < 0 ? anim.from : anim.stops[anim.step]) : (selected ?? lastMove?.to ?? null);
   const focus = focusSq === null ? null : pos(focusSq);
   const toMove: 'w' | 'b' = moverCell > 0 ? 'b' : 'w';
@@ -264,7 +264,7 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
       const l = eyeIds.current;
       if (l.length === 0 || left-- <= 0) return;
       setBlink(l[Math.floor(Math.random() * l.length)]);
-      off = window.setTimeout(() => setBlink(null), 420);
+      off = window.setTimeout(() => setBlink(null), 900);
     }, 4200);
     return () => {
       stop();
@@ -301,7 +301,7 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
   };
 
   return (
-    <div className={`board-wrap fx-premium ${skinClass} ${lively === 'live' ? '' : lively === 'rest' ? 'st-rest' : 'st-rest st-off'} ${hasEyes ? (stare ? 'eyes-stare' : `eyes-turn-${toMove}`) : ''} ${tilt ? 'b3d' : ''}`}>
+    <div className={`board-wrap fx-premium ${skinClass} ${lively === 'live' ? '' : lively === 'rest' ? 'st-rest' : 'st-rest st-off'} ${hasEyes ? (stare ? 'eyes-stare' : `eyes-turn-${toMove}`) : ''} ${tilt ? 'b3d' : ''} ${(eyes.w && eyes.w !== 'eye') || (eyes.b && eyes.b !== 'eye') ? 'has-figs' : ''}`}>
       <div className={`board ${shake > 0 ? (shake % 2 ? 'board-shake' : 'board-shake board-shake-2') : ''} ${disabled ? 'board-disabled' : ''}`} role="grid" aria-label={t('board.label')}>
         {squares.map((i) => {
           const [r, c] = rc(i);
@@ -349,10 +349,10 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
           {gone.map(({ id, cell, i, k }) => {
             const p = pos(i);
             return (
-              <div key={`g${id}-${k}`} className={`piece piece-gone ${cell > 0 ? 'piece-w' : 'piece-b'} ${cell === 2 || cell === -2 ? 'piece-king' : ''} ${(cell > 0 ? eyes.w : eyes.b) ? 'has-rig' : ''}`} style={{ ['--x' as string]: p.x, ['--y' as string]: p.y }}>
+              <div key={`g${id}-${k}`} className={`piece piece-gone ${cell > 0 ? 'piece-w' : 'piece-b'} ${cell === 2 || cell === -2 ? 'piece-king' : ''} ${rigClass(cell > 0 ? eyes.w : eyes.b)}`} style={{ ['--x' as string]: p.x, ['--y' as string]: p.y }}>
                 <span className="piece-edge" />
                 <span className="piece-disc">
-                  {(cell > 0 ? eyes.w : eyes.b) && <EyeRig side={cell > 0 ? 'w' : 'b'} king={Math.abs(cell) === 2} />}
+                  {(cell > 0 ? eyes.w : eyes.b) && <EyeRig kind={(cell > 0 ? eyes.w : eyes.b)!} side={cell > 0 ? 'w' : 'b'} king={Math.abs(cell) === 2} />}
                   <i className="pfx" />
                   <i className="p-gloss" />
                 </span>
@@ -368,12 +368,12 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
             const king = cell === 2 || cell === -2;
             const rig = white ? eyes.w : eyes.b;
             return (
-              <div key={id} data-pid={id} className={`piece ${white ? 'piece-w' : 'piece-b'} ${king ? 'piece-king' : ''} ${selected === i ? 'piece-selected' : ''} ${crowned === id ? 'piece-crowned' : ''} ${moving ? 'piece-moving' : ''} ${rig ? 'has-rig' : ''}`} style={{ ['--x' as string]: p.x, ['--y' as string]: p.y }}>
+              <div key={id} data-pid={id} className={`piece ${white ? 'piece-w' : 'piece-b'} ${king ? 'piece-king' : ''} ${selected === i ? 'piece-selected' : ''} ${crowned === id ? 'piece-crowned' : ''} ${moving ? 'piece-moving' : ''} ${rigClass(rig)}`} style={{ ['--x' as string]: p.x, ['--y' as string]: p.y, ...(rig && rig !== 'eye' ? { zIndex: (moving ? 20 : 4) + p.y } : null) }}>
                 <span className="piece-edge" />
                 <span className="piece-disc">
                   <i className="pfx" />
                   <i className="p-gloss" />
-                  {rig ? <EyeRig side={white ? 'w' : 'b'} king={king} look={focus && !stare ? gaze(p.x, p.y, focus.x, focus.y) : null} blink={blink === id} /> : king && <Crown />}
+                  {rig ? <EyeRig kind={rig} side={white ? 'w' : 'b'} king={king} look={focus && !stare ? gaze(p.x, p.y, focus.x, focus.y) : null} blink={blink === id} /> : king && <Crown />}
                 </span>
                 {crowned === id && <span className="crown-burst" />}
               </div>
@@ -385,6 +385,7 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
         )}
         {hasEyes && lastMove && (moverCell > 0 ? eyes.w : moverCell < 0 && eyes.b) && (
           <DragonFx
+            theme={(moverCell > 0 ? eyes.w : eyes.b)!}
             side={moverCell > 0 ? 'w' : 'b'}
             king={Math.abs(moverCell) === 2}
             from={pos(lastMove.from)}

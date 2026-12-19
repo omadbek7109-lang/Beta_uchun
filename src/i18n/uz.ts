@@ -1609,6 +1609,7 @@ export const uz = {
   'fair.drag': "Barmoq bilan aylantiring",
   'fair.v3d': "Doskada",
   'fair.vspin': "Aylantirish",
+  'fair.vman': "Oddiy dona",
   'fair.vking': "Damka",
   'fair.betaStars': "Beta: Stars yechilmaydi, dona bepul beriladi.",
   'fair.confirmStars': "«{name}» ni {stars} ⭐ ga sotib olasizmi?",

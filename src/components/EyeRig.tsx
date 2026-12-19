@@ -1,15 +1,23 @@
 /**
- * "Ajdar ko'zi" stones (Winter Fair): the eye is cut into layers — iris + pupil, eyelid, scales with an opening —
- * so it can look at a square, widen its pupil and blink. Everything moves with transforms only, and only for a moment
- * (after a move / one blink now and then): a resting board draws no new frames.
+ * Living stones of the Winter Fair. Two families:
+ *  - "Ajdar ko'zi" (eye): iris + pupil, eyelid and scales with an opening — looks at a square, widens its pupil, blinks;
+ *  - figures (candle, snow): a standing sculpture in two layers — a candle in an ice lotus whose flame sways,
+ *    a snowman whose head turns. They stand on the square, taller than a flat stone.
+ * Everything moves with transforms only, and only for a moment after a move: a resting board draws no new frames.
  */
 import type { CSSProperties } from 'react';
 
-const SLUG = 'wf-eye-stones';
-const RIG_W = new RegExp(`(^| )sk-(p|pw)-${SLUG}( |$)`);
-const RIG_B = new RegExp(`(^| )sk-(p|pb)-${SLUG}( |$)`);
-/** which sides of a board with these skin classes are living eyes */
-export const eyeSides = (skin: string) => ({ w: RIG_W.test(skin), b: RIG_B.test(skin) });
+export type RigKind = 'eye' | 'candle' | 'snow';
+const KINDS: Record<string, RigKind> = { 'wf-eye-stones': 'eye', 'wf-candle-stones': 'candle', 'wf-snow-stones': 'snow' };
+export const rigOf = (slug: string): RigKind | null => KINDS[slug] ?? null;
+const SIDE = Object.entries(KINDS).map(([slug, kind]) => ({ kind, w: new RegExp(`(^| )sk-(p|pw)-${slug}( |$)`), b: new RegExp(`(^| )sk-(p|pb)-${slug}( |$)`) }));
+/** which sides of a board with these skin classes are living stones, and of what kind */
+export const eyeSides = (skin: string): { w: RigKind | null; b: RigKind | null } => ({
+  w: SIDE.find((s) => s.w.test(skin))?.kind ?? null,
+  b: SIDE.find((s) => s.b.test(skin))?.kind ?? null,
+});
+/** classes the stone's wrapper needs */
+export const rigClass = (kind: RigKind | null) => (!kind ? '' : kind === 'eye' ? 'has-rig' : `has-fig has-fig-${kind}`);
 
 /** where an eye at (x, y) looks to see (tx, ty): a direction, weaker when the square is next to it */
 export function gaze(x: number, y: number, tx: number, ty: number): { gx: number; gy: number } {
@@ -21,9 +29,20 @@ export function gaze(x: number, y: number, tx: number, ty: number): { gx: number
   return { gx: +(dx * k).toFixed(3), gy: +(dy * k).toFixed(3) };
 }
 
-export function EyeRig({ side, king, look, blink }: { side: 'w' | 'b'; king: boolean; look?: { gx: number; gy: number } | null; blink?: boolean }) {
+export function EyeRig({ kind = 'eye', side, king, look, blink }: { kind?: RigKind; side: 'w' | 'b'; king: boolean; look?: { gx: number; gy: number } | null; blink?: boolean }) {
+  const style = look ? ({ '--gx': look.gx, '--gy': look.gy } as CSSProperties) : undefined;
+  const v = `${side}${king ? 'k' : 'm'}`;
+  if (kind !== 'eye')
+    return (
+      <span className={`fig fig-${kind} fig-${kind}-${v} ${blink ? 'fig-alive' : ''}`} style={style}>
+        {kind === 'snow' && <i className="fig-b" />}
+        <i className="fig-a" />
+        {kind === 'candle' && <i className="fig-glow" />}
+        {kind === 'candle' && <i className="fig-b" />}
+      </span>
+    );
   return (
-    <span className={`eye-rig er-${side}${king ? 'k' : 'm'} ${blink ? 'er-blink' : ''}`} style={look ? ({ '--gx': look.gx, '--gy': look.gy } as CSSProperties) : undefined}>
+    <span className={`eye-rig er-${v} ${blink ? 'er-blink' : ''}`} style={style}>
       <i className="er-ball">
         <i className="er-pupil" />
       </i>
