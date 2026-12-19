@@ -1,6 +1,6 @@
 /**
- * Move effects of the living stones. Themes: dragon (below), candle (embers, a ring of light, smoke over a captured
- * candle) and snow (powder, flying flakes, a snowball splash on captures).
+ * Move effects of the living stones. Themes: dragon (below), deer (glowing hoof prints, a ring of light, an antler
+ * swipe over a captured stone) and snow (powder, flying flakes, a snowball splash on captures).
  * "Ajdar ko'zi": the stone leaps, leaves a flame trail and lands in a ring of fire; every captured stone
  * is slashed by three burning claws; a man that becomes a king is wrapped in a big ring. Kings burn red.
  * Two canvases (under / over the stones), alive only while a move is being shown — no frames on a resting board.
@@ -23,7 +23,7 @@ const FIRE: Record<'w' | 'b' | 'wk' | 'bk', [C3, C3, C3]> = {
   wk: [[255, 226, 190], [255, 66, 20], [160, 4, 8]],
   bk: [[255, 214, 236], [255, 36, 96], [124, 0, 96]],
 };
-const CANDLE: typeof FIRE = {
+const DEER: typeof FIRE = {
   w: [[255, 246, 200], [255, 190, 70], [236, 120, 10]],
   b: [[226, 248, 255], [70, 176, 255], [26, 76, 226]],
   wk: [[255, 236, 190], [255, 84, 40], [200, 10, 24]],
@@ -31,7 +31,7 @@ const CANDLE: typeof FIRE = {
 };
 const SNOW: [C3, C3, C3] = [[255, 255, 255], [214, 232, 255], [150, 186, 240]];
 const SMOKE: [C3, C3, C3] = [[214, 218, 228], [150, 156, 172], [96, 102, 120]];
-const paletteOf = (theme: RigKind, key: 'w' | 'b' | 'wk' | 'bk') => (theme === 'snow' ? SNOW : theme === 'candle' ? CANDLE[key] : FIRE[key]);
+const paletteOf = (theme: RigKind, key: 'w' | 'b' | 'wk' | 'bk') => (theme === 'snow' ? SNOW : theme === 'deer' ? DEER[key] : FIRE[key]);
 const HOP = 0.36; // = HOP_MS in Board
 const SLIDE = 0.3;
 const images = new Map<string, HTMLImageElement>();
@@ -191,8 +191,9 @@ export function DragonFx({ theme, side, king, from, to, id, hops, posOf, trigger
     }
     for (const c of caps) {
       if (theme === 'eye') for (let i = 0; i < 9; i++) ps.push({ x: c.p.x + rnd(-0.3, 0.3) * S, y: c.p.y + rnd(-0.3, 0.3) * S, vx: rnd(-1.6, 0.4) * S, vy: rnd(-0.4, 1.6) * S, born: c.t + 0.06, max: rnd(0.25, 0.45), r: rnd(0.025, 0.05) * S, top: true, ember: true, f: FIRE[side] });
-      // a blown out candle: smoke curls up from the wick
-      if (theme === 'candle') for (let i = 0; i < 9; i++) ps.push({ x: c.p.x + rnd(-0.06, 0.06) * S, y: c.p.y - 0.42 * S, vx: rnd(-0.22, 0.22) * S, vy: rnd(-1.15, -0.6) * S, born: c.t + 0.04 + i * 0.045, max: rnd(0.5, 0.8), r: rnd(0.1, 0.18) * S, top: true, f: SMOKE });
+      // splinters thrown up by the antlers
+      if (theme === 'deer')
+        for (let i = 0; i < 14; i++) ps.push({ x: c.p.x + rnd(-0.25, 0.25) * S, y: c.p.y - rnd(0, 0.3) * S, vx: rnd(-1.5, 1.5) * S, vy: rnd(-2.4, -0.8) * S, born: c.t + 0.07, max: rnd(0.35, 0.6), r: rnd(0.025, 0.055) * S, top: true, ember: true, f: DEER[side] });
       // a snowman hit by a snowball
       if (theme === 'snow')
         for (let i = 0; i < 16; i++) {
@@ -212,8 +213,8 @@ export function DragonFx({ theme, side, king, from, to, id, hops, posOf, trigger
         const im = sprite(`ring-${side}`);
         U.rotate(rot);
         if (ready(im)) U.drawImage(im, -size / 2, -size / 2, size, size);
-      } else if (theme === 'candle') {
-        const f = CANDLE[side];
+      } else if (theme === 'deer') {
+        const f = DEER[side];
         const g = U.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.5);
         g.addColorStop(0, rgba(f[0], 0.75));
         g.addColorStop(0.6, rgba(f[1], 0.45));
@@ -262,7 +263,7 @@ export function DragonFx({ theme, side, king, from, to, id, hops, posOf, trigger
               const q1 = tail + ((head - tail) * (i + 1)) / 8;
               const w = (i + 1) / 8;
               U.lineCap = 'round';
-              for (const [lw, c, al] of [[0.5, f[2], 0.22], [0.28, f[1], 0.5], [0.1, f[0], 0.85]] as Array<[number, C3, number]>) {
+              for (const [lw, c, al] of (theme === 'deer' ? [[0.34, f[2], 0.2], [0.14, f[1], 0.3]] : [[0.5, f[2], 0.22], [0.28, f[1], 0.5], [0.1, f[0], 0.85]]) as Array<[number, C3, number]>) {
                 U.strokeStyle = rgba(c, al * w);
                 U.lineWidth = lw * S * (0.25 + 0.75 * w);
                 U.beginPath();
@@ -284,6 +285,57 @@ export function DragonFx({ theme, side, king, from, to, id, hops, posOf, trigger
           ring(c, S * (1.6 + 1.2 * ease(u)), -u * 1.8, 0.55 * (1 - u));
         }
       }
+      if (theme === 'deer' && !clawsOnly)
+        // hoof prints left along the way, glowing out one after another
+        for (let k = 0; k < n; k++) {
+          const a = pts[k];
+          const b = pts[k + 1];
+          const f = paletteOf(theme, `${side}${kingNow(k) ? 'k' : ''}` as 'w');
+          const len = Math.hypot(b.x - a.x, b.y - a.y);
+          const m = Math.max(2, Math.round(len / (S * 0.42)));
+          for (let i = 1; i < m; i++) {
+            const q = i / m;
+            const dt = t - t0(k) - q * 0.2;
+            if (dt < 0 || dt > 0.62) continue;
+            U.save();
+            U.globalAlpha = Math.min(1, dt * 14) * (1 - dt / 0.62);
+            U.translate(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q);
+            U.rotate(Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2);
+            U.translate((i % 2 ? 0.13 : -0.13) * S, 0);
+            for (const e of [-1, 1]) {
+              U.fillStyle = rgba(f[2], 0.7);
+              U.beginPath();
+              U.ellipse(e * 0.048 * S, 0, 0.055 * S, 0.12 * S, e * 0.22, 0, 7);
+              U.fill();
+              U.fillStyle = rgba(f[0], 1);
+              U.beginPath();
+              U.ellipse(e * 0.048 * S, 0, 0.032 * S, 0.092 * S, e * 0.22, 0, 7);
+              U.fill();
+            }
+            U.restore();
+          }
+        }
+      if (theme === 'deer')
+        // antlers sweeping up from below: two crossing arcs of light
+        for (const c of caps) {
+          const dt = t - c.t;
+          if (dt <= 0 || dt > 0.42) continue;
+          const open = ease(dt / 0.16);
+          const f = DEER[side];
+          O.save();
+          O.translate(c.p.x, c.p.y - 0.1 * S);
+          O.globalAlpha = dt < 0.18 ? 1 : 1 - (dt - 0.18) / 0.24;
+          O.lineCap = 'round';
+          for (const e of [-1, 1])
+            for (const [lw, col, al] of [[0.17, f[2], 0.5], [0.09, f[1], 0.9], [0.035, f[0], 1]] as Array<[number, C3, number]>) {
+              O.strokeStyle = rgba(col, al);
+              O.lineWidth = lw * S * (1 - dt * 0.8);
+              O.beginPath();
+              O.ellipse(e * 0.34 * S, -0.2 * S, 0.44 * S, 0.62 * S, e * 0.35, Math.PI / 2 + e * 0.5, Math.PI / 2 + e * 0.5 - e * Math.PI * 0.62 * open, e > 0);
+              O.stroke();
+            }
+          O.restore();
+        }
       let alive = 0;
       for (const p of ps) {
         const k = (t - p.born) / p.max;

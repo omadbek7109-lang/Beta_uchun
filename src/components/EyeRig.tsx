@@ -1,14 +1,14 @@
 /**
  * Living stones of the Winter Fair. Two families:
  *  - "Ajdar ko'zi" (eye): iris + pupil, eyelid and scales with an opening — looks at a square, widens its pupil, blinks;
- *  - figures (candle, snow): a standing sculpture in two layers — a candle in an ice lotus whose flame sways,
- *    a snowman whose head turns. They stand on the square, taller than a flat stone.
+ *  - figures (deer, snow): a standing sculpture in two layers, body and head — the head turns to the move;
+ *    a deer king's burning antlers are a third layer that flares up. They stand on the square, taller than a flat stone.
  * Everything moves with transforms only, and only for a moment after a move: a resting board draws no new frames.
  */
 import type { CSSProperties } from 'react';
 
-export type RigKind = 'eye' | 'candle' | 'snow';
-const KINDS: Record<string, RigKind> = { 'wf-eye-stones': 'eye', 'wf-snow-stones': 'snow' };
+export type RigKind = 'eye' | 'deer' | 'snow';
+const KINDS: Record<string, RigKind> = { 'wf-eye-stones': 'eye', 'wf-deer-stones': 'deer', 'wf-snow-stones': 'snow' };
 export const rigOf = (slug: string): RigKind | null => KINDS[slug] ?? null;
 const SIDE = Object.entries(KINDS).map(([slug, kind]) => ({ kind, w: new RegExp(`(^| )sk-(p|pw)-${slug}( |$)`), b: new RegExp(`(^| )sk-(p|pb)-${slug}( |$)`) }));
 /** which sides of a board with these skin classes are living stones, and of what kind */
@@ -37,8 +37,11 @@ export function EyeRig({ kind = 'eye', side, king, look, blink }: { kind?: RigKi
       <span className={`fig fig-${kind} fig-${kind}-${v} ${blink ? 'fig-alive' : ''}`} style={style}>
         {kind === 'snow' && <i className="fig-b" />}
         <i className="fig-a" />
-        {kind === 'candle' && <i className="fig-glow" />}
-        {kind === 'candle' && <i className="fig-b" />}
+        {kind === 'deer' && (
+          <i className="fig-b">
+            {king && <i className="fig-c" />}
+          </i>
+        )}
       </span>
     );
   return (

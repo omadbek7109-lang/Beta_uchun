@@ -10863,8 +10863,8 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
 .fair-piece-row .btn { flex: 1 1 130px; }
 .fair-stars { font-size: 1rem; color: #ffd76a; }
 
-/* ================================================================ Winter Fair — standing figures (candle in an ice lotus, snowmen)
- * Two layers: a = body, b = the part that moves (flame / head), turning around --o. The base stands on the square's middle. */
+/* ================================================================ Winter Fair — standing figures (royal deer, snowmen)
+ * Two layers: a = body, b = the head, turning around --o. The base stands on the square's middle. */
 .board-wrap .piece.has-fig .piece-disc { width: 100%; height: 100%; background: none; box-shadow: none; border-radius: 0; }
 .piece.has-fig::before, .piece.has-fig::after, .piece.has-fig .piece-disc::before, .piece.has-fig .piece-disc::after,
 .piece.has-fig .piece-disc > .p-gloss, .piece.has-fig .piece-disc > .pfx, .has-fig .crown-burst { display: none !important; }
@@ -10883,26 +10883,14 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
 /* standing upright on the tilted board: undo the foreshortening and the turn */
 .b3d .fig { transform: rotate(calc(var(--rz) * -1)) scaleY(1.17); }
 .b3d .piece-selected .fig { transform: rotate(calc(var(--rz) * -1)) translateY(-7%) scale(1.06, 1.24); }
-/* candle: the flame leans to the move, burns higher on its side's turn */
-.fig-candle .fig-b { transform: rotate(calc(var(--gx, 0) * 15deg)) scale(var(--fl, 1)); }
-.fig-candle-wm .fig-b, .fig-candle-bm .fig-b { transform: rotate(calc(var(--gx, 0) * 15deg)) scale(calc(var(--fl, 1) * 1.4)); }
 /* tall stones of the back row stand in front of the frame */
 .board-wrap.has-figs .board { position: relative; z-index: 5; overflow: visible; background-clip: padding-box; }
-.fig-candle .fig-glow { inset: auto; left: 22%; top: 8%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(closest-side, var(--gl), transparent); opacity: 0.5; }
-.fig-candle-wm { --gl: rgba(255, 190, 70, 0.75); }
-.fig-candle-wk { --gl: rgba(255, 110, 50, 0.8); }
-.fig-candle-bm { --gl: rgba(60, 160, 255, 0.75); }
-.fig-candle-bk { --gl: rgba(170, 90, 255, 0.8); }
-.fig-candle-wk .fig-glow, .fig-candle-bk .fig-glow { left: 12%; top: -6%; width: 76%; height: 76%; opacity: 0.8; }
-.eyes-turn-w .piece-w, .eyes-turn-b .piece-b { --fl: 1.14; }
-.eyes-turn-w .piece-b, .eyes-turn-b .piece-w { --fl: 0.9; }
-.piece.piece-selected, .eyes-stare .piece { --fl: 1.3; }
-.fig-candle.fig-alive .fig-b { animation: fig-flicker 0.85s ease-in-out; }
-@keyframes fig-flicker {
-  20% { transform: rotate(-9deg) scale(0.94, 1.16); }
-  45% { transform: rotate(8deg) scale(1.05, 0.94); }
-  70% { transform: rotate(-4deg) scale(0.97, 1.1); }
-}
+/* deer: the head turns to the move; a king's antlers burn (layer c flares over them) */
+.fig-deer .fig-b { transform: translateX(calc(var(--gx, 0) * 2%)) rotate(calc(var(--gx, 0) * 6deg)); }
+.fig i.fig-c { background-image: var(--c) !important; transform-origin: 50% 34%; opacity: 0; mix-blend-mode: plus-lighter; }
+.fig-deer.fig-alive .fig-b { animation: fig-nod 0.85s ease-in-out; }
+.fig-deer.fig-alive .fig-c, .piece-selected .fig-c { animation: fig-flare 0.85s ease-in-out; }
+@keyframes fig-flare { 30% { opacity: 0.75; transform: scale(1.03, 1.1); } 55% { opacity: 0.25; transform: scale(1, 1.02); } 75% { opacity: 0.6; transform: scale(1.02, 1.07); } }
 /* snowman: the head turns and tips to the move; now and then one wiggles */
 .fig-snow .fig-b { transform: translateX(calc(var(--gx, 0) * 2.4%)) rotate(calc(var(--gx, 0) * 6deg)); }
 .fig-snow.fig-alive .fig-b { animation: fig-nod 0.85s ease-in-out; }
@@ -10911,12 +10899,7 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
   55% { transform: rotate(6deg); }
   80% { transform: rotate(-2deg); }
 }
-/* captured: the flame goes out, then the lotus breaks; a snowman melts into a puddle */
-.piece-gone.has-fig-candle .fig-b { animation: fig-out 0.16s ease-in forwards; }
-.piece-gone.has-fig-candle .fig-glow { display: none; }
-.piece-gone.has-fig-candle .piece-disc { animation-delay: 0.16s; }
-.piece-gone.has-fig-candle .shard { animation-delay: 0.2s; }
-@keyframes fig-out { to { transform: scale(0.5, 0); } }
+/* captured: a deer breaks into shards; a snowman melts into a puddle */
 .piece-gone.has-fig-snow .piece-disc { animation: none; }
 .piece-gone.has-fig-snow .fig { animation: fig-melt 0.62s cubic-bezier(0.4, 0, 0.7, 1) forwards; }
 @keyframes fig-melt {
@@ -10931,9 +10914,13 @@ button.fair-art { width: 100%; padding: 0; border: 0; cursor: pointer; color: in
 .stone-solo .piece.has-fig .piece-disc { width: 66% !important; height: 66% !important; transform: translateY(26%); }
 .stone-solo .piece.has-fig .piece-edge { width: 70% !important; height: 30% !important; transform: translateY(92%) !important; }
 html.calm .fig, html.calm .fig i { transition: none; }
-html.calm .fig-alive .fig-b, html.calm .piece-crowned .fig { animation: none; }
-@media (prefers-reduced-motion: reduce) { .fig, .fig i { transition: none; } .fig-alive .fig-b, .piece-crowned.has-fig .fig { animation: none !important; } }
+html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fig { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fig, .fig i { transition: none; } .fig-alive .fig-b, .fig .fig-c, .piece-crowned.has-fig .fig { animation: none !important; } }
 .fig.fig-snow-wm { --a: url("stones/fig-snow-wm-a.webp"); --b: url("stones/fig-snow-wm-b.webp"); --o: 50.0% 56.63%; }
 .fig.fig-snow-bm { --a: url("stones/fig-snow-bm-a.webp"); --b: url("stones/fig-snow-bm-b.webp"); --o: 50.0% 56.71%; }
 .fig.fig-snow-wk { --a: url("stones/fig-snow-wk2-a.webp"); --b: url("stones/fig-snow-wk2-b.webp"); --o: 50.0% 45.28%; }
 .fig.fig-snow-bk { --a: url("stones/fig-snow-bk2-a.webp"); --b: url("stones/fig-snow-bk2-b.webp"); --o: 50.0% 45.49%; }
+.fig.fig-deer-wm { --a: url("stones/fig-deer-wm-a.webp"); --b: url("stones/fig-deer-wm-b.webp"); --o: 50.43% 64.66%; }
+.fig.fig-deer-bm { --a: url("stones/fig-deer-bm-a.webp"); --b: url("stones/fig-deer-bm-b.webp"); --o: 49.58% 65.05%; }
+.fig.fig-deer-wk { --a: url("stones/fig-deer-wk-a.webp"); --b: url("stones/fig-deer-wk-b.webp"); --c: url("stones/fig-deer-wk-c.webp"); --o: 51.02% 53.7%; }
+.fig.fig-deer-bk { --a: url("stones/fig-deer-bk-a.webp"); --b: url("stones/fig-deer-bk-b.webp"); --c: url("stones/fig-deer-bk-c.webp"); --o: 49.49% 53.7%; }

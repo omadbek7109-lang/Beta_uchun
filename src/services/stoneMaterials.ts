@@ -5,8 +5,8 @@
  * Every loop animates transform / opacity only (GPU-composited). Loops stop with html.calm, prefers-reduced-motion
  * and html.app-paused (see app.css).
  */
-export type StoneMat = 'porcelain' | 'gold' | 'obsidian' | 'sapphire' | 'emerald' | 'ruby' | 'diamond' | 'celestial' | 'eyegold' | 'eyeviolet' | 'candlegold' | 'candleblue' | 'snowgold' | 'snowblue';
-export const STONE_MATS: readonly StoneMat[] = ['porcelain', 'gold', 'obsidian', 'sapphire', 'emerald', 'ruby', 'diamond', 'celestial', 'eyegold', 'eyeviolet', 'candlegold', 'candleblue', 'snowgold', 'snowblue'];
+export type StoneMat = 'porcelain' | 'gold' | 'obsidian' | 'sapphire' | 'emerald' | 'ruby' | 'diamond' | 'celestial' | 'eyegold' | 'eyeviolet' | 'deergold' | 'deerblue' | 'snowgold' | 'snowblue';
+export const STONE_MATS: readonly StoneMat[] = ['porcelain', 'gold', 'obsidian', 'sapphire', 'emerald', 'ruby', 'diamond', 'celestial', 'eyegold', 'eyeviolet', 'deergold', 'deerblue', 'snowgold', 'snowblue'];
 
 /** the 8 Stones Collection slugs → material */
 export const STONE_BY_SLUG: Record<string, StoneMat> = {
@@ -115,14 +115,14 @@ export const MATERIALS: Record<StoneMat, Mat> = {
     trail: 'none',
     shard: 'background:linear-gradient(140deg,#c58bff,#3b2352 45%,#120a1c);clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);',
   },
-  candlegold: {
+  deergold: {
     c: '#ffc04a',
     c2: '#b8741a',
     idle: ['display:none;'],
     trail: 'none',
     shard: 'background:linear-gradient(140deg,#fff0c0,#ffb02e 50%,#9a5a10);clip-path:polygon(50% 0,85% 35%,62% 100%,30% 92%,12% 30%);',
   },
-  candleblue: {
+  deerblue: {
     c: '#4aa8ff',
     c2: '#16307a',
     idle: ['display:none;'],

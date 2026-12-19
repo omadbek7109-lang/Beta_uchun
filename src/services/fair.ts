@@ -74,6 +74,21 @@ const PIECES: Array<{ slug: string; name_uz: string; name_en: string; stars: num
     desc_en: 'Living eyes: they follow the moved stone, widen on their turn and close when captured.',
   },
   {
+    slug: 'wf-deer-stones',
+    name_uz: 'Qirol kiyiklar',
+    name_en: 'Royal Deer',
+    stars: 35,
+    rarity: 'legendary',
+    image: 'stones/wf-deer-card.webp',
+    style: {
+      w: { c1: '#f6ecd8', c2: '#d9b36a', c3: '#8a5a14', ring: '#c98a2b', tex: 'st-deer-w', mat: 'deergold' },
+      b: { c1: '#5a6a92', c2: '#222c48', c3: '#131a30', ring: '#7f9cff', tex: 'st-deer-b', mat: 'deerblue' },
+    },
+    board: 'wf-lion-board',
+    desc_uz: "Boshini yurilgan tomonga buradi, iz qoldirib sakraydi, shoxi bilan uradi, damkada shoxlari yonadi.",
+    desc_en: 'They turn to the move, leap leaving hoof prints, strike with their antlers; a king has burning antlers.',
+  },
+  {
     slug: 'wf-snow-stones',
     name_uz: 'Qorbolalar',
     name_en: 'Snowmen',
