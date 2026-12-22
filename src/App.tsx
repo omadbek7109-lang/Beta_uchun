@@ -22,6 +22,8 @@ import { Missions } from './pages/Missions.tsx';
 import { Pass } from './pages/Pass.tsx';
 import { ArenaChat } from './pages/ArenaChat.tsx';
 import { Events } from './pages/Events.tsx';
+import { NewYearBox } from './pages/NewYearBox.tsx';
+import { NewYearCover } from './components/NewYearCover.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { Live } from './pages/Live.tsx';
 import { Watch } from './pages/Watch.tsx';
@@ -86,6 +88,9 @@ export function App() {
   }, []);
 
   if (!ready || !introDone || top === 'splash') return <SplashLoader />; // beta: #/splash shows the intro to look at
+
+  // 🎁 Yangi yil qutisi: a full-screen page of its own, without the header and the tab bar
+  if (top === 'quti') return <NewYearBox />;
 
   let page;
   switch (top) {
@@ -193,6 +198,7 @@ export function App() {
         <span className="muted">{t('footer.free')}</span>
       </footer>
       <FairCover home={top === ''} />
+      <NewYearCover home={top === ''} />
       <ChallengeInbox />
       {!route.path.startsWith('/game') && !route.path.startsWith('/chat') && !route.path.startsWith('/event/') && <BottomNav />}
     </div>

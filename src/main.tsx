@@ -11,6 +11,7 @@ import { I18nProvider } from './i18n/index.tsx';
 import { SettingsProvider } from './settings/SettingsProvider.tsx';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
 import { isWinter } from './services/season.ts';
+import { nyCode, startBoxCode } from './services/newYearBox.ts';
 
 // Long press on a link or picture: no browser/Telegram context menu (it would show the site URL). Text fields keep theirs.
 document.addEventListener('contextmenu', (e) => {
@@ -37,6 +38,9 @@ if (/^#tgWebApp/.test(window.location.hash)) history.replaceState(null, '', wind
 {
   const join = startJoinCode();
   if (join) history.replaceState(null, '', window.location.pathname + window.location.search + `#/play?mode=friends&join=${join}`);
+  // a friend's New Year box link: straight to the writing page (Telegram: startapp=quti_CODE, beta site: ?quti=CODE)
+  const box = startBoxCode() ?? nyCode(new URLSearchParams(window.location.search).get('quti'));
+  if (box) history.replaceState(null, '', `${window.location.pathname}#/quti?to=${box}`);
 }
 // Winter Season 02 look (1 Dec – 10 Jan) — set before Telegram's colours are chosen
 document.documentElement.classList.toggle('theme-winter', isWinter());

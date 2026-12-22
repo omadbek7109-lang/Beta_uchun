@@ -235,7 +235,9 @@ Deno.serve(async (req) => {
     // "/start ref_CODE" (invite link): remember the code; the Mini App sign-in links the friend (referral_pending)
     const refStart = /^ref_([A-Za-z2-9]{8})$/.exec(param)?.[1];
     if (refStart) await db().rpc('referral_pending_set', { p_tg: msg.chat.id, p_code: refStart }).then(() => {}, () => {});
-    const appUrl = /^join_[A-Z0-9]{4,8}$/i.test(param) ? `${WEBAPP_URL}#/play?mode=friends&join=${param.slice(5).toUpperCase()}` : WEBAPP_URL;
+    // "/start quti_CODE" (New Year box link): the button opens the writing page of that box
+    const box = /^quti_([A-Z0-9]{8})$/i.exec(param)?.[1]?.toUpperCase();
+    const appUrl = box ? `${WEBAPP_URL}#/quti?to=${box}` : /^join_[A-Z0-9]{4,8}$/i.test(param) ? `${WEBAPP_URL}#/play?mode=friends&join=${param.slice(5).toUpperCase()}` : WEBAPP_URL;
     // coloured buttons (Bot API `style`): green = play, blue = channel; older apps show them in the default colour
     const buttons = [
       [{ text: lang?.startsWith('en') ? '♟ Play now' : "♟ O'yinni boshlash", web_app: { url: appUrl }, style: 'success' }],

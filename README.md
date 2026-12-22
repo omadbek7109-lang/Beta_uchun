@@ -3,6 +3,10 @@
 > the **DAMEO Pass** page (Season 02, easier levels) and the **Profile** page are the beta versions; the shop answers from
 > on-device test data; **Afsona + Prestige** (Rating → Afsonalar tab, profile Prestige card; rules `src/services/prestige.ts`,
 > server draft `supabase/drafts/prestige.sql`, not applied). No winter interface.
+> **Yangi yil qutisi** (`#/quti`, until 3 Jan 2027): friends write sealed wishes, all open on 31 Dec 23:59 Tashkent. Scene
+> `src/newyear`, data `src/services/newYearBox.ts`, art `public/quti`. Beta server: project dameo-beta, `supabase/beta/newyear_box.sql`.
+> To move it to main: apply `supabase/drafts/newyear_box_main.sql`, deploy `telegram-bot`, copy the files above; the test
+> button and `ny_box_preview` exist only in the beta.
 
 # DAMEO — Every Move Matters.
 

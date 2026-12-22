@@ -19,6 +19,7 @@ cpSync('public/frames', 'docs/frames', { recursive: true }); // Profile Frames a
 cpSync('public/badges', 'docs/badges', { recursive: true }); // MAX + Prestige I–VI badges
 cpSync('public/gifts', 'docs/gifts', { recursive: true }); // Telegram Gifts artwork (shop)
 cpSync('public/pass', 'docs/pass', { recursive: true });
+cpSync('public/quti', 'docs/quti', { recursive: true }); // New Year box scene (layers of the owner's drawing)
 cpSync('public/winter', 'docs/winter', { recursive: true }); // Winter Season 02 theme art
 cpSync('public/promo', 'docs/promo', { recursive: true }); // home carousel ad art (Premium Pass) // DAMEO Pass reward artwork (one file per reward)
 cpSync('public/event', 'docs/event', { recursive: true }); // Event section art (tickets, modes, packs)
