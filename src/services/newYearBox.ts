@@ -66,6 +66,17 @@ function deviceKey(): string {
 const KINDS: NyErr[] = ['auth', 'closed', 'notfound', 'self', 'empty', 'long', 'blocked', 'limit', 'full'];
 const toErr = (msg: string) => new NyError(KINDS.find((k) => msg.includes(`ny:${k}`)) ?? 'net');
 
+/** Reading is safe to repeat: a sleeping server or a weak network gets two more tries before the player sees an error. */
+async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await call<T>(fn, args);
+    } catch (e) {
+      if (i >= 2 || (e as NyError).kind !== 'net') throw e;
+      await new Promise((ok) => setTimeout(ok, 1200 * (i + 1)));
+    }
+  }
+}
 async function call<T>(fn: string, args: Record<string, unknown> = {}, betaArgs: Record<string, unknown> = {}): Promise<T> {
   if (backendConfigured) {
     try {
@@ -116,13 +127,13 @@ function box(r: any): NyBox {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(NY_EVENT));
   return b;
 }
-export const nyMyBox = async () => box(await call('ny_box'));
+export const nyMyBox = async () => box(await read('ny_box'));
 /** BETA only: see the opening before the date (the main DAMEO has no such function) */
-export const nyPreview = async () => box(await call('ny_box_preview'));
+export const nyPreview = async () => box(await read('ny_box_preview'));
 export const nyCreate = async (name: string) => box(await call('ny_box_create', {}, { p_name: name }));
 
 /* ------------------------------------------------------------------ a friend's box */
-export const nyInfo = (code: string) => call<NyInfo>('ny_box_info', { p_code: code });
+export const nyInfo = (code: string) => read<NyInfo>('ny_box_info', { p_code: code });
 export async function nySend(code: string, name: string, body: string, anon: boolean): Promise<number> {
   if (isBlockedText(body)) throw new NyError('blocked');
   const r = await call<{ count: number }>('ny_letter_send', { p_code: code, p_body: body, p_anon: anon }, { p_name: name });
