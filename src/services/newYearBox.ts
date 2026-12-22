@@ -151,9 +151,12 @@ export const nyCode = (s: string | null | undefined) => {
 export function startBoxCode(param = tg?.initDataUnsafe?.start_param ?? ''): string | null {
   return /^quti_/i.test(param) ? nyCode(param.slice(5)) : null;
 }
-/** The link opens the writing page at once: in Telegram the Mini App itself, in the beta the beta site. */
+/**
+ * Main DAMEO: the link goes through the bot's Start on purpose (owner, 23 Dec 2026): the bot can write only to people
+ * who pressed Start. The bot answers with one button that opens the writing page. The beta has no such bot: its site.
+ */
 export function nyLink(code: string): string {
-  if (backendConfigured) return `https://t.me/${botUsername() || DAMEO_BOT}?startapp=quti_${code}`;
+  if (backendConfigured) return `https://t.me/${botUsername() || DAMEO_BOT}?start=quti_${code}`;
   return `${window.location.origin}${window.location.pathname}?quti=${code}`;
 }
 /** Telegram's own "choose a chat" window with the text and the link */

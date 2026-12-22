@@ -25,6 +25,7 @@ create index if not exists ny_letters_author_idx on public.ny_letters (author, c
 alter table public.ny_boxes enable row level security;
 alter table public.ny_letters enable row level security;
 revoke all on public.ny_boxes, public.ny_letters from anon, authenticated;
+grant select on public.ny_boxes to service_role; -- the bot greets with the box owner's name
 
 /* the one moment everything depends on: 31 December 2026, 23:59 Tashkent */
 create or replace function public.ny_opens_at() returns timestamptz language sql immutable as $$ select timestamptz '2026-12-31 23:59:00+05' $$;
