@@ -17,8 +17,8 @@ const KEY = 'dameobeta.tickets.v1';
 export const TICKETS_EVENT = 'dameobeta:tickets';
 export const START_TICKETS = 5;
 
-export type TicketMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia' | 'choice' | 'wheel';
-export const TICKET_COST: Record<TicketMode, number> = { kings: 1, reverse: 1, quiz: 2, bomb: 2, fog: 2, trivia: 5, choice: 2, wheel: 2 };
+export type TicketMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia' | 'choice' | 'wheel' | 'mine';
+export const TICKET_COST: Record<TicketMode, number> = { kings: 1, reverse: 1, quiz: 2, bomb: 2, fog: 2, trivia: 5, choice: 2, wheel: 2, mine: 2 };
 
 export interface TicketPack {
   id: 'p50' | 'p100' | 'p250';

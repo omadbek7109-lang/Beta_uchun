@@ -38,6 +38,8 @@ interface Props {
   tilt?: boolean;
   /** Event "Bomba": squares that are bomb targets right now */
   bombTargets?: number[];
+  /** Event "Sirli mina": ids of my own secret mines (a small mark on the piece, only on my phone) */
+  mines?: number[];
 }
 
 const FILES = 'abcdefgh';
@@ -74,7 +76,7 @@ function hopOver(from: number, path: number[], sq: number): number {
   return -1;
 }
 
-function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove, hint, lastMove, showLegal, disabled, shake, onSquare, skin, fx, combo, fog, bombTargets, tilt, stare }: Props) {
+function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove, hint, lastMove, showLegal, disabled, shake, onSquare, skin, fx, combo, fog, bombTargets, mines, tilt, stare }: Props) {
   const t = useT();
   const cosmetics = useCosmetics();
   const skinClass = skin ?? cosmetics?.boardClass ?? '';
@@ -375,6 +377,7 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
                   <i className="p-gloss" />
                   {rig ? <EyeRig kind={rig} side={white ? 'w' : 'b'} king={king} look={focus && !stare ? gaze(p.x, p.y, focus.x, focus.y) : null} blink={blink === id} /> : king && <Crown />}
                 </span>
+                {mines?.includes(id) && <span className="mine-mark">🧨</span>}
                 {crowned === id && <span className="crown-burst" />}
               </div>
             );
