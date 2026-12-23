@@ -17,7 +17,7 @@ import type { OnlineCtx } from '../services/eventRoom.ts';
 import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { FateWheel } from '../components/FateWheel.tsx';
 import { FATES, KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
-import { MINES, MINE_SETUP_MS, cleanMines, baseOf, explode, fillMines, nearMines } from '../services/mines.ts';
+import { MINES, MINE_SETUP_MS, cleanMines, baseOf, explode, fillMines, mineOnPath, nearMines } from '../services/mines.ts';
 import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
 /**
@@ -158,7 +158,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [kills, setKills] = useState({ w: 0, b: 0 });
   const [bombNews, setBombNews] = useState<Color | null>(null);
   const [armed, setArmed] = useState(false);
-  const [boom, setBoom] = useState<{ sq: number; key: number; miss: boolean } | null>(null);
+  const [boom, setBoom] = useState<{ sq: number; also?: number; key: number; miss: boolean } | null>(null);
   const deck = useMemo(() => questionDeck(seed), [seed]);
   /* trivia: the question about the holder (the player who is NOT about to move), his hidden answer, the guess */
   const order = useMemo(() => triviaOrder(seed), [seed]);
@@ -253,10 +253,11 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       const cur = gameRef.current;
       let next = commit(cur, m);
       next = finalResult(next, mode);
-      // the move ended on an enemy mine: the piece explodes and the mine is used up
+      // the move stopped on an enemy mine or passed over it: the piece explodes and the mine is used up
       const mover = colorOf(cur.board[m.from]) as Color;
       const foes = mineRef.current[opp(mover)] ?? [];
-      const hit = mine && foes.includes(m.to);
+      const mineAt = mine ? mineOnPath(m.from, m.path, foes) : -1;
+      const hit = mineAt >= 0;
       const before = next;
       if (hit) next = explode(next, m.to, mover);
       if (wheel) countMove(colorOf(cur.board[m.from]) as Color);
@@ -276,12 +277,12 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         window.setTimeout(
           () => {
             if (phaseRef.current !== 'next') return; // the opponent left meanwhile
-            setBoom({ sq: m.to, key: Date.now(), miss: false });
+            setBoom({ sq: m.to, also: mineAt, key: Date.now(), miss: false });
             window.setTimeout(() => setBoom(null), 900);
             quizSound('boom');
             haptic('error');
             setMineNews(opp(mover));
-            setMineSets((s) => ({ ...s, [opp(mover)]: (s[opp(mover)] ?? []).filter((x) => x !== m.to) }));
+            setMineSets((s) => ({ ...s, [opp(mover)]: (s[opp(mover)] ?? []).filter((x) => x !== mineAt) }));
             window.setTimeout(() => setMineNews(null), 2600);
             gameRef.current = after;
             setIds(gid);
@@ -929,7 +930,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const shownBoard = useMemo(() => (mode === 'fog' && fogged.length ? game.board.map((c, i) => (fogged[i] && colorOf(c) === BOT ? 0 : c)) as Cell[] : game.board), [mode, fogged, game.board]);
   const shownIds = useMemo(() => (mode === 'fog' && fogged.length ? ids.map((v, i) => (fogged[i] && colorOf(game.board[i]) === BOT ? -1 : v)) : ids), [mode, fogged, ids, game.board]);
   const shownLast = mode === 'fog' && lastMove && fogged.length && (fogged[lastMove.to] || fogged[lastMove.from]) ? null : lastMove;
-  const bombTargets = boom ? [boom.sq] : armed ? game.board.map((c, i) => (colorOf(c) === BOT && !fogged[i] ? i : -1)).filter((i) => i >= 0) : [];
+  const bombTargets = boom ? [boom.sq, boom.also ?? boom.sq] : armed ? game.board.map((c, i) => (colorOf(c) === BOT && !fogged[i] ? i : -1)).filter((i) => i >= 0) : [];
   const onSquare = useCallback(
     (i: number) => {
       if (mineSetup) {

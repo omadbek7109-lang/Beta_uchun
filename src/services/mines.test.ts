@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { commit, initialBoard, initialState, legalMoves, type Cell } from '../engine/index.ts';
-import { baseOf, cleanMines, explode, fillMines, MINES, nearMines } from './mines.ts';
+import { baseOf, cleanMines, explode, fillMines, mineOnPath, MINES, nearMines } from './mines.ts';
 
 const at = (m: Record<number, number>, turn: 'w' | 'b' = 'w') => {
   const board = new Array(64).fill(0) as Cell[];
@@ -29,6 +29,18 @@ describe('Sirli mina', () => {
     expect(w).toEqual(b0.map((c, i) => (c > 0 ? i : -1)).filter((i) => i >= 0));
     expect(baseOf('b')).toEqual(b0.map((c, i) => (c < 0 ? i : -1)).filter((i) => i >= 0));
     expect(nearMines(at({ 28: 1, 33: 1, 26: -1 }).board, 'w', [19])).toEqual([28]);
+  });
+  test('a move touches a mine: stopping, sliding over it, jumping over a piece that stands on it, a later hop', () => {
+    expect(mineOnPath(28, [21], [21])).toBe(21);
+    expect(mineOnPath(56, [28], [42])).toBe(42); // a king slides over it
+    expect(mineOnPath(28, [10], [19])).toBe(19); // under the captured piece
+    expect(mineOnPath(28, [10, 24], [17, 24])).toBe(17); // the first one on the way
+    expect(mineOnPath(28, [21], [28, 19])).toBe(-1); // leaving a square or passing beside a mine is safe
+  });
+  test('a king is warned along his open diagonals, a man only next to a mine', () => {
+    expect(nearMines(at({ 56: 2 }).board, 'w', [14])).toEqual([56]);
+    expect(nearMines(at({ 56: 1 }).board, 'w', [14])).toEqual([]);
+    expect(nearMines(at({ 56: 2, 42: 1 }).board, 'w', [14])).toEqual([]);
   });
   test('the piece on the mine goes and the turn passes', () => {
     const s = at({ 44: 1, 62: 1, 35: -1, 1: -1 });
