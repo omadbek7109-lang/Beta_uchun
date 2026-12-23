@@ -1,0 +1,183 @@
+/**
+ * "Ikki Tanlov" (This or That) — owner, 24 Dec 2026: before every move two things appear and both players pick one at the
+ * same time. The same pick → the player whose turn it is moves; different → the turn passes to the other player.
+ */
+export interface ChoiceSide {
+  e: string;
+  t: string;
+}
+export type ChoicePair = [ChoiceSide, ChoiceSide];
+
+/** [emoji, text, emoji, text] — everyday things only, no right answer */
+const RAW: Array<[string, string, string, string]> = [
+  // food & drinks
+  ['🍵', 'Choy', '☕', 'Kofe'],
+  ['🍚', 'Osh', '🥟', 'Manti'],
+  ['🍢', 'Shashlik', '🍜', "Lag'mon"],
+  ['🍕', 'Pitsa', '🍔', 'Burger'],
+  ['🌯', 'Lavash', '🌭', 'Hot-dog'],
+  ['🍫', 'Shokolad', '🍦', 'Muzqaymoq'],
+  ['🍎', 'Olma', '🍌', 'Banan'],
+  ['🍉', 'Tarvuz', '🍈', 'Qovun'],
+  ['🍓', 'Qulupnay', '🍒', 'Gilos'],
+  ['🍇', 'Uzum', '🍑', 'Shaftoli'],
+  ['🥤', 'Kola', '🧃', 'Sharbat'],
+  ['🌶️', 'Achchiq', '🍯', 'Shirin'],
+  ['🍳', 'Tuxum', '🥣', "Bo'tqa"],
+  ['🍟', 'Kartoshka fri', '🥔', 'Chips'],
+  ['🍗', 'Tovuq', '🥩', "Mol go'shti"],
+  ['🐟', 'Baliq', '🍖', "Go'sht"],
+  ['🎂', 'Tort', '🍪', 'Pechenye'],
+  ['🥗', 'Salat', '🍲', "Sho'rva"],
+  ['🏠', 'Uy ovqati', '🍽️', 'Restoran'],
+  ['🍿', 'Popkorn', '🥜', 'Pista'],
+  ['🍋', 'Limonli choy', '🥛', 'Sutli choy'],
+  ['🫓', 'Issiq non', '🥐', 'Kruassan'],
+  // nature & seasons
+  ['🌊', 'Dengiz', '⛰️', "Tog'"],
+  ['☀️', 'Yoz', '❄️', 'Qish'],
+  ['🌸', 'Bahor', '🍂', 'Kuz'],
+  ['🌅', 'Tong', '🌙', 'Tun'],
+  ['🌧️', "Yomg'ir", '☃️', 'Qor'],
+  ['🌞', 'Quyosh', '🌕', 'Oy'],
+  ['🌲', "O'rmon", '🏜️', "Cho'l"],
+  ['🌹', 'Atirgul', '🌷', 'Lola'],
+  ['🏖️', 'Plyaj', '🏕️', 'Chodir'],
+  ['🌇', 'Kunbotar', '🌄', 'Kunchiqar'],
+  ['🏞️', "Ko'l", '🏝️', 'Orol'],
+  // animals
+  ['🐱', 'Mushuk', '🐶', 'It'],
+  ['🦁', 'Sher', '🐯', "Yo'lbars"],
+  ['🐴', 'Ot', '🐪', 'Tuya'],
+  ['🐼', 'Panda', '🐨', 'Koala'],
+  ['🦅', 'Burgut', '🦉', 'Boyqush'],
+  ['🐰', 'Quyon', '🐹', 'Hamster'],
+  ['🐬', 'Delfin', '🐧', 'Pingvin'],
+  ['🦊', 'Tulki', '🐺', "Bo'ri"],
+  // places & travel
+  ['🏙️', 'Shahar', '🌾', 'Qishloq'],
+  ['✈️', 'Samolyot', '🚆', 'Poyezd'],
+  ['🚗', 'Mashina', '🏍️', 'Mototsikl'],
+  ['🚲', 'Velosiped', '🛴', 'Samokat'],
+  ['🗼', 'Parij', '🗽', 'Nyu-York'],
+  ['🕌', 'Samarqand', '🏰', 'Xiva'],
+  ['🇹🇷', 'Turkiya', '🇦🇪', 'Dubay'],
+  ['🇯🇵', 'Yaponiya', '🇰🇷', 'Koreya'],
+  ['🏡', 'Hovli', '🏢', 'Kvartira'],
+  ['🏨', 'Mehmonxona', '⛺', 'Palatka'],
+  ['🗺️', 'Yangi joy', '💛', 'Sevimli joy'],
+  ['🚶', 'Piyoda sayr', '🚕', 'Taksi'],
+  ['🎢', 'Attraksion', '🦒', "Hayvonot bog'i"],
+  // screen & music
+  ['🎬', 'Kino', '📺', 'Serial'],
+  ['😂', 'Komediya', '👻', "Qo'rqinchli"],
+  ['💥', 'Jangari', '💘', 'Romantik'],
+  ['📖', 'Kitob', '🎬', 'Film'],
+  ['🎵', 'Musiqa', '🎙️', 'Podkast'],
+  ['🎸', 'Gitara', '🎹', 'Pianino'],
+  ['🎤', 'Kuylash', '💃', 'Raqs'],
+  ['📱', 'Telefon', '💻', 'Noutbuk'],
+  ['🎮', "O'yin", '📚', 'Kitob'],
+  ['💬', 'Xabar', '📞', "Qo'ng'iroq"],
+  ['✍️', 'Matn', '🎤', 'Ovozli xabar'],
+  ['📸', 'Suratga olish', '🤳', 'Suratga tushish'],
+  ['📷', 'Instagram', '▶️', 'YouTube'],
+  ['🎭', 'Teatr', '🎪', 'Sirk'],
+  // sport & games
+  ['⚽', 'Futbol', '🏀', 'Basketbol'],
+  ['🏊', 'Suzish', '🏃', 'Yugurish'],
+  ['🎾', 'Tennis', '🏓', 'Stol tennisi'],
+  ['🥊', 'Boks', '🤼', 'Kurash'],
+  ['⛸️', 'Konki', '⛷️', "Chang'i"],
+  ['♟️', 'Shaxmat', '🔘', 'Shashka'],
+  ['🎳', 'Bouling', '🎱', 'Bilyard'],
+  ['🏋️', 'Sport zal', '🧘', 'Yoga'],
+  // style & things
+  ['⚫', 'Qora', '⚪', 'Oq'],
+  ['🔴', 'Qizil', '🔵', "Ko'k"],
+  ['🟢', 'Yashil', '🟣', 'Binafsha'],
+  ['👟', 'Krossovka', '👞', 'Tufli'],
+  ['👕', 'Futbolka', '👔', "Ko'ylak"],
+  ['🥇', 'Oltin', '🥈', 'Kumush'],
+  ['⌚', 'Soat', '🕶️', "Ko'zoynak"],
+  ['🧢', 'Kepka', '🧣', 'Sharf'],
+  ['🎁', "Sovg'a", '💵', 'Pul'],
+  ['💐', 'Gul', '🍫', 'Shokolad'],
+  // me & us
+  ['😴', 'Uxlash', '🚶', 'Sayr'],
+  ['🌞', 'Erta turish', '🦉', 'Kech yotish'],
+  ['🏠', 'Uyda dam', '🎉', "Ko'chada dam"],
+  ['👥', 'Katta davra', '🫂', 'Ikki kishi'],
+  ['🤫', 'Jimlik', '🎶', 'Shovqin'],
+  ['🧠', 'Aql', '❤️', 'Yurak'],
+  ['📝', 'Reja', '🎲', 'Tasodif'],
+  ['⏪', "O'tmish", '⏩', 'Kelajak'],
+  ['💰', 'Boylik', '🌟', 'Shuhrat'],
+  ['🗣️', 'Gapirish', '👂', 'Tinglash'],
+  ['😄', 'Hazil', '🧐', 'Jiddiylik'],
+  ['🎯', 'Tez qaror', '🤔', "Uzoq o'ylash"],
+  ['🍳', 'Ovqat pishirish', '🧽', 'Idish yuvish'],
+  ['🎊', 'Katta bayram', '🕯️', 'Kichik oqshom'],
+  ['🎄', 'Yangi yil', '🎂', "Tug'ilgan kun"],
+  ['💌', 'Xat yozish', '🫶', 'Aytib berish'],
+  ['🤗', 'Quchoqlash', '🤝', "Qo'l berish"],
+  // imagine
+  ['🦸', 'Uchish', '👻', "Ko'rinmaslik"],
+  ['🔮', "Kelajakni ko'rish", '💭', "Fikr o'qish"],
+  ['🚀', 'Kosmos', '🤿', 'Okean tubi'],
+  ['⏳', "Vaqtni to'xtatish", '🌀', 'Teleport'],
+  ['🐉', 'Ajdarho', '🦄', 'Yakkashox'],
+  ['🧙', 'Sehrgar', '🥷', 'Nindzya'],
+  ['🏰', 'Qasr', '🛥️', 'Yaxta'],
+  ['🤖', 'Robot', '👽', "O'zga sayyoralik"],
+];
+export const CHOICE_PAIRS: ChoicePair[] = RAW.map(([e1, t1, e2, t2]) => [
+  { e: e1, t: t1 },
+  { e: e2, t: t2 },
+]);
+
+/** time for a pick */
+export const CHOICE_MS = 10_000;
+/** no pick in time */
+export const NO_PICK = -1;
+
+function rng(seed: number) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** both phones compute the same order from the room seed */
+export function choiceOrder(seed: number): number[] {
+  const r = rng(seed ^ 0x2f6e2b1);
+  const a = CHOICE_PAIRS.map((_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+/** pair number `n` (1, 2, …): nothing repeats until all pairs were shown */
+export const choiceAt = (order: number[], n: number): ChoicePair => CHOICE_PAIRS[order[(n - 1) % order.length]];
+
+export type ChoiceResult = 'match' | 'differ' | 'late' | 'free';
+/**
+ * What happens after both picks, seen from the player whose turn it is:
+ *  - match  the same pick → he moves
+ *  - differ different picks → the turn passes
+ *  - late   he did not pick in time → the turn passes
+ *  - free   only the other one did not pick → he moves (otherwise staying silent would block every move of the opponent)
+ */
+export function choiceResult(moverPick: number, otherPick: number): ChoiceResult {
+  if (moverPick < 0) return 'late';
+  if (otherPick < 0) return 'free';
+  return moverPick === otherPick ? 'match' : 'differ';
+}
+export const choiceMoves = (r: ChoiceResult) => r === 'match' || r === 'free';
+/** a pick that came from the other phone: 0, 1 or "no pick" */
+export const cleanPick = (v: unknown): number => (v === 0 || v === 1 ? v : NO_PICK);

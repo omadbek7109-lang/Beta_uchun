@@ -10,9 +10,9 @@ import { cleanCode, isRoomCode, newPlayerId, newRoomCode, openRoom, type OnlineC
 import { botUsername, openTelegramUrl } from '../services/telegram.ts';
 import { EventGame } from './EventGame.tsx';
 
-const ONLINE_MODES: TicketMode[] = ['quiz', 'kings', 'reverse', 'bomb', 'fog', 'trivia'];
+const ONLINE_MODES: TicketMode[] = ['quiz', 'kings', 'reverse', 'bomb', 'fog', 'trivia', 'choice'];
 const isMode = (m: string | null): m is TicketMode => !!m && (ONLINE_MODES as string[]).includes(m);
-export const MODE_TITLE: Record<TicketMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', reverse: 'ev.reverseTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', trivia: 'tv.title' };
+export const MODE_TITLE: Record<TicketMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', reverse: 'ev.reverseTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', trivia: 'tv.title', choice: 'ch.title' };
 
 type St = 'wait' | 'notfound' | 'full' | 'noTickets' | 'started';
 

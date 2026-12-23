@@ -22,6 +22,7 @@ const MODES: Array<{ id: ModeId; title: TKey; desc: TKey; isNew?: boolean }> = [
   { id: 'reverse', title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
   { id: 'bomb', title: 'ev.bombTitle', desc: 'ev.bombDesc', isNew: true },
   { id: 'fog', title: 'ev.fogTitle', desc: 'ev.fogDesc', isNew: true },
+  { id: 'choice', title: 'ch.title', desc: 'ch.desc', isNew: true },
   { id: 'trivia', title: 'tv.title', desc: 'tv.desc', isNew: true },
 ];
 
@@ -30,7 +31,7 @@ export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
   if (sub === 'room') return <EventRoom />;
-  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse') return <EventGame mode={sub} />;
+  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse' || sub === 'choice') return <EventGame mode={sub} />;
   // 'trivia' is online only (two phones) — it starts from a room
   return <EventHub />;
 }
@@ -162,6 +163,13 @@ function EventHub() {
                 <li>⏱ {t('ev.quizR1')}</li>
                 <li>❌ {t('ev.quizR2')}</li>
                 <li>🤝 {t('ev.quizR3')}</li>
+              </ul>
+            )}
+            {mode.id === 'choice' && (
+              <ul className="ev-rules">
+                <li>👆 {t('ch.r1')}</li>
+                <li>💞 {t('ch.r2')}</li>
+                <li>💔 {t('ch.r3')}</li>
               </ul>
             )}
             {mode.id === 'trivia' && (
