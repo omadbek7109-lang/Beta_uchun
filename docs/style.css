@@ -11082,3 +11082,17 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ch-final b { font-size: 1.5rem; color: #ffd76a; }
 .ch-final small { font-size: 0.8rem; color: rgba(230, 236, 255, 0.85); }
 @media (prefers-reduced-motion: reduce) { .ch-q, .ch-or, .ch-turn { animation: none !important; } }
+
+/* ---- Event: "Taqdir G'ildiragi" (wheel of fate) ---- */
+.wh-q { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; padding: 8px 10px; border-radius: 12px; background: rgba(6, 12, 34, 0.86); animation: evQIn 0.3s ease both; }
+.wh-wheel { position: relative; flex: 1 1 0; min-height: 0; aspect-ratio: 1; max-width: 100%; }
+.wh-disc { position: absolute; inset: 12.5%; width: 75%; height: 75%; border-radius: 50%; transition-property: transform; transition-timing-function: cubic-bezier(0.12, 0.7, 0.12, 1); }
+.wh-wheel > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wh-pointer { position: absolute; top: 1%; left: 50%; width: 13%; transform: translateX(-50%); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.wh-btn { flex: none; min-height: 46px; padding: 0 34px; border: 0; border-radius: 999px; font: inherit; font-weight: 900; font-size: 1.1rem; color: #1b1405; background: var(--gold-metal); cursor: pointer; }
+.wh-btn:active { transform: scale(0.97); }
+.wh-res { flex: none; display: grid; place-items: center; min-height: 46px; margin: 0; text-align: center; font-weight: 900; font-size: 1.15rem; line-height: 1.2; color: #86efac; }
+.wh-res.is-bad { color: #fca5a5; }
+.wh-res.is-wait { font-size: 0.95rem; font-weight: 700; color: rgba(230, 236, 255, 0.9); }
+.wh-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+@media (prefers-reduced-motion: reduce) { .wh-q { animation: none; } }

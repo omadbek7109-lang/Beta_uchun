@@ -5,6 +5,7 @@ import { OutOfTickets, Overlay, TicketIcon, TicketPill, TicketShop } from '../co
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, newPass, useTickets, type TicketMode } from '../services/eventTickets.ts';
+import { FATES } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
 import { EventRoom } from './EventRoom.tsx';
 import { cleanCode, isRoomCode } from '../services/eventRoom.ts';
@@ -22,6 +23,7 @@ const MODES: Array<{ id: ModeId; title: TKey; desc: TKey; isNew?: boolean }> = [
   { id: 'reverse', title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
   { id: 'bomb', title: 'ev.bombTitle', desc: 'ev.bombDesc', isNew: true },
   { id: 'fog', title: 'ev.fogTitle', desc: 'ev.fogDesc', isNew: true },
+  { id: 'wheel', title: 'wh.title', desc: 'wh.desc', isNew: true },
   { id: 'choice', title: 'ch.title', desc: 'ch.desc', isNew: true },
   { id: 'trivia', title: 'tv.title', desc: 'tv.desc', isNew: true },
 ];
@@ -31,7 +33,7 @@ export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
   if (sub === 'room') return <EventRoom />;
-  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse' || sub === 'choice') return <EventGame mode={sub} />;
+  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse' || sub === 'choice' || sub === 'wheel') return <EventGame mode={sub} />;
   // 'trivia' is online only (two phones) — it starts from a room
   return <EventHub />;
 }
@@ -163,6 +165,15 @@ function EventHub() {
                 <li>⏱ {t('ev.quizR1')}</li>
                 <li>❌ {t('ev.quizR2')}</li>
                 <li>🤝 {t('ev.quizR3')}</li>
+              </ul>
+            )}
+            {mode.id === 'wheel' && (
+              <ul className="ev-rules wh-rules">
+                {FATES.map((x) => (
+                  <li key={x.id}>
+                    {x.e} {t(`wh.${x.id}` as TKey)}
+                  </li>
+                ))}
               </ul>
             )}
             {mode.id === 'choice' && (

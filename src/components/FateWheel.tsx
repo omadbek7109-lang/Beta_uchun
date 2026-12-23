@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { FATES, SPIN_MS, type Fate } from '../services/fateWheel.ts';
+import { quizSound } from '../services/sound.ts';
+
+const SEG = 360 / FATES.length;
+const pt = (deg: number, r: number) => `${(50 + r * Math.sin((deg * Math.PI) / 180)).toFixed(2)} ${(50 - r * Math.cos((deg * Math.PI) / 180)).toFixed(2)}`;
+const TURNS = 5;
+
+/** the wheel: the owner's golden ring stands still, only the disc turns (one CSS transform, nothing runs while it waits) */
+export function FateWheel({ result, label }: { result: Fate | null; label: string }) {
+  const [deg, setDeg] = useState(0);
+  useEffect(() => {
+    if (!result) return;
+    const i = FATES.findIndex((f) => f.id === result);
+    const end = TURNS * 360 - i * SEG + (Math.random() - 0.5) * SEG * 0.6;
+    const raf = requestAnimationFrame(() => setDeg(end));
+    // a tick whenever a border passes the pointer, slower and slower (about the same easing as the disc)
+    const n = 18;
+    const ids = Array.from({ length: n }, (_, k) => window.setTimeout(() => quizSound('tick'), SPIN_MS * 0.93 * (1 - Math.pow(1 - (k + 1) / n, 0.42))));
+    return () => {
+      cancelAnimationFrame(raf);
+      ids.forEach((id) => window.clearTimeout(id));
+    };
+  }, [result]);
+  return (
+    <div className="wh-wheel" role="img" aria-label={label}>
+      <svg className="wh-disc" viewBox="0 0 100 100" style={{ transform: `rotate(${deg}deg)`, transitionDuration: `${SPIN_MS}ms` }} aria-hidden="true">
+        <defs>
+          {FATES.map((f) => (
+            <radialGradient key={f.id} id={`wh-${f.id}`} cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0.15" stopColor={f.to} />
+              <stop offset="1" stopColor={f.from} />
+            </radialGradient>
+          ))}
+        </defs>
+        {FATES.map((f, i) => (
+          <g key={f.id}>
+            <path d={`M50 50 L${pt(i * SEG - SEG / 2, 50)} A50 50 0 0 1 ${pt(i * SEG + SEG / 2, 50)}Z`} fill={`url(#wh-${f.id})`} stroke="#f3c65a" strokeWidth="1.1" />
+            <text x="50" y="23" fontSize="15" textAnchor="middle" transform={`rotate(${i * SEG} 50 50)`}>
+              {f.e}
+            </text>
+          </g>
+        ))}
+        <circle cx="50" cy="50" r="10" fill="#8a5410" stroke="#ffdf86" strokeWidth="2.2" />
+        <path d="M50 42 L52 48 L58 50 L52 52 L50 58 L48 52 L42 50 L48 48Z" fill="#ffe9a8" />
+      </svg>
+      <img src="event/wheel-ring.webp" alt="" aria-hidden="true" />
+      <svg className="wh-pointer" viewBox="0 0 20 26" aria-hidden="true">
+        <path d="M10 25 L2 7 Q10 -1 18 7Z" fill="#ffd45e" stroke="#7a4a08" strokeWidth="1.4" />
+        <path d="M10 15 L6.5 9 L10 5 L13.5 9Z" fill="#2563eb" stroke="#0b1f66" strokeWidth="0.8" />
+      </svg>
+    </div>
+  );
+}

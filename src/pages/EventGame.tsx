@@ -15,6 +15,8 @@ import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets
 import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
 import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
+import { FateWheel } from '../components/FateWheel.tsx';
+import { FATES, KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
 import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
 /**
@@ -26,7 +28,7 @@ import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services
  *  - choice: "Ikki Tanlov" — two things appear, both players pick one at the same time (hidden until both have picked).
  *           The same pick → the player whose turn it is moves; different → the turn passes. Bot or online.
  */
-export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia' | 'choice';
+export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia' | 'choice' | 'wheel';
 const LIMITS: Partial<Record<EventMode, number>> = { kings: 60, reverse: 80 };
 const opp = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 const BOMB_MISS = 0.3; // a bomb lands on a diagonal neighbour 30% of the time (it may hit your own piece)
@@ -100,7 +102,7 @@ function finalResult(s: GameState, mode: EventMode): GameState {
   return { ...s, result: { status: 'won', winner: reverse ? opp(moreWins) : moreWins, reason: 'no-moves' } };
 }
 
-type Phase = 'turn' | 'ask' | 'secret' | 'guess' | 'reveal' | 'move' | 'next' | 'over';
+type Phase = 'spin' | 'king' | 'turn' | 'ask' | 'secret' | 'guess' | 'reveal' | 'move' | 'next' | 'over';
 const SECRET_MS = 20_000;
 const GUESS_MS = 15_000;
 
@@ -118,6 +120,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const trivia = mode === 'trivia';
   /** "Ikki Tanlov" */
   const choice = mode === 'choice';
+  /** "Taqdir G'ildiragi": the wheel before every 3rd turn of each player */
+  const wheel = mode === 'wheel';
 
   const [game, setGame] = useState<GameState>(() => startState(mode));
   const [ids, setIds] = useState<number[]>(startIds);
@@ -171,6 +175,17 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [cStat, setCStat] = useState({ same: 0, both: 0 });
   const cDeadline = useRef(0);
   const cMsgs = useRef({ mine: new Map<number, number>(), opp: new Map<number, number>() });
+  /* wheel: turns begun by each side, the result on screen, who still has a second move */
+  const wT = useRef({ w: 1, b: 0 });
+  const [wTurns, setWTurns] = useState({ w: 1, b: 0 });
+  const [wStep, setWStep] = useState<'wait' | 'spinning' | 'result'>('wait');
+  const [wRoll, setWRoll] = useState<FateRoll | null>(null);
+  const [wMore, setWMore] = useState<{ c: Color; left: 1 | 2 } | null>(null);
+  const wMoreRef = useRef(wMore);
+  wMoreRef.current = wMore;
+  const sn = useRef(0);
+  const wDeadline = useRef(0);
+  const wMsgs = useRef({ mine: new Map<string, Record<string, unknown>>(), opp: new Map<string, any>() });
   const token = useRef(0);
   /* online: question counter (both phones count the same), the opponent's answers by question, his moves */
   const qn = useRef(0);
@@ -198,12 +213,33 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [music]);
   useEffect(() => () => stopEventMusic(), []);
 
+  /* ---------------- wheel: the turn goes to `c` ---------------- */
+  const beginTurn = useCallback((c: Color) => {
+    const n = { ...wT.current, [c]: wT.current[c] + 1 };
+    wT.current = n;
+    setWTurns(n);
+    setWMore(null);
+    if (n[c] % SPIN_EVERY !== 0) return; // an ordinary turn: phase stays 'move'
+    setAsker(c);
+    setPhase('next');
+    window.setTimeout(() => setPhase((p) => (p === 'next' ? 'spin' : p)), 1100);
+  }, []);
+  /** first of two moves done: the same side goes on (null = it cannot) */
+  const secondMove = (next: GameState, by: Color): GameState | null => {
+    const more = wMoreRef.current;
+    if (!more || more.c !== by || more.left !== 2 || next.result.status !== 'playing') return null;
+    const again = withTurn(next, by);
+    return legalMoves(again).length ? again : null;
+  };
+
   /* ---------------- applying a move ---------------- */
   const apply = useCallback(
     (m: Move) => {
       const cur = gameRef.current;
       let next = commit(cur, m);
       next = finalResult(next, mode);
+      const again = wheel ? secondMove(next, colorOf(cur.board[m.from]) as Color) : null;
+      if (again) next = again;
       const nid = idsRef.current.slice();
       nid[m.to] = nid[m.from];
       if (m.to !== m.from) nid[m.from] = -1;
@@ -240,9 +276,11 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         setPhase('next');
         window.setTimeout(() => setPhase((p) => (p === 'next' ? (trivia ? 'secret' : choice ? 'turn' : 'ask') : p)), choice ? CHOICE_AFTER_MOVE_MS : 500);
       }
+      else if (again) setWMore({ c: next.turn, left: 1 });
+      else if (wheel) beginTurn(next.turn);
       else setMover(next.turn);
     },
-    [mode, quiz, trivia, choice],
+    [mode, quiz, trivia, choice, wheel, beginTurn],
   );
 
   /* ---------------- bomb ---------------- */
@@ -259,6 +297,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       const n = countPieces(nb);
       if (n.w === 0 || n.b === 0) next = { ...next, result: { status: 'won', winner: n.w === 0 ? 'b' : 'w', reason: 'no-moves' } };
       else if (legalMoves(next).length === 0) next = { ...next, result: { status: 'won', winner: by, reason: 'no-moves' } };
+      const again = wheel ? secondMove(next, by) : null;
+      if (again) next = again;
       setBombs((b) => ({ ...b, [by]: 0 }));
       setArmed(false);
       setBoom({ sq: hit, key: Date.now(), miss: hit !== target });
@@ -275,9 +315,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         setPhase('over');
         const won = next.result.status === 'won' && next.result.winner === HUMAN;
         window.setTimeout(() => playSound(won ? 'win' : 'loss'), 700);
-      }
+      } else if (again) setWMore({ c: by, left: 1 });
+      else if (wheel) beginTurn(next.turn);
     },
-    [],
+    [wheel, beginTurn],
   );
 
   /* ---------------- quiz: one question for the player whose turn it is ---------------- */
@@ -376,7 +417,13 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       if (ev === 'mv' && Array.isArray(p.path)) inbox.current.push({ t: 'mv', from: Number(p.from), path: p.path.map(Number) });
       else if (ev === 'bomb') inbox.current.push({ t: 'bomb', target: Number(p.target), hit: Number(p.hit) });
       else if (ev === 'pick') remotePicks.current.set(Number(p.qn), Number(p.i));
-      else if (ev === 'cpick') cMsgs.current.opp.set(Number(p.qn), cleanPick(p.i));
+      else if (ev === 'wspin' || ev === 'wking') wMsgs.current.opp.set(`${ev}:${Number(p.n)}`, p);
+      else if (ev === 'wask') {
+        const k = String(p.k);
+        const m = wMsgs.current.mine.get(k);
+        if (m) online.room.send(k.split(':')[0], m); // his phone missed it: once more
+        return;
+      } else if (ev === 'cpick') cMsgs.current.opp.set(Number(p.qn), cleanPick(p.i));
       else if (ev === 'cask') {
         // his phone missed my pick (connection dropped): send it again
         const mine = cMsgs.current.mine.get(Number(p.qn));
@@ -625,6 +672,118 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     }, CHOICE_RESULT_MS);
   }, [choice, phase, cPair, cMine, cOpp, asker, HUMAN]);
 
+  /* ---------------- wheel ---------------- */
+  const wSend = (ev: 'wspin' | 'wking', p: Record<string, unknown>) => {
+    wMsgs.current.mine.set(`${ev}:${sn.current}`, { n: sn.current, ...p });
+    online?.room.send(ev, { n: sn.current, ...p });
+  };
+  const spin = () => {
+    if (!wheel || phase !== 'spin' || wStep !== 'wait') return;
+    if (online && asker !== HUMAN) return;
+    const x = rollFate(gameRef.current, asker, bombs[asker] > 0);
+    if (online) wSend('wspin', { id: x.id, sq: x.sq });
+    setWRoll(x);
+    setWStep('spinning');
+    haptic('move');
+  };
+  useEffect(() => {
+    if (!wheel || phase !== 'spin') return;
+    sn.current++;
+    setWRoll(null);
+    setWStep('wait');
+    wDeadline.current = Date.now() + SPIN_WAIT_MS;
+    quizSound('question');
+    setRtick((x) => x + 1);
+  }, [wheel, phase]);
+  // the bot spins by itself; I have 10 s, then the wheel starts on its own
+  useEffect(() => {
+    if (!wheel || phase !== 'spin' || wStep !== 'wait' || (online && asker !== HUMAN)) return;
+    const id = window.setTimeout(spin, asker === HUMAN ? SPIN_WAIT_MS : 1800);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wheel, phase, wStep, asker, online]);
+  // wheel → result → what it does
+  useEffect(() => {
+    if (!wheel || phase !== 'spin' || !wRoll || wStep === 'wait') return;
+    const c = asker;
+    if (wStep === 'spinning') {
+      const id = window.setTimeout(() => {
+        setWStep('result');
+        const bad = wRoll.id === 'skip' || wRoll.id === 'gift';
+        quizSound(bad ? 'wrong' : 'right');
+        haptic(bad ? 'error' : 'win');
+      }, SPIN_MS + 150);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.setTimeout(() => {
+      const g = gameRef.current;
+      if (wRoll.id === 'skip') {
+        const next = withTurn(g, opp(c));
+        gameRef.current = next;
+        setGame(next);
+        setPhase('move');
+        beginTurn(opp(c));
+        return;
+      }
+      if (wRoll.id === 'king') {
+        wDeadline.current = Date.now() + KING_PICK_MS;
+        setPhase('king');
+        return;
+      }
+      if (wRoll.id === 'gift') {
+        setGame(applyGift(g, c, wRoll.sq));
+        setIds((xs) => xs.map((v, i) => (i === wRoll.sq ? 100 + sn.current : v)));
+      }
+      if (wRoll.id === 'bomb') setBombs((b) => ({ ...b, [c]: 1 }));
+      if (wRoll.id === 'double') setWMore({ c, left: 2 });
+      setPhase('move');
+      if (c === HUMAN) quizSound('go');
+    }, SPIN_RESULT_MS);
+    return () => window.clearTimeout(id);
+  }, [wheel, phase, wStep, wRoll, asker, HUMAN, beginTurn]);
+  const crown = useCallback(
+    (sq: number, c: Color) => {
+      setGame(applyKing(gameRef.current, c, sq));
+      setPhase('move');
+      quizSound('right');
+      haptic('win');
+    },
+    [],
+  );
+  // 👑 which man becomes a king: I tap it (15 s), the bot takes its most advanced one
+  useEffect(() => {
+    if (!wheel || phase !== 'king' || (online && asker !== HUMAN)) return;
+    const c = asker;
+    const id = window.setTimeout(() => {
+      const sq = bestMan(gameRef.current, c);
+      if (online) wSend('wking', { sq });
+      crown(sq, c);
+    }, c === HUMAN ? KING_PICK_MS : 1500);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wheel, phase, asker, online, crown]);
+  // online: his spin and his choice; if nothing comes, ask for it again
+  useEffect(() => {
+    if (!wheel || !online || asker === HUMAN) return;
+    if (phase === 'spin' && wStep === 'wait') {
+      const m = wMsgs.current.opp.get(`wspin:${sn.current}`);
+      if (!m) return;
+      setWRoll(checkRoll(gameRef.current, asker, bombs[asker] > 0, m.id, m.sq));
+      setWStep('spinning');
+    } else if (phase === 'king') {
+      const m = wMsgs.current.opp.get(`wking:${sn.current}`);
+      if (!m) return;
+      const men = menOf(gameRef.current, asker);
+      crown(men.includes(Number(m.sq)) ? Number(m.sq) : bestMan(gameRef.current, asker), asker);
+    }
+  }, [wheel, online, phase, wStep, asker, rtick, bombs, crown, HUMAN]);
+  useEffect(() => {
+    if (!wheel || !online || asker === HUMAN || !(phase === 'king' || (phase === 'spin' && wStep === 'wait'))) return;
+    const k = phase === 'king' ? 'wking' : 'wspin';
+    const id = window.setInterval(() => online.room.send('wask', { k: `${k}:${sn.current}` }), 3000);
+    return () => window.clearInterval(id);
+  }, [wheel, online, phase, wStep, asker, HUMAN]);
+
   /* ---------------- the bot's move ---------------- */
   useEffect(() => {
     if (online) return;
@@ -633,7 +792,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     setThinking(true);
     const started = Date.now();
     // Bomba: once per game, from the 8th ply on, sometimes the bot throws its bomb (kings first)
-    if (mode === 'bomb' && bombs[BOT] > 0 && Math.random() < 0.4) {
+    if ((mode === 'bomb' || wheel) && bombs[BOT] > 0 && Math.random() < 0.4) {
       const mine = game.board.map((c, i) => [c, i] as const).filter(([c]) => colorOf(c) === HUMAN);
       const kings = mine.filter(([c]) => c === 2);
       const pool = kings.length ? kings : mine;
@@ -649,7 +808,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     }
     const pick: Promise<Move | null> = mode === 'reverse' ? Promise.resolve(giveawayMove(game)) : requestBotMove(game, level);
     pick.then((m) => {
-      const wait = Math.max(0, (choice ? 1800 : 650) - (Date.now() - started));
+      const wait = Math.max(0, (choice ? 1800 : wheel ? 1300 : 650) - (Date.now() - started));
       window.setTimeout(() => {
         if (token.current !== my) return;
         setThinking(false);
@@ -659,10 +818,11 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         }
       }, wait);
     });
-  }, [phase, game, mover, quiz, choice, level, apply, mode, bombs.b, throwBomb, online]);
+  }, [phase, game, mover, quiz, choice, wheel, level, apply, mode, bombs.b, throwBomb, online]);
 
   /* ---------------- the player's move ---------------- */
   const myTurn = phase === 'move' && game.turn === HUMAN && game.result.status === 'playing';
+  const kingPick = phase === 'king' && asker === HUMAN;
   const legal = useMemo(() => (myTurn ? legalMoves(game) : []), [game, myTurn]);
   const fogged = useMemo(() => (mode === 'fog' && game.result.status === 'playing' ? fogMask(game.board, HUMAN) : []), [mode, game.board, game.result.status]);
   const shownBoard = useMemo(() => (mode === 'fog' && fogged.length ? game.board.map((c, i) => (fogged[i] && colorOf(c) === BOT ? 0 : c)) as Cell[] : game.board), [mode, fogged, game.board]);
@@ -671,13 +831,23 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const bombTargets = boom ? [boom.sq] : armed ? game.board.map((c, i) => (colorOf(c) === BOT && !fogged[i] ? i : -1)).filter((i) => i >= 0) : [];
   const onSquare = useCallback(
     (i: number) => {
+      if (kingPick) {
+        if (menOf(game, HUMAN).includes(i)) {
+          if (online) {
+            wMsgs.current.mine.set(`wking:${sn.current}`, { n: sn.current, sq: i });
+            online.room.send('wking', { n: sn.current, sq: i });
+          }
+          crown(i, HUMAN);
+        } else setShake((s) => s + 1);
+        return;
+      }
       if (!myTurn) {
         setShake((s) => s + 1);
         return;
       }
       if (armed) {
         if (colorOf(game.board[i]) === BOT && !(mode === 'fog' && fogged[i])) {
-          const hit = bombLanding(i, Math.random(), Math.random());
+          const hit = wheel ? i : bombLanding(i, Math.random(), Math.random());
           throwBomb(i, HUMAN, hit);
           online?.room.send('bomb', { target: i, hit });
         }
@@ -706,16 +876,17 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         haptic('error');
       }
     },
-    [myTurn, selected, prefix, legal, game.board, game.history.length, apply, armed, throwBomb, mode, online],
+    [kingPick, crown, wheel, myTurn, selected, prefix, legal, game, apply, armed, throwBomb, mode, online],
   );
   const targets = useMemo(() => {
     if (selected === null) return [] as number[];
     return [...new Set(legal.filter((m) => m.from === selected && prefixMatches(m.path, prefix)).map((m) => m.path[prefix.length]))];
   }, [legal, selected, prefix]);
   const mustMove = useMemo(() => {
+    if (kingPick) return menOf(game, HUMAN);
     const caps = legal.filter((m) => m.captures.length > 0);
     return caps.length ? [...new Set(caps.map((m) => m.from))] : [];
-  }, [legal]);
+  }, [legal, kingPick, game, HUMAN]);
 
   /* ---------------- restart / leave ---------------- */
   const reset = () => {
@@ -735,6 +906,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     setArmed(false);
     setBoom(null);
     setSeed(Math.floor(Math.random() * 1e9));
+    wT.current = { w: 1, b: 0 };
+    setWTurns({ w: 1, b: 0 });
+    setWMore(null);
+    setWRoll(null);
     setCPair(null);
     setCMine(null);
     setCOpp(null);
@@ -773,7 +948,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const won = forfeit || (res.status === 'won' && res.winner === HUMAN);
   const lim = LIMITS[mode] ?? 0;
   const plyLeft = Math.max(0, lim - game.history.length);
-  const TITLES: Record<EventMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', reverse: 'ev.reverseTitle', trivia: 'tv.title', choice: 'ch.title' };
+  const TITLES: Record<EventMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', reverse: 'ev.reverseTitle', trivia: 'tv.title', choice: 'ch.title', wheel: 'wh.title' };
 
   const oppName = online?.oppName ?? '';
   const status = over
@@ -800,6 +975,16 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             : mover === HUMAN
               ? t('ev.yourMove')
               : t('ev.oppMoves')
+      : wheel
+      ? phase === 'spin' || phase === 'next'
+        ? t(asker === HUMAN ? 'ch.turnYou' : 'ch.turnOpp', { a: oppName || t('ev.bot') })
+        : phase === 'king'
+          ? t(asker === HUMAN ? 'wh.kingPick' : 'wh.kingWait', { a: oppName || t('ev.bot') })
+          : armed
+            ? t('ev.bombAim')
+            : game.turn === HUMAN
+              ? t(wMore?.c === HUMAN ? (wMore.left === 2 ? 'wh.first' : 'wh.second') : 'ev.yourMove')
+              : t(online ? 'ev.oppMoves' : 'ev.botMoves')
       : choice
       ? phase === 'turn' || phase === 'next'
         ? t(asker === HUMAN ? 'ch.turnYou' : 'ch.turnOpp', { a: oppName || t('ev.bot') })
@@ -846,16 +1031,17 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           <small>
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
+            {wheel && <> · 🎡 {SPIN_EVERY - (wTurns[color] % SPIN_EVERY)}{bombs[color] ? ' · 💣' : ''}</>}
             {mode === 'bomb' && <> · 💣 {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
         </span>
         {mode === 'bomb' && bombNews === color && <span className="ev-bomb-new">{t('ev.bombGot')}</span>}
-        {isMe && mode === 'bomb' && bombs[HUMAN] > 0 && !over && (
+        {isMe && (mode === 'bomb' || wheel) && bombs[HUMAN] > 0 && !over && (
           <button type="button" className={`ev-bomb-btn ${armed ? 'is-armed' : ''}`} disabled={!myTurn} onClick={() => setArmed((v) => !v)}>
             💣 {t(armed ? 'ev.bombCancel' : 'ev.bombUse')}
           </button>
         )}
-        {active && choice && <span className="ch-chip">{t(phase === 'move' ? 'ch.chipMove' : 'ch.chipTurn')}</span>}
+        {active && (choice || wheel) && <span className="ch-chip">{t(phase === 'move' ? 'ch.chipMove' : 'ch.chipTurn')}</span>}
         {active && <span className="ev-bar-dot" aria-hidden="true" />}
       </div>
     );
@@ -902,7 +1088,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
                 <small>{t('ch.final', { a: cStat.same, b: cStat.both })}</small>
               </span>
             )}
-            {(mode === 'kings' || mode === 'reverse' || mode === 'bomb') && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
+            {(mode === 'kings' || mode === 'reverse' || mode === 'bomb' || wheel) && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
             <div className="ev-over-btns">
               {online ? (
                 <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}`)}>
@@ -1085,7 +1271,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           fog={mode === 'fog' ? fogged : undefined}
           bombTargets={bombTargets}
           showLegal
-          disabled={!myTurn}
+          disabled={!myTurn && !kingPick}
           shake={shake}
           onSquare={onSquare}
         />
@@ -1111,6 +1297,26 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
               })}
             </div>
             {phase === 'reveal' && (pick === null || pick < 0) && <p className="ev-q-note">⏱ {t('ev.qTimeout')}</p>}
+          </div>
+        )}
+        {wheel && phase === 'spin' && (
+          <div className="wh-q" role="dialog" aria-live="polite" aria-label={t('wh.title')}>
+            <p className={`ch-who ${asker === HUMAN ? 'is-mine' : ''}`}>
+              {turnFace(26)}
+              <span>{t(asker === HUMAN ? 'ch.turnYou' : 'ch.turnOpp', { a: oppName || t('ev.bot') })}</span>
+            </p>
+            <FateWheel key={sn.current} result={wStep === 'wait' ? null : (wRoll?.id ?? null)} label={t('wh.title')} />
+            {wStep === 'result' && wRoll ? (
+              <p className={`wh-res ${wRoll.id === 'skip' || wRoll.id === 'gift' ? 'is-bad' : ''}`}>
+                {FATES.find((x) => x.id === wRoll.id)?.e} {t(`wh.${wRoll.id}` as TKey)}
+              </p>
+            ) : asker === HUMAN && wStep === 'wait' ? (
+              <button type="button" className="wh-btn" onClick={spin}>
+                {t('wh.spin')}
+              </button>
+            ) : (
+              <p className="wh-res is-wait">{wStep === 'spinning' ? t('wh.spinning') : t('wh.oppSpins', { a: oppName || t('ev.bot') })}</p>
+            )}
           </div>
         )}
         {choice && phase === 'turn' && (
