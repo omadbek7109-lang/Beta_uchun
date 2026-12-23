@@ -16,7 +16,7 @@ export interface BoxOptions {
     mine(): Promise<NyBox>;
     create(): Promise<NyBox>;
     info(code: string): Promise<NyInfo>;
-    send(code: string, name: string, body: string, anon: boolean): Promise<number>;
+    send(code: string, name: string, body: string, anon: boolean, style: number): Promise<number>;
     report(id: number): Promise<void>;
   };
   /** beta only: look at the opening before the date */
@@ -102,7 +102,9 @@ p{margin:0;font-size:clamp(13px,min(calc(var(--ch,7px)*2.2),calc(var(--cw,4px)*4
 #txt{position:absolute;left:11%;top:23%;width:77%;height:47%;border:0;border-radius:0;background:none;resize:none;color:var(--pen);font:600 27px/32px Caveat,'Segoe Script',cursive;outline-offset:6px;background-image:linear-gradient(#0000 31px,#8a6a4a4d 31px);background-size:100% 32px;background-attachment:local}
 #txt::placeholder{color:#77675f}
 .row{position:absolute;left:11%;right:12%;bottom:15.5%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14.5px;font-weight:600;white-space:nowrap}
-.row button{min-height:44px;display:flex;align-items:center;gap:8px}#idea{color:#8d211d;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8d211d66}
+.row button{min-height:44px;display:flex;align-items:center;gap:8px}#font{padding:0 12px 0 10px;min-height:38px;border:1.5px solid #8d211d88;border-radius:20px;color:#8d211d}#font b{font-size:18px}#font span{font-size:14px}
+#len{position:absolute;right:12%;bottom:25.5%;font-size:13px;color:#7a6255;font-variant-numeric:tabular-nums}#len.full{color:#a3211d;font-weight:700}
+#sent.now>*{animation:none}
 #anon i{width:42px;height:25px;border-radius:13px;background:#9d8d80;position:relative;transition:.2s}#anon i::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.2s;box-shadow:0 1px 3px #0006}
 #anon[aria-checked=true] i{background:#8d211d}#anon[aria-checked=true] i::after{left:20px}
 #send{top:auto;bottom:-52px;width:88%;height:84px;font-size:21px}
@@ -119,13 +121,13 @@ p{margin:0;font-size:clamp(13px,min(calc(var(--ch,7px)*2.2),calc(var(--cw,4px)*4
 #env .fr{z-index:3}#env .fl{z-index:4;transform-origin:50% 1.3%}#env .sl{z-index:5;width:19%;height:auto;inset:42% auto auto 40.5%}
 #seald b{display:block;margin-top:14px;font:italic 700 27px/1.3 Lora,serif;color:var(--gold)}
 #let{width:calc(100% - 22px);height:100%;max-height:430px;display:flex;flex-direction:column;justify-content:center;padding:19% 13% 15%;text-align:center}#let i{font-style:normal;display:inline-block;animation:ink .5s both}@keyframes ink{from{opacity:0;filter:blur(3px)}}
-#let p{font:700 31px/1.16 Caveat,'Segoe Script',cursive;overflow-wrap:anywhere}#let small{margin-top:14px;font-size:16px;font-weight:600;color:#8d211d}#let.long p{font-size:24px}
+#let p{overflow-wrap:anywhere}#let small{margin-top:14px;font-size:16px;font-weight:600;color:#8d211d}
 
 .time b{font-variant-numeric:tabular-nums;word-spacing:-.18em}
 .col .wh{padding-left:66px;padding-right:66px}
 .who{position:absolute;left:11%;right:12%;bottom:26.5%;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--pen)}
 .who input{flex:1;min-width:0;height:36px;border:0;border-bottom:1.5px solid #8a6a4a88;border-radius:0;background:none;color:var(--pen);font:600 16px Lora,Georgia,serif;outline:none;padding:0 2px}
-.named #txt{height:39%}
+.named #txt{height:39%}.named #len{bottom:34.6%}
 #left{display:none}
 #ten{position:absolute;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;font:700 150px/1 Lora,serif;color:#fff3d2;text-shadow:0 0 50px #ffb84a,0 6px 20px #000}
 #wait{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:14px;padding:26px;text-align:center;background:#071226d9}
@@ -135,6 +137,16 @@ p{margin:0;font-size:clamp(13px,min(calc(var(--ch,7px)*2.2),calc(var(--cw,4px)*4
 #test{position:absolute;z-index:9;left:50%;bottom:3px;transform:translateX(-50%);padding:6px 14px;border-radius:18px;background:#0c1936d0;border:1px dashed #c99f5c;font:600 13px/1.2 Lora,serif;color:var(--gold)}
 @media(max-height:560px){.div{display:none}}
 `;
+
+/** the longest wish; the server checks the same number */
+const MAX = 200;
+/** handwritings a wish can have (saved with the letter): family, weight, size while writing, size when read */
+const FONTS = [
+  { f: "Caveat,'Segoe Script',cursive", w: 600, s: 27, r: 31 },
+  { f: "'Marck Script',Caveat,cursive", w: 400, s: 25, r: 30 },
+  { f: "Pacifico,Caveat,cursive", w: 400, s: 19, r: 23 },
+  { f: "Lora,Georgia,serif", w: 'italic 600', s: 20, r: 23 },
+];
 
 export function mountBox(host: HTMLElement, o: BoxOptions): { destroy(): void; back(): void } {
 const t=TEXT[o.lang],root=host.shadowRoot??host.attachShadow({mode:'open'});
@@ -163,13 +175,14 @@ root.innerHTML=`<style>${CSS}</style><main id="app">
 <section class="view soft col" id="v-write" hidden>
  <div class="wh"><h1 id="wt"></h1><p>${t.writeSub}</p></div>
  <div class="paper" id="sheet">
-  <textarea id="txt" maxlength="200" aria-label="${t.wish}" placeholder="${t.ph}"></textarea>
+  <textarea id="txt" maxlength="${MAX}" aria-label="${t.wish}" placeholder="${t.ph}"></textarea>
+  <span id="len">0/${MAX}</span>
   <label class="who" id="who" hidden>${t.yourName} <input id="nm" maxlength="24" autocomplete="off"></label>
-  <div class="row"><button id="idea">${t.ready}</button><button id="anon" role="switch" aria-checked="false">${t.hide} <i></i></button></div>
+  <div class="row"><button id="font" aria-label="${t.font}"><b>Aa</b> <span></span></button><button id="anon" role="switch" aria-checked="false">${t.hide} <i></i></button></div>
   <button class="btn" id="send"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg><span>${t.put}</span></button>
  </div>
  <div id="sent" hidden>
-  <div class="at" style="top:5.8%"><h1>${t.sent}</h1></div><div class="at" style="top:11.9%"><img class="div" src="quti/div.webp" alt=""></div>
+  <div class="at" style="top:5.8%"><h1 id="st"></h1></div><div class="at" style="top:11.9%"><img class="div" src="quti/div.webp" alt=""></div>
   <div class="card"><span><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg><em id="ks" style="font-style:normal"></em></span><b class="num" id="k">1</b></div>
   <div class="at" style="top:59.5%;padding:0 20px;gap:calc(var(--ch,7px)*.9)"><p>${t.opensIn}</p><div class="time"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></svg><b class="cd"></b></div></div>
   <div class="at" style="top:72%;padding:0 20px;gap:calc(var(--ch,7px)*.6)"><h2 id="mt">${t.mineT}</h2><p id="ms">${t.mineS}</p></div>
@@ -197,7 +210,7 @@ root.innerHTML=`<style>${CSS}</style><main id="app">
 const $=i=>root.getElementById(i);
 let dead=false,mine=null,to=null,skew=0,opensAt=Date.parse('2026-12-31T23:59:00+05:00'),due=false,testing=false;
 const timers=new Set(),every=(f,ms)=>timers.add(setInterval(f,ms)),later=(f,ms)=>{const i=setTimeout(()=>{timers.delete(i);if(!dead)f()},ms);timers.add(i);return i};
-let st={view:'box',at:0,shown:false,opened:false,anon:false},idea=0,tt;
+let st={view:'box',at:0,shown:false,opened:false,anon:false,style:0},tt;
 const all=()=>mine?.letters??[];
 const toast=s=>{$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(tt);tt=later(()=>$('toast').classList.remove('show'),2300)};
 const replay=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
@@ -208,7 +221,7 @@ function clock(){const s=Math.max(0,Math.ceil(left()/1e3)),d=s/86400|0,v=`${d?t.
  const ten=st.view=='box'&&made()&&s>0&&s<=10;if($('ten').hidden==ten)$('ten').hidden=!ten;if(ten&&$('ten').textContent!=s){$('ten').textContent=s;A($('ten'),[{transform:'scale(1.7)',opacity:0},{transform:'none',opacity:1,offset:.3},{transform:'scale(.92)',opacity:.7}],{duration:950});thud()}
  if(s==0&&!due){due=true;if(st.view=='box'&&made()){mask(true);later(()=>load(),300+Math.random()*2500)}else if(st.view=='box')show('box')}}
 const count=()=>{$('n').textContent=mine?.count??0;$('m').textContent=all().length;$('share').querySelector('span').textContent=made()?t.share:t.create;$('share').classList.toggle('made',made());clock()};
-function letterText(){const l=all()[st.at],txt=l.body||t.hidden,w=l.from;$('let').querySelector('p').innerHTML='';txt.split(/\s+/).forEach((w,k)=>{const i=document.createElement('i');i.textContent=w;i.style.animationDelay=.25+k*.07+'s';$('let').querySelector('p').append(i,' ')});$('let').querySelector('small').textContent=w||t.secret;$('let').classList.toggle('long',txt.length>95);}
+function letterText(){const l=all()[st.at],txt=l.body||t.hidden,w=l.from;$('let').querySelector('p').innerHTML='';txt.split(/\s+/).forEach((w,k)=>{const i=document.createElement('i');i.textContent=w;i.style.animationDelay=.25+k*.07+'s';$('let').querySelector('p').append(i,' ')});$('let').querySelector('small').textContent=w||t.secret;{const f=FONTS[l.style]??FONTS[0];$('let').querySelector('p').style.font=`${f.w} ${txt.length>95?f.r*.77:f.r}px/1.25 ${f.f}`};}
 function letter(){const L=all();$('cnt').textContent=`${st.at+1} / ${L.length}`;$('seald').hidden=st.shown;$('let').hidden=!st.shown;if(st.shown&&!$('let').querySelector('p').childNodes.length)letterText();if(!st.shown)$('let').querySelector('p').textContent='';$('next').hidden=!st.shown;$('next').textContent=st.at+1<L.length?t.next:t.again}
 function show(v){st.view=v;$('toast').classList.remove('show');for(const k of['box','write','open'])$('v-'+k).hidden=k!=v;mask(false);
  if(v=='write'){$('sent').hidden=true;$('sheet').hidden=false;$('sheet').classList.remove('gone');$('v-write').classList.remove('done');$('v-write').querySelector('.wh').hidden=false}
@@ -220,8 +233,11 @@ function mask(on,text,btn,act){const w=$('wait'),b=w.querySelector('button');w.h
 const errText=e=>t.err[e?.kind]??t.err.net;
 async function load(){mask(true);try{mine=await o.api.mine();if(dead)return;skew=mine.skew;opensAt=mine.opensAt;due=left()<=0;
  if(mine.open&&made()){st.opened=st.shown=false;st.at=0;show('open')}else if(due)mask(true,t.closed,t.toArena,o.exit);else show('box')}catch(e){if(!dead)mask(true,errText(e),t.retry,load)}}
-async function friend(code){mask(true);try{const i=await o.api.info(code);if(dead)return;if(i.mine)return load();if(i.open)return mask(true,t.closed,t.toBox,load);to={code,name:i.name};$('wt').textContent=t.writeTo(i.name);$('ks').textContent=t.forHim(i.name);fitTitle();show('write')}catch(e){if(!dead)mask(true,errText(e),e?.kind=='net'?t.retry:t.toBox,e?.kind=='net'?()=>friend(code):load)}}
-function fitTitle(){const n=$('wt').textContent.length;$('wt').style.fontSize=n>20?`calc(var(--cw,4px)*${Math.max(4.6,7.2*20/n)})`:''}
+async function friend(code){mask(true);try{const i=await o.api.info(code);if(dead)return;if(i.mine)return load();if(i.open)return mask(true,t.closed,t.toBox,load);to={code,name:i.name};$('wt').textContent=t.writeTo(i.name);$('ks').textContent=t.forHim(i.name);fitTitle();show('write');if(i.wrote){$('k').textContent=i.count;inside(true);sentText()}}catch(e){if(!dead)mask(true,errText(e),e?.kind=='net'?t.retry:t.toBox,e?.kind=='net'?()=>friend(code):load)}}
+function fitTitle(){const n=$('wt').textContent.length;$('wt').style.fontSize=n>17?`calc(var(--cw,4px)*${Math.max(4.3,7.2*17/n)})`:''}
+/* tilak qutida: yozish varag'i o'rniga quti va sanoq */
+function inside(now){$('st').textContent=now?t.already:t.sent;$('sheet').hidden=true;$('v-write').querySelector('.wh').hidden=true;$('v-write').classList.add('done');$('sent').hidden=false;$('sent').classList.toggle('now',!!now)}
+async function sentText(){try{mine=await Promise.race([o.api.mine(),new Promise((_,x)=>later(x,2500))])}catch{}if(!dead&&made()){$('mt').textContent=t.haveT;$('ms').textContent=t.haveS;$('mb').textContent=t.toBox}}
 
 /* musiqa: shu sahifa uchun yozilgan ohang, brauzerda chalinadi */
 let ac,bus,mel,on=false,want=o.music,timer,step=0,when=0;
@@ -319,17 +335,18 @@ $('share').onclick=async()=>{if(made()){sfx([81,86]);$('lk').textContent=o.link(
  later(()=>{count();replay($('n'),'pop');toast(t.sealed);if($('test'))$('test').hidden=false},900);await shut();o.made()};
 $('no').onclick=async()=>{const ok=await o.copy(o.link(mine.code));$('shade').hidden=true;toast(ok?t.copied:t.err.net)};$('shade').onclick=e=>{if(e.target==$('shade'))$('shade').hidden=true};
 $('tg').onclick=()=>{$('shade').hidden=true;o.share(o.link(mine.code),t.msg)};
-$('idea').onclick=()=>{$('txt').value=t.ideas[idea++%t.ideas.length];sfx([86],0,.07)};
+const pen=()=>{const f=FONTS[st.style];$('txt').style.font=`${f.w} ${f.s}px/32px ${f.f}`;$('font').querySelector('b').style.fontFamily=f.f;$('font').querySelector('span').textContent=`${st.style+1}/${FONTS.length}`};
+$('font').onclick=()=>{st.style=(st.style+1)%FONTS.length;pen();sfx([83],0,.06)};pen();
+const len=()=>{const n=$('txt').value.length;$('len').textContent=`${n}/${MAX}`;$('len').classList.toggle('full',n>=MAX)};$('txt').oninput=len;
 $('anon').onclick=()=>{st.anon=!st.anon;$('anon').setAttribute('aria-checked',st.anon)};
 let sending=false;
 $('send').onclick=async()=>{if(sending)return;const x=$('txt').value.trim().replace(/\s+/g,' '),nm=$('nm').value.trim();if(x.length<2){toast(t.err.empty);$('txt').focus();return}
  if(o.askName&&!nm&&!st.anon){toast(t.nameFirst);$('nm').focus();return}
  sending=true;o.tap();$('txt').blur();$('send').querySelector('span').textContent=t.sending;let n;
- try{n=await o.api.send(to.code,nm,x,st.anon)}catch(e){toast(errText(e));return}finally{sending=false;$('send').querySelector('span').textContent=t.put}
- if(dead)return;$('k').textContent=n;thud();$('sheet').classList.add('gone');$('txt').value='';
- try{mine=await Promise.race([o.api.mine(),new Promise((_,x)=>later(x,2500))])}catch{}
- if(made()){$('mt').textContent=t.haveT;$('ms').textContent=t.haveS;$('mb').textContent=t.toBox}
- later(async()=>{if(st.view!='write')return;$('sheet').hidden=true;$('v-write').querySelector('.wh').hidden=true;$('v-write').classList.add('done');$('sent').hidden=false;await peek();
+ try{n=await o.api.send(to.code,nm,x,st.anon,st.style)}catch(e){if(e?.kind=='once'){inside(true);sentText();return}toast(errText(e));return}finally{sending=false;$('send').querySelector('span').textContent=t.put}
+ if(dead)return;$('k').textContent=n;thud();$('sheet').classList.add('gone');$('txt').value='';len();
+ await sentText();if(dead)return;
+ later(async()=>{if(st.view!='write')return;inside();await peek();
   const e=new Image;e.src='quti/env.webp';e.alt='';$('flyers').append(e);const w=$('art').clientWidth/100;hum(.6,.16,900);A(e,[{transform:`translate(${12*w}px,${-52*w}px) scale(2) rotate(24deg)`},{transform:`translate(${-5*w}px,${-20*w}px) scale(1.25) rotate(-14deg)`,offset:.55,easing:'cubic-bezier(.5,0,1,.8)'},{transform:`translate(0,${15*w}px) scale(.8) rotate(4deg)`}],{duration:760,easing:'ease-out'});await wait(740);spark(30);sfx([74,78,81,86]);await wait(160);await shut()},RM?0:200)};
 $('mine').onclick=()=>{o.home();load()};
 $('openb').onclick=$('burst').onclick=()=>{if(!all().length)return o.exit();if(!busy&&!st.opened)openBox()};

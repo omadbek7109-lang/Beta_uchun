@@ -7,8 +7,8 @@ const uz = {
   when: "qoldi. Barcha tilaklar 31-dekabr 23:59 da ochiladi. Shoshiling!", days: (n: number) => `${n} kun`,
   create: 'Quti yaratish', share: 'Havolani yuborish',
   writeTo: (n: string) => `${n} uchun tilak`, writeSub: "Maktubingiz 31-dekabr 23:59 da ochiladi", wish: 'Tilak matni', ph: 'Yangi yilda senga tilagim...',
-  yourName: 'Ismingiz:', nameFirst: 'Ismingizni yozing yoki yashiring', ready: 'Tayyor tilaklar', hide: 'Ismimni yashirish', put: 'Qutiga solish', sending: 'Yuborilyapti...',
-  sent: 'Qutiga tushdi!', opensIn: 'Maktub ochilishiga qoldi:', mineT: "Do'stlaringiz sizga nima tilaydi?", mineS: "O'z qutingizni yarating va ulardan ham so'rang.",
+  yourName: 'Ismingiz:', nameFirst: 'Ismingizni yozing yoki yashiring', font: 'Shrift', hide: 'Ismimni yashirish', put: 'Qutiga solish', sending: 'Yuborilyapti...',
+  sent: 'Qutiga tushdi!', already: 'Tilak qutida!', opensIn: 'Maktub ochilishiga qoldi:', mineT: "Do'stlaringiz sizga nima tilaydi?", mineS: "O'z qutingizni yarating va ulardan ham so'rang.",
   mineB: "O'zimga quti yaratish", haveT: "Sizning qutingiz ham kutyapti", haveS: "Havolangizni yana do'stlaringizga yuboring.", toBox: 'Mening qutim',
   openT: 'Qutini oching', openB: 'Qutini ochish', came: 'Sizga kelgan maktublar', nowT: 'Kutgan payt keldi', nowS: "Do'stlaringiz siz haqingizda nima yozganini hozir bilib olasiz.",
   noneT: 'Yangi yilingiz bilan!', noneS: "Bu safar qutiga maktub tushmadi. DAMEO sizga sog'lik, omad va ko'p g'alabalar tilaydi!", toArena: 'Arenaga qaytish',
@@ -22,10 +22,8 @@ const uz = {
   err: {
     auth: 'Avval DAMEO ga kiring', closed: 'Tilak yozish vaqti tugadi', notfound: 'Bunday quti topilmadi. Havolani tekshiring', self: "O'zingizga yoza olmaysiz",
     empty: 'Avval tilagingizni yozing', long: 'Tilak juda uzun', blocked: "Yuborib bo'lmadi: nojo'ya so'z, havola yoki karta raqami bor",
-    limit: 'Bu qutiga 3 tagacha maktub yozish mumkin', full: "Bu quti to'lib ketdi!", net: "Internet bilan aloqa yo'q. Qayta urinib ko'ring",
+    once: "Siz bu qutiga tilak yozib bo'lgansiz", limit: "Bugun juda ko'p tilak yozdingiz. Ertaga davom eting", full: "Bu quti to'lib ketdi!", net: "Internet bilan aloqa yo'q. Qayta urinib ko'ring",
   } as Record<string, string>,
-  ideas: ["Yangi yilda har kuning bugungidan yaxshi bo'lsin!", "Sog' bo'l, kulib yur, niyating amalga oshsin.", "Bu yil birga ko'p kuldik. Kelasi yil bundan ham zo'r bo'lsin!",
-    'Omading doim yoningda yursin. Yangi yiling bilan!', "Orzularing kattalashsin, tashvishing kichraysin.", "Uyingga baraka, ishingga rivoj tilayman."],
 };
 const en: typeof uz = {
   back: 'Back', music: 'Music', title: 'New Year box', forYou: 'Letters for you', forHim: (n) => `Letters for ${n}`,
@@ -33,8 +31,8 @@ const en: typeof uz = {
   when: 'left. Every wish opens on 31 December at 23:59. Hurry up!', days: (n) => `${n} ${n === 1 ? 'day' : 'days'}`,
   create: 'Create a box', share: 'Send the link',
   writeTo: (n) => `A wish for ${n}`, writeSub: 'Your letter opens on 31 December at 23:59', wish: 'Your wish', ph: 'In the new year I wish you...',
-  yourName: 'Your name:', nameFirst: 'Write your name or hide it', ready: 'Ready wishes', hide: 'Hide my name', put: 'Put it in the box', sending: 'Sending...',
-  sent: "It's in the box!", opensIn: 'The letter opens in:', mineT: 'What will your friends wish you?', mineS: 'Create your own box and ask them too.',
+  yourName: 'Your name:', nameFirst: 'Write your name or hide it', font: 'Font', hide: 'Hide my name', put: 'Put it in the box', sending: 'Sending...',
+  sent: "It's in the box!", already: 'Wish is inside!', opensIn: 'The letter opens in:', mineT: 'What will your friends wish you?', mineS: 'Create your own box and ask them too.',
   mineB: 'Create my box', haveT: 'Your box is waiting too', haveS: 'Send your link to more friends.', toBox: 'My box',
   openT: 'Open the box', openB: 'Open the box', came: 'Letters you got', nowT: 'The moment has come', nowS: 'Find out what your friends wrote to you.',
   noneT: 'Happy New Year!', noneS: 'No letters came this time. DAMEO wishes you health, luck and many wins!', toArena: 'Back to the Arena',
@@ -48,9 +46,7 @@ const en: typeof uz = {
   err: {
     auth: 'Sign in to DAMEO first', closed: 'The time for wishes is over', notfound: 'This box was not found. Check the link', self: 'You cannot write to yourself',
     empty: 'Write your wish first', long: 'The wish is too long', blocked: 'Not sent: it has a bad word, a link or a card number',
-    limit: 'Up to 3 letters per box', full: 'This box is full!', net: 'No connection. Please try again',
+    once: 'You have already written to this box', limit: 'Too many letters today. Go on tomorrow', full: 'This box is full!', net: 'No connection. Please try again',
   },
-  ideas: ['May every day of the new year be better than today!', 'Stay healthy, keep smiling, may your dream come true.', 'We laughed a lot this year. May the next one be even better!',
-    'May luck always walk beside you. Happy New Year!', 'Bigger dreams, smaller worries!', 'Peace to your home and success to your work.'],
 };
 export const TEXT: Record<Lang, typeof uz> = { uz, en };

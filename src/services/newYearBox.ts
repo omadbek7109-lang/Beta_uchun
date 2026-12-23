@@ -23,6 +23,8 @@ export interface NyLetter {
   id: number;
   body: string;
   from: string | null;
+  /** the handwriting the author picked, 0–3 (boxScene FONTS) */
+  style: number;
 }
 export interface NyBox {
   code: string | null;
@@ -39,9 +41,11 @@ export interface NyInfo {
   name: string;
   mine: boolean;
   open: boolean;
+  /** this player has already written to this box (one letter per box) */
+  wrote: boolean;
   count: number;
 }
-export type NyErr = 'auth' | 'closed' | 'notfound' | 'self' | 'empty' | 'long' | 'blocked' | 'limit' | 'full' | 'net';
+export type NyErr = 'auth' | 'closed' | 'notfound' | 'self' | 'empty' | 'long' | 'blocked' | 'once' | 'limit' | 'full' | 'net';
 export class NyError extends Error {
   constructor(public kind: NyErr) {
     super(`ny:${kind}`);
@@ -63,7 +67,7 @@ function deviceKey(): string {
   }
   return k;
 }
-const KINDS: NyErr[] = ['auth', 'closed', 'notfound', 'self', 'empty', 'long', 'blocked', 'limit', 'full'];
+const KINDS: NyErr[] = ['auth', 'closed', 'notfound', 'self', 'empty', 'long', 'blocked', 'once', 'limit', 'full'];
 const toErr = (msg: string) => new NyError(KINDS.find((k) => msg.includes(`ny:${k}`)) ?? 'net');
 
 /** Reading is safe to repeat: a sleeping server or a weak network gets two more tries before the player sees an error. */
@@ -118,7 +122,7 @@ function box(r: any): NyBox {
     count: Number(r?.count ?? 0),
     open: r?.open === true,
     letters: Array.isArray(r?.letters)
-      ? r.letters.map((l: any) => ({ id: Number(l.id), body: isBlockedText(String(l.body)) ? '' : String(l.body), from: l.from ?? null }))
+      ? r.letters.map((l: any) => ({ id: Number(l.id), body: isBlockedText(String(l.body)) ? '' : String(l.body), from: l.from ?? null, style: Number(l.style ?? 0) }))
       : null,
     opensAt: Date.parse(r?.opens_at) || NY_OPENS_AT,
     skew: (Date.parse(r?.now) || Date.now()) - Date.now(),
@@ -134,9 +138,9 @@ export const nyCreate = async (name: string) => box(await call('ny_box_create', 
 
 /* ------------------------------------------------------------------ a friend's box */
 export const nyInfo = (code: string) => read<NyInfo>('ny_box_info', { p_code: code });
-export async function nySend(code: string, name: string, body: string, anon: boolean): Promise<number> {
+export async function nySend(code: string, name: string, body: string, anon: boolean, style: number): Promise<number> {
   if (isBlockedText(body)) throw new NyError('blocked');
-  const r = await call<{ count: number }>('ny_letter_send', { p_code: code, p_body: body, p_anon: anon }, { p_name: name });
+  const r = await call<{ count: number }>('ny_letter_send', { p_code: code, p_body: body, p_anon: anon, p_style: style }, { p_name: name });
   return Number(r?.count ?? 1);
 }
 export const nyReport = (id: number) => call<void>('ny_letter_report', { p_id: id });
