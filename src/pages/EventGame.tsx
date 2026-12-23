@@ -17,7 +17,7 @@ import type { OnlineCtx } from '../services/eventRoom.ts';
 import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { FateWheel } from '../components/FateWheel.tsx';
 import { FATES, KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
-import { MINES, MINE_SETUP_MS, cleanMines, explode, fillMines, idsOf } from '../services/mines.ts';
+import { MINES, MINE_SETUP_MS, cleanMines, baseOf, explode, fillMines, nearMines } from '../services/mines.ts';
 import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
 /**
@@ -178,7 +178,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [cStat, setCStat] = useState({ same: 0, both: 0 });
   const cDeadline = useRef(0);
   const cMsgs = useRef({ mine: new Map<number, number>(), opp: new Map<number, number>() });
-  /* mine: my choice while setting up, then both sides' mines (piece ids; the opponent's are never shown before they go off) */
+  /* mine: my choice while setting up, then both sides' mines (squares; the opponent's are never shown before they go off) */
   const [minePick, setMinePick] = useState<number[]>([]);
   const [mineSets, setMineSets] = useState<{ w: number[] | null; b: number[] | null }>({ w: null, b: null });
   const mineRef = useRef(mineSets);
@@ -253,10 +253,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       const cur = gameRef.current;
       let next = commit(cur, m);
       next = finalResult(next, mode);
-      // a mine among the captured pieces: the piece that took it goes too, after the whole move
+      // the move ended on an enemy mine: the piece explodes and the mine is used up
       const mover = colorOf(cur.board[m.from]) as Color;
       const foes = mineRef.current[opp(mover)] ?? [];
-      const hit = mine && m.captures.some((c) => foes.includes(idsRef.current[c]));
+      const hit = mine && foes.includes(m.to);
       const before = next;
       if (hit) next = explode(next, m.to, mover);
       if (wheel) countMove(colorOf(cur.board[m.from]) as Color);
@@ -281,6 +281,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             quizSound('boom');
             haptic('error');
             setMineNews(opp(mover));
+            setMineSets((s) => ({ ...s, [opp(mover)]: (s[opp(mover)] ?? []).filter((x) => x !== m.to) }));
             window.setTimeout(() => setMineNews(null), 2600);
             gameRef.current = after;
             setIds(gid);
@@ -734,10 +735,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const myMinesSet = mineSets[HUMAN] !== null;
   const setMyMines = (xs: number[]) => {
     if (!mine || phase !== 'setup' || mineRef.current[HUMAN]) return;
-    const own = idsOf(gameRef.current.board, idsRef.current, HUMAN);
-    const full = fillMines(own, xs);
+    const full = fillMines(baseOf(HUMAN), xs);
     setMinePick(full);
-    setMineSets((s) => ({ ...s, [HUMAN]: full, ...(online ? null : { [BOT]: fillMines(idsOf(gameRef.current.board, idsRef.current, BOT), []) }) }));
+    setMineSets((s) => ({ ...s, [HUMAN]: full, ...(online ? null : { [BOT]: fillMines(baseOf(BOT), []) }) }));
     online?.room.send('mset', { ids: full });
     haptic('move');
   };
@@ -753,7 +753,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [mine, phase, myMinesSet, now]);
   useEffect(() => {
     if (!mine || !online || mineSets[BOT] || !mineIn.current) return;
-    const xs = cleanMines(idsOf(gameRef.current.board, idsRef.current, BOT), mineIn.current);
+    const xs = cleanMines(baseOf(BOT), mineIn.current);
     if (xs) setMineSets((s) => ({ ...s, [BOT]: xs }));
   }, [mine, online, mineSets, rtick, BOT]);
   useEffect(() => {
@@ -770,7 +770,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     return () => window.clearTimeout(id);
   }, [mine, phase, mineSets]);
   /** mines of a side that have not gone off yet */
-  const minesLeft = (c: Color) => (mineSets[c] ?? []).filter((id) => ids.includes(id)).length;
+  const minesLeft = (c: Color) => (mineSets[c] ?? []).length;
   const mineSetup = mine && phase === 'setup' && !myMinesSet;
 
   /* ---------------- wheel ---------------- */
@@ -933,10 +933,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const onSquare = useCallback(
     (i: number) => {
       if (mineSetup) {
-        if (colorOf(game.board[i]) !== HUMAN) return setShake((s) => s + 1);
-        const id = ids[i];
+        if (!baseOf(HUMAN).includes(i)) return setShake((s) => s + 1);
         haptic('move');
-        setMinePick((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : xs.length < MINES ? [...xs, id] : [...xs.slice(1), id]));
+        setMinePick((xs) => (xs.includes(i) ? xs.filter((x) => x !== i) : xs.length < MINES ? [...xs, i] : [...xs.slice(1), i]));
         return;
       }
       if (kingPick) {
@@ -984,7 +983,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         haptic('error');
       }
     },
-    [mineSetup, ids, HUMAN, kingPick, crown, wheel, myTurn, selected, prefix, legal, game, apply, armed, throwBomb, mode, online],
+    [mineSetup, HUMAN, kingPick, crown, wheel, myTurn, selected, prefix, legal, game, apply, armed, throwBomb, mode, online],
   );
   const targets = useMemo(() => {
     if (selected === null) return [] as number[];
@@ -992,9 +991,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [legal, selected, prefix]);
   const mustMove = useMemo(() => {
     if (kingPick) return menOf(game, HUMAN);
+    if (mineSetup) return baseOf(HUMAN).filter((i) => !minePick.includes(i));
     const caps = legal.filter((m) => m.captures.length > 0);
     return caps.length ? [...new Set(caps.map((m) => m.from))] : [];
-  }, [legal, kingPick, game, HUMAN]);
+  }, [legal, kingPick, mineSetup, minePick, game, HUMAN]);
 
   /* ---------------- restart / leave ---------------- */
   const reset = () => {
@@ -1093,7 +1093,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             ? t('mn.wait', { a: oppName || t('ev.bot') })
             : t('mn.pick', { n: minePick.length })
           : game.turn === HUMAN
-            ? t('ev.yourMove')
+            ? t(nearMines(game.board, HUMAN, mineSets[BOT] ?? []).length ? 'mn.near' : 'ev.yourMove')
             : t(online ? 'ev.oppMoves' : 'ev.botMoves')
       : wheel
       ? phase === 'spin' || phase === 'next'
@@ -1200,7 +1200,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         <div className="ev-over">
           <div className="ev-over-card">
             <span className="ev-over-ico">{res.status === 'draw' ? '🤝' : won ? '🏆' : '🙂'}</span>
-            <strong>{res.status === 'draw' ? t('ev.draw') : won ? t('ev.win') : t('ev.loss')}</strong>
+            <strong>{res.status === 'draw' ? t('ev.draw') : won ? t('ev.win') : t(online ? 'ev.lossOpp' : 'ev.loss')}</strong>
             {forfeit && <span className="ev-over-sub">{t('ev.oppGone')}</span>}
             {(quiz || trivia) && <span className="ev-over-sub">{t(online ? 'ev.answersOpp' : 'ev.answers', { me: score.me, bot: score.bot })}</span>}
             {choice && cStat.both > 0 && (
@@ -1393,6 +1393,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           bombTargets={bombTargets}
           showLegal
           mines={mine ? (mineSets[HUMAN] ?? minePick) : undefined}
+          warn={mine && !over ? nearMines(game.board, HUMAN, mineSets[BOT] ?? []) : undefined}
           disabled={!myTurn && !kingPick && !mineSetup}
           shake={shake}
           onSquare={onSquare}
@@ -1501,7 +1502,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           </div>
           <p>{t('mn.setup')}</p>
           <div>
-            <button type="button" className="ev2-friend" onClick={() => setMinePick(fillMines(idsOf(game.board, ids, HUMAN), []))}>
+            <button type="button" className="ev2-friend" onClick={() => setMinePick(fillMines(baseOf(HUMAN), []))}>
               🎲 {t('mn.random')}
             </button>
             <button type="button" className="ev-play" disabled={minePick.length < MINES} onClick={() => setMyMines(minePick)}>

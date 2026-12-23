@@ -38,8 +38,10 @@ interface Props {
   tilt?: boolean;
   /** Event "Bomba": squares that are bomb targets right now */
   bombTargets?: number[];
-  /** Event "Sirli mina": ids of my own secret mines (a small mark on the piece, only on my phone) */
+  /** Event "Sirli mina": squares with my own secret mines (only on my phone) */
   mines?: number[];
+  /** Event "Sirli mina": my pieces that stand next to an enemy mine */
+  warn?: number[];
 }
 
 const FILES = 'abcdefgh';
@@ -76,7 +78,7 @@ function hopOver(from: number, path: number[], sq: number): number {
   return -1;
 }
 
-function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove, hint, lastMove, showLegal, disabled, shake, onSquare, skin, fx, combo, fog, bombTargets, mines, tilt, stare }: Props) {
+function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove, hint, lastMove, showLegal, disabled, shake, onSquare, skin, fx, combo, fog, bombTargets, mines, warn, tilt, stare }: Props) {
   const t = useT();
   const cosmetics = useCosmetics();
   const skinClass = skin ?? cosmetics?.boardClass ?? '';
@@ -377,11 +379,16 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
                   <i className="p-gloss" />
                   {rig ? <EyeRig kind={rig} side={white ? 'w' : 'b'} king={king} look={focus && !stare ? gaze(p.x, p.y, focus.x, focus.y) : null} blink={blink === id} /> : king && <Crown />}
                 </span>
-                {mines?.includes(id) && <span className="mine-mark">🧨</span>}
                 {crowned === id && <span className="crown-burst" />}
               </div>
             );
           })}
+          {mines?.map((i) => (
+            <span key={`m${i}`} className="mine-mark" style={{ left: `${pos(i).x * 12.5}%`, top: `${pos(i).y * 12.5}%` }}>🧨</span>
+          ))}
+          {warn?.map((i) => (
+            <span key={`w${i}`} className="mine-mark is-warn" style={{ left: `${pos(i).x * 12.5}%`, top: `${pos(i).y * 12.5}%` }}>⚠️</span>
+          ))}
         </div>
         {lastFx !== null && lastMove && moverCell !== 0 && (
           <FxCanvas fxClass={lastFx || skinClass} from={pos(lastMove.from)} to={pos(lastMove.to)} trigger={`${lastMove.from}-${lastMove.to}-${ids[lastMove.to]}`} />

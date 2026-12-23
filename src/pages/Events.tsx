@@ -172,7 +172,7 @@ function EventHub() {
               <ul className="ev-rules">
                 <li>🤫 {t('mn.r1')}</li>
                 <li>💥 {t('mn.r2')}</li>
-                <li>👑 {t('mn.r3')}</li>
+                <li>⚠️ {t('mn.r3')}</li>
               </ul>
             )}
             {mode.id === 'wheel' && (

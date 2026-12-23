@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { commit, initialBoard, initialState, legalMoves, type Cell } from '../engine/index.ts';
-import { cleanMines, explode, fillMines, idsOf, MINES } from './mines.ts';
+import { baseOf, cleanMines, explode, fillMines, MINES, nearMines } from './mines.ts';
 
 const at = (m: Record<number, number>, turn: 'w' | 'b' = 'w') => {
   const board = new Array(64).fill(0) as Cell[];
@@ -8,10 +8,8 @@ const at = (m: Record<number, number>, turn: 'w' | 'b' = 'w') => {
   return { ...initialState(), board, turn };
 };
 describe('Sirli mina', () => {
-  let n = 0;
-  const ids = initialBoard().map((c) => (c === 0 ? -1 : n++));
-  const w = idsOf(initialBoard(), ids, 'w');
-  test('3 different own pieces, the chosen ones are kept', () => {
+  const w = baseOf('w');
+  test('3 different squares of the own base, the chosen ones are kept', () => {
     expect(w.length).toBe(12);
     for (let i = 0; i < 200; i++) {
       const m = fillMines(w, [w[4]]);
@@ -26,7 +24,13 @@ describe('Sirli mina', () => {
     expect(cleanMines(w, [w[0], w[1], w[2]])).toEqual([w[0], w[1], w[2]]);
     for (const v of [null, [w[0]], [w[0], w[0], w[1]], [0, w[1], w[2]], [w[0], w[1], w[2], w[3]]]) expect(cleanMines(w, v)).toBe(null);
   });
-  test('the capturing piece goes too and the turn passes', () => {
+  test('the base is where the pieces start; a warning only diagonally next to a mine', () => {
+    const b0 = initialBoard();
+    expect(w).toEqual(b0.map((c, i) => (c > 0 ? i : -1)).filter((i) => i >= 0));
+    expect(baseOf('b')).toEqual(b0.map((c, i) => (c < 0 ? i : -1)).filter((i) => i >= 0));
+    expect(nearMines(at({ 28: 1, 33: 1, 26: -1 }).board, 'w', [19])).toEqual([28]);
+  });
+  test('the piece on the mine goes and the turn passes', () => {
     const s = at({ 44: 1, 62: 1, 35: -1, 1: -1 });
     const m = legalMoves(s).find((x) => x.captures.length)!;
     const e = explode(commit(s, m), m.to, 'w');

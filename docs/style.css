@@ -11098,8 +11098,8 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 @media (prefers-reduced-motion: reduce) { .wh-q { animation: none; } }
 
 /* ---- Event: "Sirli mina" (secret mine) ---- */
-.mine-mark { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; font-size: clamp(0.95rem, 5vw, 1.35rem); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); pointer-events: none; }
-.piece-king .mine-mark { place-items: end; font-size: clamp(0.75rem, 3.8vw, 1rem); }
+.mine-mark { position: absolute; z-index: 30; display: grid; place-items: end; width: 12.5%; height: 12.5%; padding: 0 1px 1px 0; font-size: clamp(0.8rem, 4.2vw, 1.1rem); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); pointer-events: none; }
+.mine-mark.is-warn { place-items: start end; }
 .mn-setup { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: rgba(12, 20, 48, 0.88); border: 1px solid rgba(190, 210, 255, 0.25); }
 .mn-setup p { margin: 0; text-align: center; font-size: 0.9rem; font-weight: 700; line-height: 1.35; color: #fff; }
 .mn-setup > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
