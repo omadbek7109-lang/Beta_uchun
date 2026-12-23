@@ -16,11 +16,13 @@ create table if not exists public.ny_letters (
   author      uuid not null,
   author_name text not null,
   anon        boolean not null default false,
-  body        text not null check (length(body) between 2 and 200),
+  body        text not null check (length(body) between 2 and 500),
   style       smallint not null default 0 check (style between 0 and 3), -- the handwriting the author picked
   created_at  timestamptz not null default now(),
   reported_at timestamptz
 );
+alter table public.ny_letters drop constraint if exists ny_letters_body_check;
+alter table public.ny_letters add constraint ny_letters_body_check check (length(body) between 2 and 500);
 alter table public.ny_letters add column if not exists style smallint not null default 0 check (style between 0 and 3);
 create index if not exists ny_letters_owner_idx on public.ny_letters (owner, id);
 create index if not exists ny_letters_author_idx on public.ny_letters (author, created_at);
@@ -85,7 +87,7 @@ begin
   if not found then raise exception 'ny:notfound'; end if;
   if b.owner = p_uid then raise exception 'ny:self'; end if;
   if length(t) < 2 then raise exception 'ny:empty'; end if;
-  if length(t) > 200 then raise exception 'ny:long'; end if;
+  if length(t) > 500 then raise exception 'ny:long'; end if;
   if t ~* '(https?://|www\.|t\.me/|@[a-z0-9_]{4,}|\m[a-z0-9-]+\.(uz|com|ru|net|org|me|io|app|xyz)\M)' or t ~ '(\d[\s.-]*){15}\d' then raise exception 'ny:blocked'; end if;
   -- one letter per person in one box (other people's boxes are free to write to)
   if exists (select 1 from public.ny_letters where owner = b.owner and author = p_uid) then raise exception 'ny:once'; end if;

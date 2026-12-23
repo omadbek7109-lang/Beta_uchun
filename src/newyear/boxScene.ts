@@ -120,7 +120,7 @@ p{margin:0;font-size:clamp(13px,min(calc(var(--ch,7px)*2.2),calc(var(--cw,4px)*4
 #env .lt{inset:5% 5% auto;width:90%;height:88%;background:url(quti/paper.webp) center/100% 100%;z-index:2}
 #env .fr{z-index:3}#env .fl{z-index:4;transform-origin:50% 1.3%}#env .sl{z-index:5;width:19%;height:auto;inset:42% auto auto 40.5%}
 #seald b{display:block;margin-top:14px;font:italic 700 27px/1.3 Lora,serif;color:var(--gold)}
-#let{width:calc(100% - 22px);height:100%;max-height:430px;display:flex;flex-direction:column;justify-content:center;padding:19% 13% 15%;text-align:center}#let i{font-style:normal;display:inline-block;animation:ink .5s both}@keyframes ink{from{opacity:0;filter:blur(3px)}}
+#let p{width:100%}#let{width:calc(100% - 22px);height:100%;max-height:430px;display:flex;flex-direction:column;justify-content:center;padding:19% 13% 15%;text-align:center}#let i{font-style:normal;display:inline-block;animation:ink .5s both}@keyframes ink{from{opacity:0;filter:blur(3px)}}
 #let p{overflow-wrap:anywhere}#let small{margin-top:14px;font-size:16px;font-weight:600;color:#8d211d}
 
 .time b{font-variant-numeric:tabular-nums;word-spacing:-.18em}
@@ -139,7 +139,7 @@ p{margin:0;font-size:clamp(13px,min(calc(var(--ch,7px)*2.2),calc(var(--cw,4px)*4
 `;
 
 /** the longest wish; the server checks the same number */
-const MAX = 200;
+const MAX = 500;
 /** handwritings a wish can have (saved with the letter): family, weight, size while writing, size when read */
 const FONTS = [
   { f: "Caveat,'Segoe Script',cursive", w: 600, s: 27, r: 31 },
@@ -221,7 +221,11 @@ function clock(){const s=Math.max(0,Math.ceil(left()/1e3)),d=s/86400|0,v=`${d?t.
  const ten=st.view=='box'&&made()&&s>0&&s<=10;if($('ten').hidden==ten)$('ten').hidden=!ten;if(ten&&$('ten').textContent!=s){$('ten').textContent=s;A($('ten'),[{transform:'scale(1.7)',opacity:0},{transform:'none',opacity:1,offset:.3},{transform:'scale(.92)',opacity:.7}],{duration:950});thud()}
  if(s==0&&!due){due=true;if(st.view=='box'&&made()){mask(true);later(()=>load(),300+Math.random()*2500)}else if(st.view=='box')show('box')}}
 const count=()=>{$('n').textContent=mine?.count??0;$('m').textContent=all().length;$('share').querySelector('span').textContent=made()?t.share:t.create;$('share').classList.toggle('made',made());clock()};
-function letterText(){const l=all()[st.at],txt=l.body||t.hidden,w=l.from;$('let').querySelector('p').innerHTML='';txt.split(/\s+/).forEach((w,k)=>{const i=document.createElement('i');i.textContent=w;i.style.animationDelay=.25+k*.07+'s';$('let').querySelector('p').append(i,' ')});$('let').querySelector('small').textContent=w||t.secret;{const f=FONTS[l.style]??FONTS[0];$('let').querySelector('p').style.font=`${f.w} ${txt.length>95?f.r*.77:f.r}px/1.25 ${f.f}`};}
+/* qisqa tilak katta harfda, uzuni qog'ozga sig'guncha kichrayadi */
+function fitLetter(f){const p=$('let').querySelector('p'),run=()=>{if(dead||$('let').hidden)return;const c=getComputedStyle($('let')),room=$('let').clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-$('let').querySelector('small').offsetHeight-14;
+ for(let z=f.r;z>=11;z-=.5){p.style.font=`${f.w} ${z}px/1.25 ${f.f}`;if(p.offsetHeight<=room)break}};
+ run();document.fonts?.load?.(`${f.w} 20px ${f.f.split(',')[0]}`).then(run,()=>{})}
+function letterText(){const l=all()[st.at],txt=l.body||t.hidden,w=l.from;$('let').querySelector('p').innerHTML='';const words=txt.split(/\s+/),gap=Math.min(.07,2.2/words.length);words.forEach((w,k)=>{const i=document.createElement('i');i.textContent=w;i.style.animationDelay=.25+k*gap+'s';$('let').querySelector('p').append(i,' ')});$('let').querySelector('small').textContent=w||t.secret;fitLetter(FONTS[l.style]??FONTS[0]);}
 function letter(){const L=all();$('cnt').textContent=`${st.at+1} / ${L.length}`;$('seald').hidden=st.shown;$('let').hidden=!st.shown;if(st.shown&&!$('let').querySelector('p').childNodes.length)letterText();if(!st.shown)$('let').querySelector('p').textContent='';$('next').hidden=!st.shown;$('next').textContent=st.at+1<L.length?t.next:t.again}
 function show(v){st.view=v;$('toast').classList.remove('show');for(const k of['box','write','open'])$('v-'+k).hidden=k!=v;mask(false);
  if(v=='write'){$('sent').hidden=true;$('sheet').hidden=false;$('sheet').classList.remove('gone');$('v-write').classList.remove('done');$('v-write').querySelector('.wh').hidden=false}
