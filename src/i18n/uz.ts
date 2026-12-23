@@ -1554,7 +1554,7 @@ export const uz = {
   'ev.reverseHint': "Sizning yurishingiz — donalaringizni raqibga bering!",
   // beta: Event — Kim ko'proq biladi?
   'wh.title': "Taqdir G'ildiragi",
-  'wh.desc': "Har 3-yurishingizdan oldin g'ildirak aylanadi va taqdiringizni hal qiladi. Omad kulib boqsa — damka yoki bomba, bo'lmasa — navbat kuyadi!",
+  'wh.desc': "Har 3 ta yurishingizdan keyin g'ildirakni aylantirasiz va u taqdiringizni hal qiladi. Omad kulib boqsa — damka yoki bomba, bo'lmasa — navbat kuyadi!",
   'wh.double': "Ketma-ket 2 ta yurish",
   'wh.king': "Bitta dona damka bo'ladi",
   'wh.bomb': "1 ta bomba",

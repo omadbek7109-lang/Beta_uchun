@@ -1,5 +1,6 @@
 /**
- * "Taqdir G'ildiragi" (Wheel of Fate) — owner, 24 Dec 2026. Before every 3rd turn of each player the wheel is spun, then he moves:
+ * "Taqdir G'ildiragi" (Wheel of Fate) — owner, 24 Dec 2026. A player spins after every 3 moves of his own
+ * (white counts white's moves, black black's), at the start of his next turn, and then moves:
  *  double  two moves in a row          king  one of his men (his choice) becomes a king
  *  bomb    one bomb, used instead of a move, hits exactly the chosen piece
  *  gift    the opponent gets one more piece      skip  the turn is lost      lucky  a normal move

@@ -1556,7 +1556,7 @@ export const en: Record<TKey, string> = {
   'ev.reverseHint': "Your move — give your pieces away!",
   // beta: Event — Kim ko'proq biladi?
   'wh.title': "Wheel of Fate",
-  'wh.desc': "Before every 3rd turn you spin the wheel and it decides your fate. Lucky — a king or a bomb; unlucky — your turn is gone!",
+  'wh.desc': "After every 3 moves of your own you spin the wheel and it decides your fate. Lucky — a king or a bomb; unlucky — your turn is gone!",
   'wh.double': "Two moves in a row",
   'wh.king': "One man becomes a king",
   'wh.bomb': "One bomb",

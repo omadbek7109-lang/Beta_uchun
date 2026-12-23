@@ -175,9 +175,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [cStat, setCStat] = useState({ same: 0, both: 0 });
   const cDeadline = useRef(0);
   const cMsgs = useRef({ mine: new Map<number, number>(), opp: new Map<number, number>() });
-  /* wheel: turns begun by each side, the result on screen, who still has a second move */
-  const wT = useRef({ w: 1, b: 0 });
-  const [wTurns, setWTurns] = useState({ w: 1, b: 0 });
+  /* wheel: moves each side has made since its last spin, the result on screen, who still has a second move */
+  const wT = useRef({ w: 0, b: 0 });
+  const [wTurns, setWTurns] = useState({ w: 0, b: 0 });
   const [wStep, setWStep] = useState<'wait' | 'spinning' | 'result'>('wait');
   const [wRoll, setWRoll] = useState<FateRoll | null>(null);
   const [wMore, setWMore] = useState<{ c: Color; left: 1 | 2 } | null>(null);
@@ -214,12 +214,16 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   useEffect(() => () => stopEventMusic(), []);
 
   /* ---------------- wheel: the turn goes to `c` ---------------- */
+  /** each side counts only its own moves (a bomb is a move too; a lost turn is not) */
+  const countMove = useCallback((c: Color) => {
+    wT.current = { ...wT.current, [c]: wT.current[c] + 1 };
+    setWTurns(wT.current);
+  }, []);
   const beginTurn = useCallback((c: Color) => {
-    const n = { ...wT.current, [c]: wT.current[c] + 1 };
-    wT.current = n;
-    setWTurns(n);
     setWMore(null);
-    if (n[c] % SPIN_EVERY !== 0) return; // an ordinary turn: phase stays 'move'
+    if (wT.current[c] < SPIN_EVERY) return; // an ordinary turn: phase stays 'move'
+    wT.current = { ...wT.current, [c]: 0 };
+    setWTurns(wT.current);
     setAsker(c);
     setPhase('next');
     window.setTimeout(() => setPhase((p) => (p === 'next' ? 'spin' : p)), 1100);
@@ -238,6 +242,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       const cur = gameRef.current;
       let next = commit(cur, m);
       next = finalResult(next, mode);
+      if (wheel) countMove(colorOf(cur.board[m.from]) as Color);
       const again = wheel ? secondMove(next, colorOf(cur.board[m.from]) as Color) : null;
       if (again) next = again;
       const nid = idsRef.current.slice();
@@ -280,7 +285,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       else if (wheel) beginTurn(next.turn);
       else setMover(next.turn);
     },
-    [mode, quiz, trivia, choice, wheel, beginTurn],
+    [mode, quiz, trivia, choice, wheel, beginTurn, countMove],
   );
 
   /* ---------------- bomb ---------------- */
@@ -297,6 +302,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       const n = countPieces(nb);
       if (n.w === 0 || n.b === 0) next = { ...next, result: { status: 'won', winner: n.w === 0 ? 'b' : 'w', reason: 'no-moves' } };
       else if (legalMoves(next).length === 0) next = { ...next, result: { status: 'won', winner: by, reason: 'no-moves' } };
+      if (wheel) countMove(by);
       const again = wheel ? secondMove(next, by) : null;
       if (again) next = again;
       setBombs((b) => ({ ...b, [by]: 0 }));
@@ -318,7 +324,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       } else if (again) setWMore({ c: by, left: 1 });
       else if (wheel) beginTurn(next.turn);
     },
-    [wheel, beginTurn],
+    [wheel, beginTurn, countMove],
   );
 
   /* ---------------- quiz: one question for the player whose turn it is ---------------- */
@@ -906,8 +912,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     setArmed(false);
     setBoom(null);
     setSeed(Math.floor(Math.random() * 1e9));
-    wT.current = { w: 1, b: 0 };
-    setWTurns({ w: 1, b: 0 });
+    wT.current = { w: 0, b: 0 };
+    setWTurns({ w: 0, b: 0 });
     setWMore(null);
     setWRoll(null);
     setCPair(null);
@@ -1031,7 +1037,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           <small>
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
-            {wheel && <> · 🎡 {SPIN_EVERY - (wTurns[color] % SPIN_EVERY)}{bombs[color] ? ' · 💣' : ''}</>}
+            {wheel && <> · 🎡 {Math.max(0, SPIN_EVERY - wTurns[color])}{bombs[color] ? ' · 💣' : ''}</>}
             {mode === 'bomb' && <> · 💣 {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
         </span>
