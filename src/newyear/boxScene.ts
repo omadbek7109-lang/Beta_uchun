@@ -30,8 +30,8 @@ export interface BoxOptions {
   exit(): void;
   /** leave the friend's address (the page is now my own box) */
   home(): void;
-  /** a box was just created */
-  made(): void;
+  /** may the bot write to this player? asked before a box is created */
+  allow(): Promise<boolean>;
   tap(): void;
   active(): boolean;
   music: boolean;
@@ -334,9 +334,10 @@ every(()=>{if(st.view=='box'&&made()&&mine.count&&!busy&&o.active()&&$('shade').
 /* tugmalar */
 $('box').onclick=()=>{nudge();toast(made()?t.patience:t.first)};
 $('share').onclick=async()=>{if(made()){sfx([81,86]);$('lk').textContent=o.link(mine.code).replace(/^https?:\/\//,'');$('shade').hidden=false;return}
- if(busy)return;o.tap();const go=o.api.create();go.catch(()=>{});await peek();spark(26);sfx([74,78,81,86]);
+ if(busy)return;o.tap();busy=true;const yes=await o.allow();busy=false;if(dead)return;if(!yes){toast(t.allow);return}
+ const go=o.api.create();go.catch(()=>{});await peek();spark(26);sfx([74,78,81,86]);
  try{const b=await go;if(dead)return;mine=b}catch(e){light(0,300);await shut();toast(errText(e));return}
- later(()=>{count();replay($('n'),'pop');toast(t.sealed);if($('test'))$('test').hidden=false},900);await shut();o.made()};
+ later(()=>{count();replay($('n'),'pop');toast(t.sealed);if($('test'))$('test').hidden=false},900);await shut()};
 $('no').onclick=async()=>{const ok=await o.copy(o.link(mine.code));$('shade').hidden=true;toast(ok?t.copied:t.err.net)};$('shade').onclick=e=>{if(e.target==$('shade'))$('shade').hidden=true};
 $('tg').onclick=()=>{$('shade').hidden=true;o.share(o.link(mine.code),t.msg)};
 const pen=()=>{const f=FONTS[st.style];$('txt').style.font=`${f.w} ${f.s}px/32px ${f.f}`;$('font').querySelector('b').style.fontFamily=f.f;$('font').querySelector('span').textContent=`${st.style+1}/${FONTS.length}`};

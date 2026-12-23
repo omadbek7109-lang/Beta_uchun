@@ -5,7 +5,7 @@ import { mountBox } from '../newyear/boxScene.ts';
 import { navigate, useRoute } from '../router.tsx';
 import { backendConfigured } from '../services/config.ts';
 import { readString, writeString } from '../services/localStore.ts';
-import { nyAskWrite, nyCode, nyCreate, nyInfo, nyLink, nyMyBox, nyPreview, nyReport, nySend, nyShare } from '../services/newYearBox.ts';
+import { nyAllowWrite, nyCode, nyCreate, nyInfo, nyLink, nyMyBox, nyPreview, nyReport, nySend, nyShare } from '../services/newYearBox.ts';
 import { appActive, haptic, tg } from '../services/telegram.ts';
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Marck+Script&family=Pacifico&display=swap';
@@ -74,7 +74,7 @@ export function NewYearBox() {
       copy: copyText,
       exit,
       home: () => history.replaceState(null, '', `${window.location.pathname}#/quti`),
-      made: nyAskWrite,
+      allow: nyAllowWrite,
       tap: () => haptic('move'),
       active: appActive,
       music: readString(MUSIC_KEY) !== '0',

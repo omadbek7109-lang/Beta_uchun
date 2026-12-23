@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
 import { fairOpen } from '../services/fair.ts';
 import { readJSON, writeJSON } from '../services/localStore.ts';
-import { nyBoxSeason, nyCached, NY_EVENT, NY_OPENS_AT } from '../services/newYearBox.ts';
+import { nyBoxSeason, nyCached, nyMyBox, NY_EVENT, NY_OPENS_AT } from '../services/newYearBox.ts';
 
 /** letters waiting in my box, as last seen (the box page keeps it fresh) */
 export function useNyBadge(): number {
@@ -31,19 +32,32 @@ function due(now = Date.now()): Kind | null {
 /** 🎁 The New Year box window on the Arena: once for everyone, and once more when the player's own box opens. */
 export function NewYearCover({ home }: { home: boolean }) {
   const { t } = useI18n();
+  const { mode, signedIn } = useAuth();
+  const known = mode === 'demo' || signedIn;
   const [kind, setKind] = useState<Kind | null>(null);
   useEffect(() => {
-    if (checked || !home) return;
+    if (checked || !home || !known || !nyBoxSeason()) return;
     checked = true;
-    const k = due();
-    if (!k) return;
-    const im = new Image();
-    im.onload = () => {
-      writeJSON(KEY, [...readJSON<Kind[]>(KEY, []), k]);
-      setKind(k);
+    let alive = true;
+    // once per app start: my box as the server knows it (fresh badge; also right on a new phone), then the window if due
+    void nyMyBox().then(
+      () => {
+        const k = due();
+        if (!k || !alive) return;
+        const im = new Image();
+        im.onload = () => {
+          if (!alive) return;
+          writeJSON(KEY, [...readJSON<Kind[]>(KEY, []), k]);
+          setKind(k);
+        };
+        im.src = 'quti/bg.jpg';
+      },
+      () => undefined, // no connection or the server is not updated yet: no badge, no window
+    );
+    return () => {
+      alive = false;
     };
-    im.src = 'quti/bg.jpg';
-  }, [home]);
+  }, [home, known]);
   useEffect(() => {
     if (!home) setKind(null);
   }, [home]);

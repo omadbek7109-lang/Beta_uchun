@@ -168,11 +168,18 @@ export function nyShare(link: string, text: string): void {
   const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
   if (!openTelegramUrl(url)) window.open(url, '_blank', 'noopener,noreferrer');
 }
-/** ask once for the right to write to the player, so the bot can tell them when the box opens */
-export function nyAskWrite(): void {
-  try {
-    (tg as any)?.requestWriteAccess?.();
-  } catch {
-    /* older clients */
-  }
+/**
+ * The bot must be able to tell the player that the box is open, so a box needs the right to write to them. People who
+ * pressed Start already gave it (no window appears); others see Telegram's own question once.
+ */
+export function nyAllowWrite(): Promise<boolean> {
+  const w = tg as any;
+  if (!w?.requestWriteAccess || w.initDataUnsafe?.user?.allows_write_to_pm || w.isVersionAtLeast?.('6.9') === false) return Promise.resolve(true);
+  return new Promise((ok) => {
+    try {
+      w.requestWriteAccess((allowed: boolean) => ok(allowed === true));
+    } catch {
+      ok(true); // the client cannot ask: do not stand in the way
+    }
+  });
 }

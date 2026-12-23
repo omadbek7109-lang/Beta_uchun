@@ -5,7 +5,7 @@
 > server draft `supabase/drafts/prestige.sql`, not applied). No winter interface.
 > **Yangi yil qutisi** (`#/quti`, until 3 Jan 2027): friends write sealed wishes, all open on 31 Dec 23:59 Tashkent. Scene
 > `src/newyear`, data `src/services/newYearBox.ts`, art `public/quti`. Beta server: project dameo-beta, `supabase/beta/newyear_box.sql`.
-> To move it to main: apply `supabase/drafts/newyear_box_main.sql`, deploy `telegram-bot`, copy the files above; the test
+> Main DAMEO: done in the main repo as 0086 (`scripts/vps/newyear-box.sh`); the test
 > button and `ny_box_preview` exist only in the beta.
 
 # DAMEO — Every Move Matters.

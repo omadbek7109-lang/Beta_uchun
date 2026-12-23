@@ -16,13 +16,13 @@ const uz = {
   report: 'Shikoyat', reported: 'Maktub olib tashlandi', hidden: "Bu maktubda nojo'ya so'z bor edi, shuning uchun yashirildi.",
   msgT: "Do'stlaringiz shu xabarni ko'radi", msg: "Men haqimda nima deb o'ylaysiz? 🎁 Tilagingizni qutimga yozib qoldiring, 31-dekabr 23:59 da ochaman.",
   inTg: 'Telegramda yuborish', copy: 'Havolani nusxalash', copied: 'Havola nusxalandi',
-  patience: 'Sabr qiling, 31-dekabr 23:59 da ochiladi', first: 'Avval quti yarating', sealed: 'Qutingiz tayyor va muhrlandi!',
+  patience: 'Sabr qiling, 31-dekabr 23:59 da ochiladi', first: 'Avval quti yarating', allow: 'Quti ochilganda xabar berishimiz uchun ruxsat bering', sealed: 'Qutingiz tayyor va muhrlandi!',
   closed: "Tilak yozish vaqti tugadi. Yangi yilingiz bilan!", retry: 'Qayta urinish',
   test: "Sinov: hozir ochib ko'rish", testNone: "Avval qutingizga maktub yozdiring",
   err: {
     auth: 'Avval DAMEO ga kiring', closed: 'Tilak yozish vaqti tugadi', notfound: 'Bunday quti topilmadi. Havolani tekshiring', self: "O'zingizga yoza olmaysiz",
     empty: 'Avval tilagingizni yozing', long: 'Tilak juda uzun', blocked: "Yuborib bo'lmadi: nojo'ya so'z, havola yoki karta raqami bor",
-    once: "Siz bu qutiga tilak yozib bo'lgansiz", limit: "Bugun juda ko'p tilak yozdingiz. Ertaga davom eting", full: "Bu quti to'lib ketdi!", net: "Internet bilan aloqa yo'q. Qayta urinib ko'ring",
+    once: "Siz bu qutiga tilak yozib bo'lgansiz", restricted: 'Akkauntingiz vaqtincha cheklangan', limit: "Bugun juda ko'p tilak yozdingiz. Ertaga davom eting", full: "Bu quti to'lib ketdi!", net: "Internet bilan aloqa yo'q. Qayta urinib ko'ring",
   } as Record<string, string>,
 };
 const en: typeof uz = {
@@ -40,13 +40,13 @@ const en: typeof uz = {
   report: 'Report', reported: 'The letter was removed', hidden: 'This letter had bad words, so it is hidden.',
   msgT: 'Your friends will see this', msg: 'What do you think of me? 🎁 Leave your wish in my box, I open it on 31 December at 23:59.',
   inTg: 'Send in Telegram', copy: 'Copy the link', copied: 'The link is copied',
-  patience: 'Be patient: it opens on 31 December at 23:59', first: 'Create a box first', sealed: 'Your box is ready and sealed!',
+  patience: 'Be patient: it opens on 31 December at 23:59', first: 'Create a box first', allow: 'Allow messages, so we can tell you when the box opens', sealed: 'Your box is ready and sealed!',
   closed: 'The time for wishes is over. Happy New Year!', retry: 'Try again',
   test: 'Test: open it now', testNone: 'Get a letter in your box first',
   err: {
     auth: 'Sign in to DAMEO first', closed: 'The time for wishes is over', notfound: 'This box was not found. Check the link', self: 'You cannot write to yourself',
     empty: 'Write your wish first', long: 'The wish is too long', blocked: 'Not sent: it has a bad word, a link or a card number',
-    once: 'You have already written to this box', limit: 'Too many letters today. Go on tomorrow', full: 'This box is full!', net: 'No connection. Please try again',
+    once: 'You have already written to this box', restricted: 'Your account is restricted for now', limit: 'Too many letters today. Go on tomorrow', full: 'This box is full!', net: 'No connection. Please try again',
   },
 };
 export const TEXT: Record<Lang, typeof uz> = { uz, en };
