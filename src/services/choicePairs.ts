@@ -137,7 +137,11 @@ export const CHOICE_PAIRS: ChoicePair[] = RAW.map(([e1, t1, e2, t2]) => [
 ]);
 
 /** time for a pick */
-export const CHOICE_MS = 10_000;
+export const CHOICE_MS = 15_000;
+/** the pace (owner, 24 Dec 2026: "a bit slower, and show whose turn it is"): look at the move → whose turn → the pair → the result */
+export const CHOICE_AFTER_MOVE_MS = 1400;
+export const CHOICE_TURN_MS = 2200;
+export const CHOICE_RESULT_MS = 3400;
 /** no pick in time */
 export const NO_PICK = -1;
 

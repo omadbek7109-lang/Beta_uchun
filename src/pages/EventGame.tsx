@@ -14,7 +14,7 @@ import { haptic } from '../services/telegram.ts';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
-import { CHOICE_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
+import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
 /**
@@ -100,7 +100,7 @@ function finalResult(s: GameState, mode: EventMode): GameState {
   return { ...s, result: { status: 'won', winner: reverse ? opp(moreWins) : moreWins, reason: 'no-moves' } };
 }
 
-type Phase = 'ask' | 'secret' | 'guess' | 'reveal' | 'move' | 'next' | 'over';
+type Phase = 'turn' | 'ask' | 'secret' | 'guess' | 'reveal' | 'move' | 'next' | 'over';
 const SECRET_MS = 20_000;
 const GUESS_MS = 15_000;
 
@@ -124,7 +124,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [selected, setSelected] = useState<number | null>(null);
   const [prefix, setPrefix] = useState<number[]>([]);
   const [lastMove, setLastMove] = useState<{ from: number; to: number; path: number[] } | null>(null);
-  const [phase, setPhase] = useState<Phase>(quiz || choice ? 'ask' : trivia ? 'secret' : 'move');
+  const [phase, setPhase] = useState<Phase>(choice ? 'turn' : quiz ? 'ask' : trivia ? 'secret' : 'move');
   const [mover, setMover] = useState<Color>('w');
   const [q, setQ] = useState<QuizQuestion | null>(null);
   /** whose question it is now */
@@ -238,7 +238,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         // after a move the question goes to the other side (normal turn order)
         setAsker(next.turn);
         setPhase('next');
-        window.setTimeout(() => setPhase((p) => (p === 'next' ? (trivia ? 'secret' : 'ask') : p)), 500);
+        window.setTimeout(() => setPhase((p) => (p === 'next' ? (trivia ? 'secret' : choice ? 'turn' : 'ask') : p)), choice ? CHOICE_AFTER_MOVE_MS : 500);
       }
       else setMover(next.turn);
     },
@@ -548,6 +548,12 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [trivia, online]);
 
   /* ---------------- choice: both pick at the same time ---------------- */
+  // first "whose turn it is", then the pair
+  useEffect(() => {
+    if (!choice || phase !== 'turn') return;
+    const id = window.setTimeout(() => setPhase((p) => (p === 'turn' ? 'ask' : p)), CHOICE_TURN_MS);
+    return () => window.clearTimeout(id);
+  }, [choice, phase]);
   useEffect(() => {
     if (!choice || phase !== 'ask') return;
     qn.current++;
@@ -562,7 +568,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       setRtick((x) => x + 1); // his pick may already be here
       return;
     }
-    const id = window.setTimeout(() => setCOpp(Math.random() < 0.5 ? 0 : 1), 1200 + Math.random() * 3300);
+    const id = window.setTimeout(() => setCOpp(Math.random() < 0.5 ? 0 : 1), 2500 + Math.random() * 3500);
     return () => window.clearTimeout(id);
   }, [choice, phase, asker, round, cOrder, online]);
   const choose = (i: number) => {
@@ -607,7 +613,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       if (!ok) {
         setAsker(opp(who));
         setRound((x) => x + 1);
-        setPhase('ask');
+        setPhase('turn');
         return;
       }
       const g = gameRef.current;
@@ -616,7 +622,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       setGame((st) => (st.turn === m ? st : { ...st, turn: m }));
       setPhase('move');
       if (m === HUMAN) quizSound('go');
-    }, 1900);
+    }, CHOICE_RESULT_MS);
   }, [choice, phase, cPair, cMine, cOpp, asker, HUMAN]);
 
   /* ---------------- the bot's move ---------------- */
@@ -643,7 +649,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     }
     const pick: Promise<Move | null> = mode === 'reverse' ? Promise.resolve(giveawayMove(game)) : requestBotMove(game, level);
     pick.then((m) => {
-      const wait = Math.max(0, 650 - (Date.now() - started));
+      const wait = Math.max(0, (choice ? 1800 : 650) - (Date.now() - started));
       window.setTimeout(() => {
         if (token.current !== my) return;
         setThinking(false);
@@ -734,7 +740,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     setCOpp(null);
     setCRes(null);
     setCStat({ same: 0, both: 0 });
-    setPhase(quiz || choice ? 'ask' : 'move');
+    setPhase(choice ? 'turn' : quiz ? 'ask' : 'move');
   };
   /* ---------------- Event tickets: every game (and every rematch) costs the mode's price ---------------- */
   const tickets = useTickets();
@@ -795,7 +801,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
               ? t('ev.yourMove')
               : t('ev.oppMoves')
       : choice
-      ? phase === 'ask'
+      ? phase === 'turn' || phase === 'next'
+        ? t(asker === HUMAN ? 'ch.turnYou' : 'ch.turnOpp', { a: oppName || t('ev.bot') })
+        : phase === 'ask'
         ? cMine === null
           ? t('ch.sPick')
           : t('ch.sWait', { a: oppName || t('ev.bot') })
@@ -847,10 +855,21 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             💣 {t(armed ? 'ev.bombCancel' : 'ev.bombUse')}
           </button>
         )}
+        {active && choice && <span className="ch-chip">{t(phase === 'move' ? 'ch.chipMove' : 'ch.chipTurn')}</span>}
         {active && <span className="ev-bar-dot" aria-hidden="true" />}
       </div>
     );
   };
+
+  /** whose turn it is, with his picture (choice) */
+  const turnFace = (size: number) =>
+    asker === HUMAN ? (
+      <Avatar name={me?.username ?? t('common.you')} seed={me?.avatar} size={size} userId={me?.id} />
+    ) : online ? (
+      <Avatar name={online.oppName} size={size} />
+    ) : (
+      <span className="ev-bot-ava" style={{ width: size, height: size, fontSize: size * 0.55 }}>🤖</span>
+    );
 
   if (noTickets)
     return (
@@ -1094,9 +1113,19 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             {phase === 'reveal' && (pick === null || pick < 0) && <p className="ev-q-note">⏱ {t('ev.qTimeout')}</p>}
           </div>
         )}
+        {choice && phase === 'turn' && (
+          <div className={`ch-turn ${asker === HUMAN ? 'is-mine' : ''}`} role="status">
+            <span className="ch-turn-face">{turnFace(72)}</span>
+            <strong>{t(asker === HUMAN ? 'ch.turnYou' : 'ch.turnOpp', { a: oppName || t('ev.bot') })}</strong>
+            <small>{t(asker === HUMAN ? 'ch.turnYouS' : 'ch.turnOppS')}</small>
+          </div>
+        )}
         {choice && cPair && (phase === 'ask' || phase === 'reveal') && (
           <div className={`ch-q ${phase === 'reveal' ? (cRes === 'match' ? 'is-match' : cRes === 'differ' ? 'is-differ' : 'is-late') : ''}`} role="dialog" aria-live="polite" aria-label={`${cPair[0].t} ${t('ch.or')} ${cPair[1].t}`}>
-            <p className={`ch-who ${asker === HUMAN ? 'is-mine' : ''}`}>{asker === HUMAN ? t('ch.forYou') : t('ch.forOpp', { a: oppName || t('ev.bot') })}</p>
+            <p className={`ch-who ${asker === HUMAN ? 'is-mine' : ''}`}>
+              {turnFace(26)}
+              <span>{asker === HUMAN ? t('ch.forYou') : t('ch.forOpp', { a: oppName || t('ev.bot') })}</span>
+            </p>
             <div className="ch-cards">
               {cPair.map((s, i) => {
                 const reveal = phase === 'reveal';
@@ -1123,7 +1152,12 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
               <span className="ch-or" aria-hidden="true">{phase === 'reveal' ? (cRes === 'match' ? '💞' : cRes === 'differ' ? '💔' : '⏱') : t('ch.or')}</span>
             </div>
             {phase === 'reveal' ? (
-              <p className="ch-res">{t(cRes === 'match' ? 'ch.match' : cRes === 'differ' ? 'ch.differ' : 'ch.late')}</p>
+              (
+              <p className="ch-res">
+                {t(cRes === 'match' ? 'ch.match' : cRes === 'differ' ? 'ch.differ' : 'ch.late')}
+                <small>{status}</small>
+              </p>
+            )
             ) : (
               <div className="ev-q-time" aria-hidden="true">
                 <span style={{ width: `${Math.min(100, (left / CHOICE_MS) * 100)}%` }} />
