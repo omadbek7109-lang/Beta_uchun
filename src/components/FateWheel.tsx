@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FATES, SPIN_MS, type Fate } from '../services/fateWheel.ts';
+import { useT, type TKey } from '../i18n/index.tsx';
 import { quizSound } from '../services/sound.ts';
 
 const SEG = 360 / FATES.length;
@@ -8,6 +9,7 @@ const TURNS = 5;
 
 /** the wheel: the owner's golden ring stands still, only the disc turns (one CSS transform, nothing runs while it waits) */
 export function FateWheel({ result, label }: { result: Fate | null; label: string }) {
+  const t = useT();
   const [deg, setDeg] = useState(0);
   useEffect(() => {
     if (!result) return;
@@ -36,13 +38,18 @@ export function FateWheel({ result, label }: { result: Fate | null; label: strin
         {FATES.map((f, i) => (
           <g key={f.id}>
             <path d={`M50 50 L${pt(i * SEG - SEG / 2, 50)} A50 50 0 0 1 ${pt(i * SEG + SEG / 2, 50)}Z`} fill={`url(#wh-${f.id})`} stroke="#f3c65a" strokeWidth="1.1" />
-            <text x="50" y="23" fontSize="15" textAnchor="middle" transform={`rotate(${i * SEG} 50 50)`}>
-              {f.e}
-            </text>
+            <g transform={`rotate(${i * SEG} 50 50)`} textAnchor="middle">
+              <text className="wh-name" x="50" y="12.5" fontSize="6.4">
+                {t(`wh.s.${f.id}` as TKey)}
+              </text>
+              <text x="50" y="30" fontSize="15.5">
+                {f.e}
+              </text>
+            </g>
           </g>
         ))}
-        <circle cx="50" cy="50" r="10" fill="#8a5410" stroke="#ffdf86" strokeWidth="2.2" />
-        <path d="M50 42 L52 48 L58 50 L52 52 L50 58 L48 52 L42 50 L48 48Z" fill="#ffe9a8" />
+        <circle cx="50" cy="50" r="7.5" fill="#8a5410" stroke="#ffdf86" strokeWidth="2.2" />
+        <path d="M50 44 L51.5 48.5 L56 50 L51.5 51.5 L50 56 L48.5 51.5 L44 50 L48.5 48.5Z" fill="#ffe9a8" />
       </svg>
       <img src="event/wheel-ring.webp" alt="" aria-hidden="true" />
       <svg className="wh-pointer" viewBox="0 0 20 26" aria-hidden="true">

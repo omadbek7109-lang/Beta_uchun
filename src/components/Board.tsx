@@ -44,6 +44,24 @@ interface Props {
   warn?: number[];
 }
 
+/** Event "Sirli mina": drawn, not emoji, so they are sharp and the same on every phone */
+const MINE_ICON = (
+  <svg viewBox="0 0 24 24">
+    <g stroke="#0b0f1c" strokeWidth="2.6" strokeLinecap="round">
+      <path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" />
+    </g>
+    <circle cx="12" cy="12" r="7.4" fill="#2b3245" stroke="#ff5b4d" strokeWidth="1.6" />
+    <ellipse cx="9.6" cy="8.6" rx="2.2" ry="1.4" fill="#8d9ab8" />
+    <circle cx="12.4" cy="12.8" r="2.7" fill="#ff3b30" stroke="#ffd0c8" strokeWidth="0.9" />
+  </svg>
+);
+const WARN_ICON = (
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2.2 L22.6 21 H1.4Z" fill="#ffd23f" stroke="#3a2500" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M12 8.6v6" stroke="#3a2500" strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="12" cy="18" r="1.5" fill="#3a2500" />
+  </svg>
+);
 const FILES = 'abcdefgh';
 /** one hop of a capture: slide (CSS 0.3 s) + a short stop on the landing square */
 const HOP_MS = 360;
@@ -384,10 +402,10 @@ function BoardImpl({ board, ids, flipped, selected, targets, pathMarks, mustMove
             );
           })}
           {mines?.map((i) => (
-            <span key={`m${i}`} className="mine-mark" style={{ left: `${pos(i).x * 12.5}%`, top: `${pos(i).y * 12.5}%` }}>🧨</span>
+            <span key={`m${i}`} className="mine-mark" style={{ left: `${pos(i).x * 12.5}%`, top: `${pos(i).y * 12.5}%` }}>{MINE_ICON}</span>
           ))}
           {warn?.map((i) => (
-            <span key={`w${i}`} className="mine-mark is-warn" style={{ left: `${pos(i).x * 12.5}%`, top: `${pos(i).y * 12.5}%` }}>⚠️</span>
+            <span key={`w${i}`} className="mine-mark is-warn" style={{ left: `${pos(i).x * 12.5}%`, top: `${pos(i).y * 12.5}%` }}>{WARN_ICON}</span>
           ))}
         </div>
         {lastFx !== null && lastMove && moverCell !== 0 && (

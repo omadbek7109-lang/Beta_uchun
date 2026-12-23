@@ -11054,7 +11054,7 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ch-cards { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 0 1 62%; min-height: 0; }
 .ch-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 10px 8px 34px; border-radius: 20px; border: 2px solid rgba(255, 255, 255, 0.28); color: #fff; font: inherit; cursor: pointer; transition: transform 0.15s, opacity 0.25s; }
 .ch-0 { background: linear-gradient(165deg, #2f6fe0, #12307c); }
-.ch-1 { background: linear-gradient(165deg, #d9487d, #6d1440); }
+.ch-1 { background: linear-gradient(165deg, #e8772e, #7a2a0c); }
 .ch-card:active:not(:disabled) { transform: scale(0.97); }
 .ch-card:disabled { cursor: default; color: #fff; }
 .ch-card.is-picked { border-color: #ffd76a; box-shadow: 0 0 0 2px rgba(255, 215, 106, 0.6); }
@@ -11100,6 +11100,8 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 /* ---- Event: "Sirli mina" (secret mine) ---- */
 .mine-mark { position: absolute; z-index: 30; display: grid; place-items: end; width: 12.5%; height: 12.5%; padding: 0 1px 1px 0; font-size: clamp(0.8rem, 4.2vw, 1.1rem); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); pointer-events: none; }
 .mine-mark.is-warn { place-items: start end; }
+.mine-mark svg { display: block; width: 54%; height: auto; }
+.wh-name { fill: #fff; font-weight: 900; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 1.2px; stroke-linejoin: round; }
 .mn-setup { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: rgba(12, 20, 48, 0.88); border: 1px solid rgba(190, 210, 255, 0.25); }
 .mn-setup p { margin: 0; text-align: center; font-size: 0.9rem; font-weight: 700; line-height: 1.35; color: #fff; }
 .mn-setup > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

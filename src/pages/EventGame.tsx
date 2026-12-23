@@ -1152,7 +1152,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           <small>
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
-            {mine && mineSets[color] && <> · 🧨 {minesLeft(color)}</>}
+            {mine && mineSets[color] && <> · 💣 {minesLeft(color)}</>}
             {wheel && <> · 🎡 {Math.max(0, SPIN_EVERY - wTurns[color])}{bombs[color] ? ' · 💣' : ''}</>}
             {mode === 'bomb' && <> · 💣 {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
@@ -1206,7 +1206,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             {(quiz || trivia) && <span className="ev-over-sub">{t(online ? 'ev.answersOpp' : 'ev.answers', { me: score.me, bot: score.bot })}</span>}
             {choice && cStat.both > 0 && (
               <span className="ch-final">
-                <b>💞 {Math.round((cStat.same / cStat.both) * 100)}%</b>
+                <b>🤝 {Math.round((cStat.same / cStat.both) * 100)}%</b>
                 <small>{t('ch.final', { a: cStat.same, b: cStat.both })}</small>
               </span>
             )}
@@ -1479,7 +1479,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
                   </button>
                 );
               })}
-              <span className="ch-or" aria-hidden="true">{phase === 'reveal' ? (cRes === 'match' ? '💞' : cRes === 'differ' ? '💔' : '⏱') : t('ch.or')}</span>
+              <span className="ch-or" aria-hidden="true">{phase === 'reveal' ? (cRes === 'match' ? '🤝' : cRes === 'differ' ? '✖' : '⏱') : t('ch.or')}</span>
             </div>
             {phase === 'reveal' ? (
               (
@@ -1516,7 +1516,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
 
       <p className={`ev-status ${myTurn ? 'is-you' : ''} ${mineNews ? 'is-boom' : ''}`} role="status">
         {thinking ? t('ev.botThinking') : status}
-        {choice && !over && cStat.both > 0 && <span className="ev-plies"> · 💞 {cStat.same}/{cStat.both}</span>}
+        {choice && !over && cStat.both > 0 && <span className="ev-plies"> · 🤝 {cStat.same}/{cStat.both}</span>}
         {lim > 0 && !over && <span className="ev-plies"> · {t('ev.pliesLeft', { n: Math.ceil(plyLeft / 2) })}</span>}
         {boom?.miss && <span className="ev-plies"> · {t('ev.bombMissed')}</span>}
       </p>
