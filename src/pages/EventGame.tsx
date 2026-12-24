@@ -1521,7 +1521,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       {bar('me')}
 
       <p className={`ev-status ${myTurn ? 'is-you' : ''} ${mineNews ? 'is-boom' : ''}`} role="status">
-        {thinking ? t('ev.botThinking') : status}
+        {thinking && !mineNews ? t('ev.botThinking') : status}
         {choice && !over && cStat.both > 0 && <span className="ev-plies"> · 🤝 {cStat.same}/{cStat.both}</span>}
         {lim > 0 && !over && <span className="ev-plies"> · {t('ev.pliesLeft', { n: Math.ceil(plyLeft / 2) })}</span>}
         {boom?.miss && <span className="ev-plies"> · {t('ev.bombMissed')}</span>}
