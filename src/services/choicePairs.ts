@@ -175,7 +175,7 @@ const ART: Record<string, [string, string]> = {
   'Qulupnay|Gilos': ['strawberry', 'cherry'],
   'Tort|Pechenye': ['cake', 'cookies'],
   'Jip|Sport mashina': ['jeep', 'racecar'],
-  'Krossovka|Tufli': ['sneakers', 'shoes'],
+  'Krossovka|Tufli': ['sneakers2', 'shoes'],
   "Soat|Ko'zoynak": ['watch', 'sunglasses'],
   'Quloqchin|Kolonka': ['headphones', 'speaker'],
   'Gitara|Pianino': ['guitar', 'piano'],
