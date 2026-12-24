@@ -166,6 +166,22 @@ const ART: Record<string, [string, string]> = {
   'Shaxmat|Shashka': ['chess', 'checkers'],
   'Tarvuz|Qovun': ['watermelon', 'melon'],
   'Shokolad|Muzqaymoq': ['chocolate', 'icecream'],
+  'Ot|Tuya': ['horse', 'camel'],
+  'Panda|Koala': ['panda', 'koala'],
+  'Burgut|Boyqush': ['eagle', 'owl'],
+  'Delfin|Pingvin': ['dolphin', 'penguin'],
+  "Shashlik|Lag'mon": ['shashlik', 'lagman'],
+  'Olma|Banan': ['apple', 'banana'],
+  'Qulupnay|Gilos': ['strawberry', 'cherry'],
+  'Tort|Pechenye': ['cake', 'cookies'],
+  'Jip|Sport mashina': ['jeep', 'racecar'],
+  'Krossovka|Tufli': ['sneakers', 'shoes'],
+  "Soat|Ko'zoynak": ['watch', 'sunglasses'],
+  'Quloqchin|Kolonka': ['headphones', 'speaker'],
+  'Gitara|Pianino': ['guitar', 'piano'],
+  'Bouling|Bilyard': ['bowling', 'billiard'],
+  'Ajdarho|Yakkashox': ['dragon', 'unicorn'],
+  'Qasr|Yaxta': ['castle', 'yacht'],
 };
 export const ART_COUNT = Object.keys(ART).length;
 export const CHOICE_PAIRS: ChoicePair[] = RAW.map(([e1, t1, e2, t2]) => {
@@ -204,11 +220,11 @@ export function choiceOrder(seed: number): number[] {
     const j = Math.floor(r() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
-  // the first pair and then every third one has pictures, as long as there are some
+  // the first pair and then every second one has pictures, as long as there are some
   const art = a.filter((i) => CHOICE_PAIRS[i][0].img);
   const rest = a.filter((i) => !CHOICE_PAIRS[i][0].img);
   const out: number[] = [];
-  while (art.length || rest.length) out.push((out.length % 3 === 0 && art.length) || !rest.length ? art.shift()! : rest.shift()!);
+  while (art.length || rest.length) out.push((out.length % 2 === 0 && art.length) || !rest.length ? art.shift()! : rest.shift()!);
   return out;
 }
 /** pair number `n` (1, 2, …): nothing repeats until all pairs were shown */

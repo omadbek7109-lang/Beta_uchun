@@ -22,6 +22,7 @@ describe('Ikki Tanlov', () => {
   });
   test('pictures: every listed pair exists with two pictures, and a game starts with one', () => {
     expect(CHOICE_PAIRS.filter(([a, b]) => a.img && b.img).length).toBe(ART_COUNT);
+    expect(ART_COUNT).toBe(32);
     for (const s of [1, 7, 99]) expect(choiceAt(choiceOrder(s), 1)[0].img).toBeTruthy();
   });
   test('who moves', () => {

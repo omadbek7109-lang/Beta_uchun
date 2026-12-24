@@ -14,7 +14,7 @@ import { haptic } from '../services/telegram.ts';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
-import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_PAIRS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
+import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { EvIcon } from '../components/EvIcon.tsx';
 import { FateWheel } from '../components/FateWheel.tsx';
 import { KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
@@ -656,11 +656,11 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [trivia, online]);
 
   /* ---------------- choice: both pick at the same time ---------------- */
-  // the pictures are loaded before they are needed, so a card never appears empty
+  // the next pictures are loaded before they are needed, so a card never appears empty
   useEffect(() => {
     if (!choice) return;
-    for (const p of CHOICE_PAIRS) for (const s of p) if (s.img) new Image().src = `event/c-${s.img}.webp`;
-  }, [choice]);
+    for (let k = 1; k <= 3; k++) for (const s of choiceAt(cOrder, qn.current + k)) if (s.img) new Image().src = `event/c-${s.img}.webp`;
+  }, [choice, phase === 'ask', cOrder]);
   // first "whose turn it is", then the pair
   useEffect(() => {
     if (!choice || phase !== 'turn') return;
