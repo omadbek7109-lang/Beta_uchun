@@ -5,6 +5,8 @@
 export interface ChoiceSide {
   e: string;
   t: string;
+  /** the owner's picture (public/event/c-<img>.webp); without one the emoji is shown */
+  img?: string;
 }
 export type ChoicePair = [ChoiceSide, ChoiceSide];
 
@@ -146,10 +148,25 @@ const RAW: Array<[string, string, string, string]> = [
   ['🏰', 'Qasr', '🛥️', 'Yaxta'],
   ['🤖', 'Robot', '👽', "O'zga sayyoralik"],
 ];
-export const CHOICE_PAIRS: ChoicePair[] = RAW.map(([e1, t1, e2, t2]) => [
-  { e: e1, t: t1 },
-  { e: e2, t: t2 },
-]);
+/** pairs with pictures: both sides or none, so that the two cards always look alike */
+const ART: Record<string, [string, string]> = {
+  'Choy|Kofe': ['tea', 'coffee'],
+  "Dengiz|Tog'": ['wave', 'mountain'],
+  'Mushuk|It': ['cat', 'dog'],
+  'Futbol|Basketbol': ['football', 'basketball'],
+  'Mashina|Mototsikl': ['car', 'moto'],
+  'Pitsa|Burger': ['pizza', 'burger'],
+  'Yoz|Qish': ['sun', 'snowflake'],
+  "Sher|Yo'lbars": ['lion', 'tiger'],
+};
+export const ART_COUNT = Object.keys(ART).length;
+export const CHOICE_PAIRS: ChoicePair[] = RAW.map(([e1, t1, e2, t2]) => {
+  const a = ART[`${t1}|${t2}`];
+  return [
+    { e: e1, t: t1, img: a?.[0] },
+    { e: e2, t: t2, img: a?.[1] },
+  ];
+});
 
 /** time for a pick */
 export const CHOICE_MS = 15_000;
@@ -179,7 +196,12 @@ export function choiceOrder(seed: number): number[] {
     const j = Math.floor(r() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
-  return a;
+  // the first pair and then every third one has pictures, as long as there are some
+  const art = a.filter((i) => CHOICE_PAIRS[i][0].img);
+  const rest = a.filter((i) => !CHOICE_PAIRS[i][0].img);
+  const out: number[] = [];
+  while (art.length || rest.length) out.push((out.length % 3 === 0 && art.length) || !rest.length ? art.shift()! : rest.shift()!);
+  return out;
 }
 /** pair number `n` (1, 2, …): nothing repeats until all pairs were shown */
 export const choiceAt = (order: number[], n: number): ChoicePair => CHOICE_PAIRS[order[(n - 1) % order.length]];

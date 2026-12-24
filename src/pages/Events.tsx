@@ -5,6 +5,7 @@ import { OutOfTickets, Overlay, TicketIcon, TicketPill, TicketShop } from '../co
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, newPass, useTickets, type TicketMode } from '../services/eventTickets.ts';
+import { EvIcon } from '../components/EvIcon.tsx';
 import { FATES } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
 import { EventRoom } from './EventRoom.tsx';
@@ -171,15 +172,15 @@ function EventHub() {
             {mode.id === 'mine' && (
               <ul className="ev-rules">
                 <li>🤫 {t('mn.r1')}</li>
-                <li>💥 {t('mn.r2')}</li>
-                <li>⚠️ {t('mn.r3')}</li>
+                <li><EvIcon n="mine" /> {t('mn.r2')}</li>
+                <li><EvIcon n="warn" /> {t('mn.r3')}</li>
               </ul>
             )}
             {mode.id === 'wheel' && (
               <ul className="ev-rules wh-rules">
                 {FATES.map((x) => (
                   <li key={x.id}>
-                    {x.e} {t(`wh.${x.id}` as TKey)}
+                    <EvIcon n={x.id} /> {t(`wh.${x.id}` as TKey)}
                   </li>
                 ))}
               </ul>

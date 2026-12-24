@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { CHOICE_PAIRS, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick } from './choicePairs.ts';
+import { ART_COUNT, CHOICE_PAIRS, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick } from './choicePairs.ts';
 
 describe('Ikki Tanlov', () => {
   test('pairs: two different things, short enough for a card, no pair twice', () => {
@@ -19,6 +19,10 @@ describe('Ikki Tanlov', () => {
     expect(choiceOrder(12345)).toEqual(a);
     expect(new Set(a).size).toBe(CHOICE_PAIRS.length);
     expect(choiceAt(a, CHOICE_PAIRS.length + 1)).toBe(choiceAt(a, 1));
+  });
+  test('pictures: every listed pair exists with two pictures, and a game starts with one', () => {
+    expect(CHOICE_PAIRS.filter(([a, b]) => a.img && b.img).length).toBe(ART_COUNT);
+    for (const s of [1, 7, 99]) expect(choiceAt(choiceOrder(s), 1)[0].img).toBeTruthy();
   });
   test('who moves', () => {
     expect(choiceResult(0, 0)).toBe('match');

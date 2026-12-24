@@ -14,9 +14,10 @@ import { haptic } from '../services/telegram.ts';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
-import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
+import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_PAIRS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
+import { EvIcon } from '../components/EvIcon.tsx';
 import { FateWheel } from '../components/FateWheel.tsx';
-import { FATES, KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
+import { KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
 import { MINES, MINE_SETUP_MS, cleanMines, baseOf, explode, fillMines, mineOnPath, nearMines } from '../services/mines.ts';
 import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
@@ -655,6 +656,11 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, [trivia, online]);
 
   /* ---------------- choice: both pick at the same time ---------------- */
+  // the pictures are loaded before they are needed, so a card never appears empty
+  useEffect(() => {
+    if (!choice) return;
+    for (const p of CHOICE_PAIRS) for (const s of p) if (s.img) new Image().src = `event/c-${s.img}.webp`;
+  }, [choice]);
   // first "whose turn it is", then the pair
   useEffect(() => {
     if (!choice || phase !== 'turn') return;
@@ -1152,15 +1158,15 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           <small>
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
-            {mine && mineSets[color] && <> · 💣 {minesLeft(color)}</>}
-            {wheel && <> · 🎡 {Math.max(0, SPIN_EVERY - wTurns[color])}{bombs[color] ? ' · 💣' : ''}</>}
-            {mode === 'bomb' && <> · 💣 {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
+            {mine && mineSets[color] && <> · <EvIcon n="mine" /> {minesLeft(color)}</>}
+            {wheel && <> · 🎡 {Math.max(0, SPIN_EVERY - wTurns[color])}{bombs[color] > 0 && <> · <EvIcon n="bomb" /></>}</>}
+            {mode === 'bomb' && <> · <EvIcon n="bomb" /> {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
         </span>
         {mode === 'bomb' && bombNews === color && <span className="ev-bomb-new">{t('ev.bombGot')}</span>}
         {isMe && (mode === 'bomb' || wheel) && bombs[HUMAN] > 0 && !over && (
           <button type="button" className={`ev-bomb-btn ${armed ? 'is-armed' : ''}`} disabled={!myTurn} onClick={() => setArmed((v) => !v)}>
-            💣 {t(armed ? 'ev.bombCancel' : 'ev.bombUse')}
+            <EvIcon n="bomb" /> {t(armed ? 'ev.bombCancel' : 'ev.bombUse')}
           </button>
         )}
         {active && (choice || wheel || mine) && <span className="ch-chip">{t(phase === 'move' ? 'ch.chipMove' : 'ch.chipTurn')}</span>}
@@ -1432,7 +1438,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             <FateWheel key={sn.current} result={wStep === 'wait' ? null : (wRoll?.id ?? null)} label={t('wh.title')} />
             {wStep === 'result' && wRoll ? (
               <p className={`wh-res ${wRoll.id === 'skip' || wRoll.id === 'gift' ? 'is-bad' : ''}`}>
-                {FATES.find((x) => x.id === wRoll.id)?.e} {t(`wh.${wRoll.id}` as TKey)}
+                <EvIcon n={wRoll.id} /> {t(`wh.${wRoll.id}` as TKey)}
               </p>
             ) : asker === HUMAN && wStep === 'wait' ? (
               <button type="button" className="wh-btn" onClick={spin}>
@@ -1470,7 +1476,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
                     aria-pressed={mineHere}
                     onClick={() => choose(i)}
                   >
-                    <span className="ch-emoji" aria-hidden="true">{s.e}</span>
+                    {s.img ? <img className="ch-img" src={`event/c-${s.img}.webp`} alt="" /> : <span className="ch-emoji" aria-hidden="true">{s.e}</span>}
                     <b>{s.t}</b>
                     <span className="ch-tags">
                       {mineHere && <i className="is-me">{t('common.you')}</i>}

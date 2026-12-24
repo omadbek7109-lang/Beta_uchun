@@ -42,9 +42,7 @@ export function FateWheel({ result, label }: { result: Fate | null; label: strin
               <text className="wh-name" x="50" y="12.5" fontSize="6.4">
                 {t(`wh.s.${f.id}` as TKey)}
               </text>
-              <text x="50" y="30" fontSize="15.5">
-                {f.e}
-              </text>
+              <image href={`event/i-${f.id}.webp`} x="40.5" y="15.5" width="19" height="19" />
             </g>
           </g>
         ))}
