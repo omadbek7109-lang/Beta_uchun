@@ -158,6 +158,14 @@ const ART: Record<string, [string, string]> = {
   'Pitsa|Burger': ['pizza', 'burger'],
   'Yoz|Qish': ['sun', 'snowflake'],
   "Sher|Yo'lbars": ['lion', 'tiger'],
+  'Osh|Manti': ['plov', 'manti'],
+  'Lavash|Hot-dog': ['lavash', 'hotdog'],
+  'Samolyot|Poyezd': ['plane', 'train'],
+  'PlayStation|Kompyuter': ['gamepad', 'pc'],
+  'Qilich|Kamon': ['sword', 'bow'],
+  'Shaxmat|Shashka': ['chess', 'checkers'],
+  'Tarvuz|Qovun': ['watermelon', 'melon'],
+  'Shokolad|Muzqaymoq': ['chocolate', 'icecream'],
 };
 export const ART_COUNT = Object.keys(ART).length;
 export const CHOICE_PAIRS: ChoicePair[] = RAW.map(([e1, t1, e2, t2]) => {
