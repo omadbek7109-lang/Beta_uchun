@@ -8,6 +8,7 @@ import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, type TicketMode } from '../services/eventTickets.ts';
 import { cleanCode, isRoomCode, newPlayerId, newRoomCode, openRoom, type OnlineCtx, type RoomStatus } from '../services/eventRoom.ts';
 import { botUsername, openTelegramUrl } from '../services/telegram.ts';
+import { cleanEvery } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
 
 const ONLINE_MODES: TicketMode[] = ['quiz', 'kings', 'reverse', 'bomb', 'fog', 'trivia', 'choice', 'wheel', 'mine'];
@@ -29,6 +30,8 @@ export function EventRoom() {
   const qMode = route.query.get('mode');
   const qCode = route.query.get('code');
   const host = !qCode && isMode(qMode);
+  const myEvery = cleanEvery(route.query.get('every'));
+  const [every, setEvery] = useState<number>(myEvery);
   const [code] = useState(() => (host ? newRoomCode() : cleanCode(qCode ?? '')));
   const myId = useMemo(newPlayerId, []);
   const myName = me?.username ?? t('common.you');
@@ -49,7 +52,7 @@ export function EventRoom() {
     const seed = Math.floor(Math.random() * 1e9);
     const hello = () => {
       if (started) return;
-      if (host) r.send('host', { mode: qMode, name: myName, hid: myId });
+      if (host) r.send('host', { mode: qMode, name: myName, hid: myId, every: myEvery });
       else if (hostMode) r.send('join', { gid: myId, name: myName });
     };
     hello();
@@ -64,10 +67,10 @@ export function EventRoom() {
           return;
         }
         const name = String(p.name ?? '').slice(0, 32) || '—';
-        r.send('start', { gid: guest, seed, mode: qMode, hname: myName, gname: name });
+        r.send('start', { gid: guest, seed, mode: qMode, hname: myName, gname: name, every: myEvery });
         if (!started) {
           started = true;
-          setCtx({ mode: qMode as TicketMode, online: { room: r, me: 'w', oppName: name, seed, code } });
+          setCtx({ mode: qMode as TicketMode, online: { room: r, me: 'w', oppName: name, seed, code, every: myEvery } });
           setSt('started');
         }
         return;
@@ -75,6 +78,7 @@ export function EventRoom() {
       if (ev === 'host' && !started && isMode(p.mode)) {
         hostMode = p.mode;
         setRoomMode(p.mode);
+        setEvery(cleanEvery(p.every));
         if (!canPlay(p.mode)) {
           setSt('noTickets');
           return;
@@ -87,7 +91,7 @@ export function EventRoom() {
         }
         if (!started) {
           started = true;
-          setCtx({ mode: p.mode, online: { room: r, me: 'b', oppName: String(p.hname ?? '').slice(0, 32) || '—', seed: Number(p.seed), code } });
+          setCtx({ mode: p.mode, online: { room: r, me: 'b', oppName: String(p.hname ?? '').slice(0, 32) || '—', seed: Number(p.seed), code, every: cleanEvery(p.every) } });
           setSt('started');
         }
       } else if (ev === 'full' && p.gid === myId && !started) setSt('full');
@@ -166,6 +170,7 @@ export function EventRoom() {
                 <span className="rm-dots" aria-hidden="true" /> {t('rm.joining')}
               </p>
             )}
+            {roomMode === 'wheel' && <p className="rm-pay">🎡 {t('wh.everyN', { n: every })}</p>}
             {roomMode && (
               <p className="rm-pay">
                 <TicketIcon /> {t('rm.payNote', { n: TICKET_COST[roomMode] })}

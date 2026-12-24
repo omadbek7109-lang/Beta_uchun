@@ -6,7 +6,7 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, newPass, useTickets, type TicketMode } from '../services/eventTickets.ts';
 import { EvIcon } from '../components/EvIcon.tsx';
-import { FATES } from '../services/fateWheel.ts';
+import { FATES, SPIN_CHOICES } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
 import { EventRoom } from './EventRoom.tsx';
 import { cleanCode, isRoomCode } from '../services/eventRoom.ts';
@@ -44,6 +44,7 @@ function EventHub() {
   const { t } = useI18n();
   const tickets = useTickets();
   const [lvl, setLvl] = useState<Difficulty>('medium');
+  const [every, setEvery] = useState<number>(3);
   const [open, setOpen] = useState<ModeId | null>(null);
   const [shop, setShop] = useState(false);
   const [out, setOut] = useState(false);
@@ -67,7 +68,7 @@ function EventHub() {
       setOut(true);
       return;
     }
-    navigate(`/event/${id}?lvl=${lvl}&t=${newPass()}`); // the ticket is taken when the game starts (once per pass)
+    navigate(`/event/${id}?lvl=${lvl}&t=${newPass()}${id === 'wheel' ? `&every=${every}` : ''}`); // the ticket is taken when the game starts (once per pass)
   };
 
   return (
@@ -199,6 +200,18 @@ function EventHub() {
                 <li>🎟 {t('tv.r3')}</li>
               </ul>
             )}
+            {mode.id === 'wheel' && (
+              <div className="wh-every" role="radiogroup" aria-label={t('wh.every')}>
+                <span>🎡 {t('wh.every')}</span>
+                <div>
+                  {SPIN_CHOICES.map((n) => (
+                    <button key={n} type="button" role="radio" aria-checked={every === n} className={every === n ? 'is-on' : ''} onClick={() => setEvery(n)}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {mode.id !== 'trivia' && (
               <button type="button" className="ev-play ev2-play" onClick={() => play(mode.id)}>
                 {t('rm.withBot')} · <TicketIcon size={24} /> {TICKET_COST[mode.id]}
@@ -214,7 +227,7 @@ function EventHub() {
                     setOut(true);
                     return;
                   }
-                  navigate(`/event/room?mode=${id}`);
+                  navigate(`/event/room?mode=${id}${id === 'wheel' ? `&every=${every}` : ''}`);
                 }}
               >
                 <LuUsers /> {t('rm.withFriend')} · <TicketIcon size={22} /> {TICKET_COST[mode.id as TicketMode]}

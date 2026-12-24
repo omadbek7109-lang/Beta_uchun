@@ -17,7 +17,7 @@ import type { OnlineCtx } from '../services/eventRoom.ts';
 import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { EvIcon } from '../components/EvIcon.tsx';
 import { FateWheel } from '../components/FateWheel.tsx';
-import { KING_PICK_MS, SPIN_EVERY, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
+import { KING_PICK_MS, SPIN_MS, SPIN_RESULT_MS, SPIN_WAIT_MS, applyGift, applyKing, bestMan, checkRoll, cleanEvery, menOf, rollFate, withTurn, type FateRoll } from '../services/fateWheel.ts';
 import { MINES, MINE_SETUP_MS, cleanMines, baseOf, explode, fillMines, mineOnPath, nearMines } from '../services/mines.ts';
 import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services/triviaQuestions.ts';
 
@@ -33,7 +33,6 @@ import { SWAPS_PER_TURN, triviaAt, triviaOrder, type TriviaQ } from '../services
 export type EventMode = 'quiz' | 'kings' | 'bomb' | 'fog' | 'reverse' | 'trivia' | 'choice' | 'wheel' | 'mine';
 const LIMITS: Partial<Record<EventMode, number>> = { kings: 60, reverse: 80 };
 const opp = (c: Color): Color => (c === 'w' ? 'b' : 'w');
-const BOMB_MISS = 0.3; // a bomb lands on a diagonal neighbour 30% of the time (it may hit your own piece)
 
 /** Tumanli o'yin: a square is clear only within 2 steps (any direction) of one of your pieces */
 export function fogMask(board: Cell[], me: Color): boolean[] {
@@ -44,16 +43,6 @@ export function fogMask(board: Cell[], me: Color): boolean[] {
     const c = i % 8;
     return !mine.some(([mr, mc]) => Math.max(Math.abs(mr - r), Math.abs(mc - c)) <= 2);
   });
-}
-
-/** where a bomb thrown at `target` lands: usually there, sometimes on a diagonal neighbour */
-export function bombLanding(target: number, roll: number, pick: number): number {
-  if (roll >= BOMB_MISS) return target;
-  const r = Math.floor(target / 8);
-  const c = target % 8;
-  const near = [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([dr, dc]) => [r + dr, c + dc]).filter(([y, x]) => y >= 0 && y < 8 && x >= 0 && x < 8);
-  const [y, x] = near[Math.floor(pick * near.length) % near.length];
-  return y * 8 + x;
 }
 
 /** Teskari shashka bot: give pieces away — prefer the move after which the opponent can capture the most */
@@ -124,6 +113,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const choice = mode === 'choice';
   /** "Taqdir G'ildiragi": the wheel before every 3rd turn of each player */
   const wheel = mode === 'wheel';
+  /** own moves between two spins: the host's choice online, mine against the bot */
+  const every = online ? cleanEvery(online.every) : cleanEvery(route.query.get('every'));
   /** "Sirli mina": 3 secret mines on each side */
   const mine = mode === 'mine';
 
@@ -159,7 +150,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [kills, setKills] = useState({ w: 0, b: 0 });
   const [bombNews, setBombNews] = useState<Color | null>(null);
   const [armed, setArmed] = useState(false);
-  const [boom, setBoom] = useState<{ sq: number; also?: number; key: number; miss: boolean } | null>(null);
+  const [boom, setBoom] = useState<{ sq: number; also?: number; key: number } | null>(null);
   const deck = useMemo(() => questionDeck(seed), [seed]);
   /* trivia: the question about the holder (the player who is NOT about to move), his hidden answer, the guess */
   const order = useMemo(() => triviaOrder(seed), [seed]);
@@ -233,13 +224,13 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   }, []);
   const beginTurn = useCallback((c: Color) => {
     setWMore(null);
-    if (wT.current[c] < SPIN_EVERY) return; // an ordinary turn: phase stays 'move'
+    if (wT.current[c] < every) return; // an ordinary turn: phase stays 'move'
     wT.current = { ...wT.current, [c]: 0 };
     setWTurns(wT.current);
     setAsker(c);
     setPhase('next');
     window.setTimeout(() => setPhase((p) => (p === 'next' ? 'spin' : p)), 1100);
-  }, []);
+  }, [every]);
   /** first of two moves done: the same side goes on (null = it cannot) */
   const secondMove = (next: GameState, by: Color): GameState | null => {
     const more = wMoreRef.current;
@@ -278,7 +269,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         window.setTimeout(
           () => {
             if (phaseRef.current !== 'next') return; // the opponent left meanwhile
-            setBoom({ sq: m.to, also: mineAt, key: Date.now(), miss: false });
+            setBoom({ sq: m.to, also: mineAt, key: Date.now() });
             window.setTimeout(() => setBoom(null), 900);
             quizSound('boom');
             haptic('error');
@@ -341,9 +332,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
 
   /* ---------------- bomb ---------------- */
   const throwBomb = useCallback(
-    (target: number, by: Color, forcedHit?: number) => {
+    // a bomb always hits exactly the chosen piece (owner), for the player, the opponent and the bot
+    (hit: number, by: Color) => {
       const cur = gameRef.current;
-      const hit = forcedHit ?? bombLanding(target, Math.random(), Math.random());
       const nb = cur.board.slice() as Cell[];
       const victim = nb[hit];
       nb[hit] = 0;
@@ -358,7 +349,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       if (again) next = again;
       setBombs((b) => ({ ...b, [by]: 0 }));
       setArmed(false);
-      setBoom({ sq: hit, key: Date.now(), miss: hit !== target });
+      setBoom({ sq: hit, key: Date.now() });
       window.setTimeout(() => setBoom(null), 900);
       quizSound('boom');
       haptic('capture');
@@ -520,7 +511,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     const m = inbox.current.shift();
     if (!m) return;
     if (m.t === 'bomb') {
-      throwBomb(m.target, BOT, m.hit);
+      throwBomb(m.hit, BOT);
       return;
     }
     const lm = legalMoves(gameRef.current).find((x) => x.from === m.from && x.path.join() === m.path.join());
@@ -961,9 +952,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       }
       if (armed) {
         if (colorOf(game.board[i]) === BOT && !(mode === 'fog' && fogged[i])) {
-          const hit = wheel ? i : bombLanding(i, Math.random(), Math.random());
-          throwBomb(i, HUMAN, hit);
-          online?.room.send('bomb', { target: i, hit });
+          throwBomb(i, HUMAN);
+          online?.room.send('bomb', { target: i, hit: i });
         }
         else setArmed(false);
         return;
@@ -1159,7 +1149,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
             {mine && mineSets[color] && <> · <EvIcon n="mine" /> {minesLeft(color)}</>}
-            {wheel && <> · 🎡 {Math.max(0, SPIN_EVERY - wTurns[color])}{bombs[color] > 0 && <> · <EvIcon n="bomb" /></>}</>}
+            {wheel && <> · 🎡 {Math.max(0, every - wTurns[color])}{bombs[color] > 0 && <> · <EvIcon n="bomb" /></>}</>}
             {mode === 'bomb' && <> · <EvIcon n="bomb" /> {bombs[color] ? '1' : `${kills[color] % 2}/2`}</>}
           </small>
         </span>
@@ -1219,7 +1209,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             {(mode === 'kings' || mode === 'reverse' || mode === 'bomb' || wheel) && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
             <div className="ev-over-btns">
               {online ? (
-                <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}`)}>
+                <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}${wheel ? `&every=${every}` : ''}`)}>
                   <LuRotateCcw /> {t('rm.newRoom')}
                 </button>
               ) : (
@@ -1385,7 +1375,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       </div>
 
       {bar('bot')}
-      <div className={`ev-board ${armed ? 'is-armed' : ''} ${boom ? (boom.miss ? 'is-boom is-miss' : 'is-boom') : ''}`}>
+      <div className={`ev-board ${armed ? 'is-armed' : ''} ${boom ? 'is-boom' : ''}`}>
         <Board
           board={shownBoard}
           ids={shownIds}
@@ -1524,7 +1514,6 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
         {thinking && !mineNews ? t('ev.botThinking') : status}
         {choice && !over && cStat.both > 0 && <span className="ev-plies"> · 🤝 {cStat.same}/{cStat.both}</span>}
         {lim > 0 && !over && <span className="ev-plies"> · {t('ev.pliesLeft', { n: Math.ceil(plyLeft / 2) })}</span>}
-        {boom?.miss && <span className="ev-plies"> · {t('ev.bombMissed')}</span>}
       </p>
 
       {overNode}

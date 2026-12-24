@@ -11111,3 +11111,8 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .mn-setup button { margin: 0; min-width: 0; min-height: 46px; padding: 0 8px; font-size: 0.95rem; }
 .mn-setup button:disabled { opacity: 0.5; }
 .ev-status.is-boom { color: #fca5a5; }
+
+.wh-every { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: #fff; }
+.wh-every > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.wh-every button { min-height: 44px; border-radius: 14px; border: 1px solid rgba(190, 210, 255, 0.3); background: rgba(12, 20, 48, 0.6); color: #e9eeff; font: inherit; font-size: 1.1rem; font-weight: 900; cursor: pointer; }
+.wh-every button.is-on { color: #1b1405; border-color: transparent; background: var(--gold-metal); }

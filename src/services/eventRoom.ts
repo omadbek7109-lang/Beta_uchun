@@ -173,4 +173,6 @@ export interface OnlineCtx {
   oppName: string;
   seed: number;
   code: string;
+  /** wheel: own moves between two spins, chosen by the host */
+  every?: number;
 }

@@ -1,5 +1,5 @@
 /**
- * "Taqdir G'ildiragi" (Wheel of Fate) — owner, 24 Dec 2026. A player spins after every 3 moves of his own
+ * "Taqdir G'ildiragi" (Wheel of Fate) — owner, 24 Dec 2026. A player spins after every 3, 5 or 8 moves of his own
  * (white counts white's moves, black black's), at the start of his next turn, and then moves:
  *  double  two moves in a row          king  one of his men (his choice) becomes a king
  *  bomb    one bomb, used instead of a move, hits exactly the chosen piece
@@ -18,7 +18,9 @@ export const FATES: Array<{ id: Fate; e: string; from: string; to: string }> = [
   { id: 'skip', e: '😴', from: '#4f7df5', to: '#1b35a5' },
   { id: 'lucky', e: '🍀', from: '#38d3d3', to: '#0f7d86' },
 ];
-export const SPIN_EVERY = 3;
+/** own moves between two spins: whoever opens the room (or starts a bot game) chooses (owner, 24 Dec 2026) */
+export const SPIN_CHOICES = [3, 5, 8] as const;
+export const cleanEvery = (v: unknown): number => ((SPIN_CHOICES as readonly number[]).includes(Number(v)) ? Number(v) : 3);
 export const SPIN_WAIT_MS = 10_000; // then it spins by itself
 export const SPIN_MS = 4200;
 export const SPIN_RESULT_MS = 2600;

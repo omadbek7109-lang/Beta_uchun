@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { countPieces, initialState, legalMoves, type Cell } from '../engine/index.ts';
-import { applyGift, applyKing, bestMan, checkRoll, FATES, giftSquares, menOf, possibleFates, rollFate, withTurn } from './fateWheel.ts';
+import { applyGift, applyKing, bestMan, checkRoll, cleanEvery, FATES, giftSquares, menOf, possibleFates, rollFate, withTurn } from './fateWheel.ts';
 
 const at = (m: Record<number, number>, turn: 'w' | 'b' = 'w') => {
   const board = new Array(64).fill(0) as Cell[];
@@ -41,6 +41,10 @@ describe("Taqdir G'ildiragi", () => {
     expect(checkRoll(s, 'w', false, 'gift', 40)).toEqual({ id: 'lucky', sq: -1 });
     expect(checkRoll(s, 'w', false, 'hack', 3)).toEqual({ id: 'lucky', sq: -1 });
     expect(checkRoll(s, 'w', false, 'gift', 3)).toEqual({ id: 'gift', sq: 3 });
+  });
+  test('3, 5 or 8 moves; anything else is 3', () => {
+    expect([3, 5, 8, '5', '8'].map(cleanEvery)).toEqual([3, 5, 8, 5, 8]);
+    expect([undefined, null, 0, 4, 'x'].map(cleanEvery)).toEqual([3, 3, 3, 3, 3]);
   });
   test('all six come up about equally often', () => {
     const s = at({ 40: 1, 42: 1, 1: -1, 3: -1 });
