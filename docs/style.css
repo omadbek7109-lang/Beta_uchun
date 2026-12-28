@@ -11317,4 +11317,4 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .wlb-mebar.wk-gold .wk-king { display: none; }
 .lb-card.wk-gold .lb-card-sub { white-space: nowrap; overflow: hidden; }
 .lb-card.wk-gold .lb-card-end { padding: 2px 9px; }
-.lb-card.wk-gold { border-color: transparent !important; background: none !important; }
+html.theme-winter .wlb-page .lb-card.wk-gold { border-color: transparent !important; background: none !important; }
