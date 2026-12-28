@@ -9950,15 +9950,28 @@ html.theme-winter .pp-level-on {
 html.theme-winter .pp-label { color: rgba(200, 215, 250, 0.75); }
 html.theme-winter .pp-hint { color: rgba(220, 228, 255, 0.75); }
 
-/* frosted header once the page scrolls (content no longer runs under the logo / buttons) */
-html.theme-winter .header { transition: background-color 0.25s ease, box-shadow 0.25s ease; }
-:root.theme-winter.is-scrolled[data-theme] .header,
-html.theme-winter.is-scrolled .header {
-  background: linear-gradient(180deg, rgba(8, 14, 36, 0.96), rgba(10, 18, 44, 0.9)) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+/* once the page scrolls the content must not run under the logo / buttons. Not with a dark bar (owner, 29 Dec 2026: "the top
+   goes dark"): the header gets the same piece of the page's own background picture, with a soft lower edge */
+html.theme-winter .header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  background: linear-gradient(180deg, rgba(7, 11, 28, 0.6), rgba(7, 11, 28, 0)) 0 0 / 100% calc(100% - 16px) no-repeat,
+    url('winter/pine.webp') left top / min(58vw, 260px) auto no-repeat, var(--hd-bg);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
 }
+html.theme-winter.is-scrolled .header::before { opacity: 1; }
+/* the Arena's banner is another picture: change over more gently */
+html.theme-winter body:has(.wn-home) .header::before { transition-duration: 0.4s; }
+/* the same picture, place and size as the page background of body (cover = the larger of the two sizes) */
+html.theme-winter body { --hd-bg: url('winter/bg.webp') 82% top / max(100%, 75.000vh) auto no-repeat #0b1024; }
+html.theme-winter body:not(:has(.wn-home)):not(:has(.page-achat)) { --hd-bg: url('winter/bg-plain.webp') center top / max(100%, 56.285vh) auto no-repeat #070b1c; }
+html.theme-winter body:has(.ps-s2):not(:has(.wn-home)):not(:has(.page-achat)) { --hd-bg: linear-gradient(180deg, rgba(6, 10, 28, 0.45), rgba(6, 10, 28, 0.85) 55%, #070c1e) 0 0 / 100% 100vh no-repeat, url('pass/s2-bg-aurora.webp') center top / max(100%, 75.000vh) auto no-repeat #070c1e; }
 
 /* ===================== beta: winter palette — navy + ice + gold instead of the purple skin's variables ===================== */
 :root.theme-winter[data-theme='dark'] {
