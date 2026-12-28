@@ -1,3 +1,5 @@
+import { WeekKing } from '../components/WeekKing.tsx';
+import { useWeekTitle } from '../services/eventWeek.ts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
 import { BadgeArt, NameEmoji, PassFrame, ProfileBg, TitleTag, useWorn } from '../components/PassArt.tsx';
@@ -84,6 +86,7 @@ function weekDelta(rating: number, history: RatingPoint[]): number | undefined {
 }
 
 function ProfileView({ view }: { view: View }) {
+  const king = useWeekTitle();
   const { t, num, relative, lang } = useI18n();
   const { mode } = useAuth();
   const { toast } = useToast();
@@ -181,6 +184,8 @@ function ProfileView({ view }: { view: View }) {
               <span className={`pf2-chip pf2-online ${online ? 'is-on' : ''}`}>
                 <span className={`dot ${online ? 'dot-on' : 'dot-off'}`} /> {online ? t('common.online') : `${t('common.offline')} · ${relative(p.lastSeen)}`}
               </span>
+              <WeekKing userId={p.id} />
+              {own && king.times > (king.active ? 1 : 0) && <span className="pf2-chip">{t('ew.kingTimes', { n: king.times })}</span>}
               {legend && <LegendChip state={legend} />}
               {worn.title && (
                 <span className="pf2-title">

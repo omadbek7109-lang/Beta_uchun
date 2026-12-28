@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { buyPack, ticketBalance } from './eventTickets.ts';
-import { WEEK_PLAN, betaNextDay, betaRestart, enterEvent, isWeekPass, weekAt, weekGameUrl, weekView, weekWon } from './eventWeek.ts';
+import { WEEK_PLAN, betaNextDay, betaRestart, enterEvent, isWeekPass, weekAt, weekGameUrl, weekTitle, weekView, weekWon } from './eventWeek.ts';
 
 const g = globalThis as any;
 const passOf = (url: string) => new URLSearchParams(url.split('?')[1]).get('t')!;
@@ -62,5 +62,38 @@ describe('Event haftaligi', () => {
     expect(weekView().done).toBe(1);
     for (let i = day; i < 7; i++) betaNextDay();
     expect(weekView()).toMatchObject({ day: 0, done: 0 });
+  });
+  test('"Hafta qiroli": worn for the week after the win, then it is gone, the count stays', () => {
+    clean();
+    betaRestart();
+    const winToday = () => {
+      const p = passOf(weekGameUrl());
+      enterEvent(weekView().mode, p);
+      weekWon(p);
+    };
+    const nextWeek = () => {
+      do betaNextDay();
+      while (weekView().day !== 0);
+    };
+    winToday();
+    expect(weekTitle()).toEqual({ active: false, times: 0 }); // not before the week is over
+    nextWeek();
+    expect(weekTitle()).toEqual({ active: true, times: 1 });
+    winToday();
+    nextWeek();
+    expect(weekTitle()).toEqual({ active: true, times: 2 });
+    nextWeek(); // nothing won
+    expect(weekTitle()).toEqual({ active: false, times: 2 });
+    betaRestart();
+    expect(weekTitle()).toEqual({ active: false, times: 0 });
+  });
+  test('the title is only for the very next week', () => {
+    clean();
+    betaRestart();
+    const p = passOf(weekGameUrl());
+    enterEvent(weekView().mode, p);
+    weekWon(p);
+    g.localStorage.setItem('dameobeta.eventweek.shift', '14'); // the app was closed for two weeks
+    expect(weekTitle()).toEqual({ active: false, times: 1 });
   });
 });

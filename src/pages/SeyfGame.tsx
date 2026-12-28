@@ -1,3 +1,4 @@
+import { KingMark, WeekKing } from '../components/WeekKing.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LuArrowLeft, LuDelete, LuMusic, LuMusic2, LuRotateCcw } from 'react-icons/lu';
@@ -187,6 +188,7 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
     <div className={`sf-pl ${!over && phase !== 'wait' && (phase === 'set' ? isMe : (s.turn === 'me') === isMe) ? 'is-on' : ''}`}>
       {isMe ? <Avatar name={myName} seed={me?.avatar} size={28} userId={me?.id} /> : online ? <Avatar name={oppName} size={28} /> : <span aria-hidden="true">🤖</span>}
       <b>{isMe ? myName : oppName}</b>
+      {isMe ? <WeekKing userId={me?.id} small /> : online?.oppKing && <KingMark small />}
     </div>
   );
   const why = m.cheat ? t('sf.cheat') : m.gone ? t('ev.oppGone') : s.result === 'me' ? t('sf.wonIn', { n: best }) : s.result === 'draw' ? t('sf.drawBoth') : t('sf.lostIn', { a: oppName, n: s.log.op.length });

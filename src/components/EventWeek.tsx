@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LuCheck, LuChevronRight, LuClock, LuX } from 'react-icons/lu';
+import { LuCheck, LuChevronRight, LuClock, LuCrown, LuGift, LuX } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
@@ -7,6 +7,7 @@ import { canPlay, type TicketMode } from '../services/eventTickets.ts';
 import { WEEK_PLAN, betaNextDay, betaRestart, useWeek, weekGameUrl, weekNow, weekView } from '../services/eventWeek.ts';
 import { Avatar } from './Avatar.tsx';
 import { TicketIcon } from './EventTickets.tsx';
+import { KingMark, WeekKing } from './WeekKing.tsx';
 
 const TITLE: Record<TicketMode, TKey> = {
   seyf: 'sf.title', quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', reverse: 'ev.reverseTitle',
@@ -114,7 +115,7 @@ export function WeekTab({ onOut }: { onOut: () => void }) {
         <div className="ew-row ew-row-h"><span /><span>{t('ew.player')}</span><span>{t('ew.dayCol')}</span><span>{t('ew.tryCol')}</span></div>
         <div className="ew-row is-me">
           <Avatar name={me?.username ?? t('common.you')} seed={me?.avatar} size={34} userId={me?.id} />
-          <b>{me?.username ?? t('common.you')}</b>
+          <span className="ew-who"><b>{me?.username ?? t('common.you')}</b><WeekKing userId={me?.id} /></span>
           <b>{w.done}/7</b>
           <b>{w.allTries}</b>
         </div>
@@ -132,11 +133,27 @@ export function WeekTab({ onOut }: { onOut: () => void }) {
 
 export function PrizeTab() {
   const { t } = useI18n();
+  const { me } = useAuth();
+  const name = me?.username ?? t('common.you');
   return (
     <section className="eh-box eh-text">
       <img src="event/h/cup.webp" alt="" />
       <h2 className="eh-gold">{t('ew.prizeH')}</h2>
       <p>{t('ew.prize1')}</p>
+      <div className="ew-prize">
+        <LuGift aria-hidden="true" />
+        <span><b>{t('ew.gift')}</b><small>{t('ew.giftSub')}</small></span>
+      </div>
+      <div className="ew-prize">
+        <LuCrown aria-hidden="true" />
+        <span><b>{t('ew.kingPrize')}</b><small>{t('ew.kingSub')}</small></span>
+      </div>
+      <div className="ew-look" aria-label={t('ew.look')}>
+        <small>{t('ew.look')}</small>
+        <Avatar name={name} seed={me?.avatar} size={34} userId={me?.id} />
+        <b>{name}</b>
+        <KingMark />
+      </div>
       <p>{t('ew.prize2')}</p>
     </section>
   );

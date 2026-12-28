@@ -7,7 +7,7 @@
 > `src/services/seyf.ts` (tested), page `src/pages/SeyfGame.tsx`, art `public/event/seyf`. For main DAMEO, tickets and the 100-Coin
 > Lupa must be taken by the server.
 > **Event hub + Haftalik reyting** (owner's mock-up, 28 Dec): `Events.tsx`, `EventWeek.tsx`, `services/eventWeek.ts` (tested), art
-> `public/event/h`. One mode a day, Mon–Sun, first try free; on this phone only. Main DAMEO needs server-side tries, wins, table, prize.
+> `public/event/h`. First place: a Telegram gift + the "Hafta qiroli" title for one week (`WeekKing.tsx`). One mode a day, Mon–Sun, first try free; on this phone only. Main DAMEO needs server-side tries, wins, table, prize.
 > **Yangi yil qutisi** (`#/quti`, until 3 Jan 2027): friends write sealed wishes, all open on 31 Dec 23:59 Tashkent. Scene
 > `src/newyear`, data `src/services/newYearBox.ts`, art `public/quti`. Beta server: project dameo-beta, `supabase/beta/newyear_box.sql`.
 > Main DAMEO: done in the main repo as 0086 (`scripts/vps/newyear-box.sh`); the test

@@ -1,3 +1,4 @@
+import { WeekKing } from '../components/WeekKing.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LuCornerUpLeft, LuInfo, LuEllipsisVertical, LuSend, LuSmile, LuSwords, LuTriangleAlert, LuTrophy, LuX } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -273,6 +274,7 @@ export function ArenaChat() {
               <div className="achat-main">
                 <div className="achat-meta">
                   <span className="achat-name">{m.name}</span>
+                  <WeekKing userId={m.userId} />
                   <span className="achat-lv">LV {lv}</span>
                   {badge && <BadgeArt id={badge} size={18} />}
                   <span className="achat-time">{hhmm(m.at)}</span>

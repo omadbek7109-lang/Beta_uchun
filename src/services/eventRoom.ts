@@ -171,6 +171,8 @@ export interface OnlineCtx {
   room: RoomConn;
   me: 'w' | 'b';
   oppName: string;
+  /** the opponent wears "Hafta qiroli" (his phone says so) */
+  oppKing?: boolean;
   seed: number;
   code: string;
   /** wheel: own moves between two spins, chosen by the host */

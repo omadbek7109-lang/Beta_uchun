@@ -15,6 +15,8 @@ import { DAY_MS, dayStartUtc, tashkentDay } from './pass/core.ts';
 /** Monday … Sunday */
 export const WEEK_PLAN: TicketMode[] = ['seyf', 'quiz', 'kings', 'bomb', 'reverse', 'fog', 'wheel'];
 const KEY = 'dameobeta.eventweek.v1';
+/** "Hafta qiroli": last week's first place carries the title beside the name for one week, then it goes to the next winner */
+const TITLE_KEY = 'dameobeta.eventweek.title';
 const SHIFT_KEY = 'dameobeta.eventweek.shift';
 export const WEEK_EVENT = 'dameobeta:eventweek';
 
@@ -46,14 +48,36 @@ export function betaNextDay() {
 }
 export function betaRestart() {
   writeJSON(SHIFT_KEY, 0);
+  writeJSON(TITLE_KEY, NO_TITLE);
   save(fresh(weekAt(Date.now()).week));
 }
 
+const NO_TITLE = { week: '', times: 0 };
 const fresh = (week: string): State => ({ week, days: WEEK_PLAN.map(() => ({ tries: 0, won: 0 })), passes: {} });
 function load(): State {
   const { week } = weekAt(weekNow());
   const s = readJSON<State | null>(KEY, null);
-  return s && s.week === week && s.days?.length === 7 ? s : fresh(week);
+  if (s && s.week === week && s.days?.length === 7) return s;
+  const now = fresh(week);
+  if (s?.week && s.days?.length === 7) {
+    // a new week. Beta: this phone's table has one player, so one won day is enough for first place
+    const next = tashkentDay(dayStartUtc(s.week) + 7 * DAY_MS + 1);
+    if (s.week < week && s.days.some((d) => d.won)) writeJSON(TITLE_KEY, { week: next, times: titleState().times + 1 });
+    writeJSON(KEY, now);
+  }
+  return now;
+}
+
+interface TitleState {
+  /** the week (Monday) in which the title is worn */
+  week: string;
+  times: number;
+}
+const titleState = () => readJSON<TitleState>(TITLE_KEY, NO_TITLE);
+export function weekTitle(): { active: boolean; times: number } {
+  const { week } = load();
+  const s = titleState();
+  return { active: s.week === week, times: s.times };
 }
 function save(s: State) {
   writeJSON(KEY, s);
@@ -120,6 +144,23 @@ export function useWeek(): WeekView {
     const on = () => setV(weekView());
     window.addEventListener(WEEK_EVENT, on);
     const id = window.setInterval(on, 30_000); // the hours left, and midnight
+    return () => {
+      window.removeEventListener(WEEK_EVENT, on);
+      window.clearInterval(id);
+    };
+  }, []);
+  return v;
+}
+
+export function useWeekTitle(): { active: boolean; times: number } {
+  const [v, setV] = useState(weekTitle);
+  useEffect(() => {
+    const on = () => setV((o) => {
+      const n = weekTitle();
+      return n.active === o.active && n.times === o.times ? o : n;
+    });
+    window.addEventListener(WEEK_EVENT, on);
+    const id = window.setInterval(on, 60_000);
     return () => {
       window.removeEventListener(WEEK_EVENT, on);
       window.clearInterval(id);

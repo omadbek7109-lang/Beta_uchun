@@ -1,3 +1,4 @@
+import { WeekKing } from '../components/WeekKing.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { everyActive } from '../services/telegram.ts';
@@ -192,7 +193,7 @@ export function Leaderboard({ initialTab }: { initialTab?: View } = {}) {
                 <Link key={p.id} to={`/profile/${p.id}`} className={`lb-pod lb-pod-${p.rank}`}>
                   {p.rank === 1 && <LuCrown className="lb-pod-crown" aria-hidden="true" />}
                   <Avatar userId={p.id} name={p.username} seed={p.avatar} size={p.rank === 1 ? 74 : 58} ring={p.rank === 1 ? 'gold' : p.rank === 2 ? 'silver' : 'bronze'} />
-                  <span className="lb-pod-name">{p.username}</span>
+                  <span className="lb-pod-name">{p.username} <WeekKing userId={p.id} small /></span>
                   <span className="lb-pod-rating">{num(p.rating)}</span>
                   <span className="lb-pod-step">
                     <span className="lb-pod-n">{p.rank}</span>
@@ -287,7 +288,7 @@ function WinterMeBar({ p, topPct, ctxMe, friendIds }: { p: RankedPlayer; topPct:
       <span className="wlb-mebar-top">
         <span className="wlb-mebar-rank">#{num(p.rank)}</span>
         <Avatar userId={p.id} name={p.username} seed={p.avatar} size={30} />
-        <span className="wlb-mebar-name">{t('common.you')}</span>
+        <span className="wlb-mebar-name">{t('common.you')} <WeekKing userId={p.id} small /></span>
         <strong className="wlb-mebar-rating">{num(p.rating)}</strong>
         {topPct !== null && <span className="wlb-mebar-pct">{t('lb.topPct', { n: topPct })}</span>}
       </span>
@@ -331,7 +332,7 @@ function LbRow({ p, meId }: { p: RankedPlayer; meId?: string }) {
       <Avatar name={p.username} seed={p.avatar} size={42} online={isOnline(p)} userId={p.id} />
       <span className="lb-card-main">
         <span className="lb-card-name">
-          {p.username}
+          {p.username} <WeekKing userId={p.id} />
           {mine && <span className="badge badge-you">{t('common.you')}</span>}
         </span>
         <span className="lb-card-sub">

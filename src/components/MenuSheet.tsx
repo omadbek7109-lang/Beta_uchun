@@ -1,3 +1,4 @@
+import { WeekKing } from './WeekKing.tsx';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { IconType } from 'react-icons';
@@ -118,6 +119,7 @@ export function MenuSheet() {
                   {me.username}
                   <NameEmoji worn={worn} />
                 </strong>
+                <WeekKing userId={me.id} />
                 <span className="sheet-me-sub">
                   {me.rating} <LevelBadge rating={me.rating} userId={me.id} label={(n) => t('level.short', { n })} />
                 </span>

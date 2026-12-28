@@ -1,3 +1,4 @@
+import { weekTitle } from '../services/eventWeek.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { LuArrowLeft, LuCopy, LuSend, LuWifiOff } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -54,7 +55,7 @@ export function EventRoom() {
     const hello = () => {
       if (started) return;
       if (host) r.send('host', { mode: qMode, name: myName, hid: myId, every: myEvery });
-      else if (hostMode) r.send('join', { gid: myId, name: myName });
+      else if (hostMode) r.send('join', { gid: myId, name: myName, king: weekTitle().active });
     };
     hello();
     const timer = window.setInterval(hello, 1500);
@@ -68,10 +69,10 @@ export function EventRoom() {
           return;
         }
         const name = String(p.name ?? '').slice(0, 32) || '—';
-        r.send('start', { gid: guest, seed, mode: qMode, hname: myName, gname: name, every: myEvery });
+        r.send('start', { gid: guest, seed, mode: qMode, hname: myName, gname: name, every: myEvery, hking: weekTitle().active });
         if (!started) {
           started = true;
-          setCtx({ mode: qMode as TicketMode, online: { room: r, me: 'w', oppName: name, seed, code, every: myEvery } });
+          setCtx({ mode: qMode as TicketMode, online: { room: r, me: 'w', oppName: name, oppKing: p.king === true, seed, code, every: myEvery } });
           setSt('started');
         }
         return;
@@ -84,7 +85,7 @@ export function EventRoom() {
           setSt('noTickets');
           return;
         }
-        r.send('join', { gid: myId, name: myName });
+        r.send('join', { gid: myId, name: myName, king: weekTitle().active });
       } else if (ev === 'start' && isMode(p.mode)) {
         if (p.gid !== myId) {
           if (!started) setSt('full');
@@ -92,7 +93,7 @@ export function EventRoom() {
         }
         if (!started) {
           started = true;
-          setCtx({ mode: p.mode, online: { room: r, me: 'b', oppName: String(p.hname ?? '').slice(0, 32) || '—', seed: Number(p.seed), code, every: cleanEvery(p.every) } });
+          setCtx({ mode: p.mode, online: { room: r, me: 'b', oppName: String(p.hname ?? '').slice(0, 32) || '—', oppKing: p.hking === true, seed: Number(p.seed), code, every: cleanEvery(p.every) } });
           setSt('started');
         }
       } else if (ev === 'full' && p.gid === myId && !started) setSt('full');

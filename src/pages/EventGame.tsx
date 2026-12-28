@@ -1,3 +1,4 @@
+import { KingMark, WeekKing } from '../components/WeekKing.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LuArrowLeft, LuCheck, LuMusic, LuMusic2, LuRotateCcw, LuX } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -1153,7 +1154,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       <div className={`ev-bar ${active ? 'is-active' : ''}`}>
         {isMe ? <Avatar name={me?.username ?? t('common.you')} seed={me?.avatar} size={34} userId={me?.id} /> : online ? <Avatar name={online.oppName} size={34} /> : <span className="ev-bot-ava">🤖</span>}
         <span className="ev-bar-name">
-          <b>{isMe ? (me?.username ?? t('common.you')) : (online?.oppName ?? t('ev.bot'))}</b>
+          <b>{isMe ? (me?.username ?? t('common.you')) : (online?.oppName ?? t('ev.bot'))} {isMe ? <WeekKing userId={me?.id} small /> : online?.oppKing && <KingMark small />}</b>
           <small>
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
