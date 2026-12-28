@@ -14,9 +14,14 @@ export function KingMark({ small = false }: { small?: boolean }) {
   );
 }
 
-/** shows the mark if this player holds the title now. Beta: the title is known only on the winner's own phone */
-export function WeekKing({ userId, small }: { userId?: string | null; small?: boolean }) {
+/** the winner's whole row turns gold (.wk-gold): does this player hold the title now? */
+export function useKing(userId?: string | null): boolean {
   const { me } = useAuth();
   const title = useWeekTitle();
-  return title.active && !!userId && userId === me?.id ? <KingMark small={small} /> : null;
+  return title.active && !!userId && userId === me?.id;
+}
+
+/** shows the mark if this player holds the title now. Beta: the title is known only on the winner's own phone */
+export function WeekKing({ userId, small }: { userId?: string | null; small?: boolean }) {
+  return useKing(userId) ? <KingMark small={small} /> : null;
 }

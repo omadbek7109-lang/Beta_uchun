@@ -1,4 +1,4 @@
-import { WeekKing } from '../components/WeekKing.tsx';
+import { WeekKing, useKing } from '../components/WeekKing.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { everyActive } from '../services/telegram.ts';
@@ -278,13 +278,14 @@ function useClimbGap(p: RankedPlayer, ctxMe: any, friendIds: string[]) {
 function WinterMeBar({ p, topPct, ctxMe, friendIds }: { p: RankedPlayer; topPct: number | null; ctxMe: any; friendIds: string[] }) {
   const { t, num } = useI18n();
   const gap = useClimbGap(p, ctxMe, friendIds);
+  const king = useKing(p.id);
   const go = () => {
     const row = document.querySelector('.lb-card-me');
     if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   // portal: the page wrapper is animated (transform), which would pin a fixed child to the page instead of the screen
   return createPortal(
-    <button type="button" className="wlb-mebar" onClick={go} aria-label={t('lb.yourPosition')}>
+    <button type="button" className={`wlb-mebar ${king ? 'wk-gold' : ''}`} onClick={go} aria-label={t('lb.yourPosition')}>
       <span className="wlb-mebar-top">
         <span className="wlb-mebar-rank">#{num(p.rank)}</span>
         <Avatar userId={p.id} name={p.username} seed={p.avatar} size={30} />
@@ -326,13 +327,14 @@ function MeCard({ p, total, topPct, ctxMe, friendIds }: { p: RankedPlayer; total
 function LbRow({ p, meId }: { p: RankedPlayer; meId?: string }) {
   const { t, num } = useI18n();
   const mine = p.id === meId;
+  const king = useKing(p.id);
   return (
-    <Link to={`/profile/${p.id}`} className={`lb-card ${mine ? 'lb-card-me' : ''}`}>
+    <Link to={`/profile/${p.id}`} className={`lb-card ${mine ? 'lb-card-me' : ''} ${king ? 'wk-gold' : ''}`}>
       <span className={`lb-card-rank ${p.rank <= 10 ? 'lb-card-rank-top' : ''}`}>{p.rank}</span>
       <Avatar name={p.username} seed={p.avatar} size={42} online={isOnline(p)} userId={p.id} />
       <span className="lb-card-main">
         <span className="lb-card-name">
-          {p.username} <WeekKing userId={p.id} />
+          {p.username} <WeekKing userId={p.id} small />
           {mine && <span className="badge badge-you">{t('common.you')}</span>}
         </span>
         <span className="lb-card-sub">

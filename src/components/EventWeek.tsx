@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { BOT_POINTS, DAY_CAP, DRAW_POINTS, FRIEND_POINTS, betaNextDay, betaRestart, betaTryTitle, titleTry, useWeek, useWeekTitle, weekNow } from '../services/eventWeek.ts';
 import { Avatar } from './Avatar.tsx';
-import { KingMark, WeekKing } from './WeekKing.tsx';
+import { KingMark, WeekKing, useKing } from './WeekKing.tsx';
 
 /** "5 kun 12:44:18" to the end of the week; its own component, so only this redraws every second */
 function WeekClock() {
@@ -34,6 +34,7 @@ export function WeekTab({ onPlay }: { onPlay: () => void }) {
   const { t } = useI18n();
   const { me } = useAuth();
   const w = useWeek();
+  const king = useKing(me?.id);
   const name = me?.username ?? t('common.you');
   return (
     <>
@@ -53,7 +54,7 @@ export function WeekTab({ onPlay }: { onPlay: () => void }) {
       <section className="eh-box ew-table">
         <h2 className="eh-gold">{t('ew.top')}</h2>
         <div className="ew-row ew-row-h"><span /><span>{t('ew.player')}</span><span>{t('ew.winCol')}</span><span>{t('ew.ptsCol')}</span></div>
-        <div className="ew-row is-me">
+        <div className={`ew-row is-me ${king ? 'wk-gold' : ''}`}>
           <Avatar name={name} seed={me?.avatar} size={34} userId={me?.id} />
           <span className="ew-who"><b>{name}</b><WeekKing userId={me?.id} /></span>
           <b>{w.wins}</b>
@@ -100,9 +101,13 @@ export function PrizeTab() {
       </div>
       <div className="ew-look" aria-label={t('ew.look')}>
         <small>{t('ew.look')}</small>
-        <Avatar name={name} seed={me?.avatar} size={34} userId={me?.id} />
-        <b>{name}</b>
-        <KingMark />
+        <div className="ev-bar wk-gold">
+          <Avatar name={name} seed={me?.avatar} size={34} userId={me?.id} />
+          <span className="ev-bar-name">
+            <b className="ev-bar-who"><span>{name}</span><KingMark /></b>
+            <small>{t('ev.pieces', { n: 12 })}</small>
+          </span>
+        </div>
       </div>
       <button type="button" className={on ? 'ew-off' : 'ev-play ew-try'} onClick={() => betaTryTitle(!on)}>
         {!on && <LuCrown aria-hidden="true" />} {t(on ? 'ew.tryOff' : 'ew.tryOn')}

@@ -11284,3 +11284,37 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ew-pts { margin: 12px 0 0; }
 .ew-pts > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(110, 150, 235, 0.3); font-size: 0.95rem; }
 .ew-pts dd { margin: 0; font-weight: 800; color: #ffd774; }
+
+/* "Hafta qiroli": the winner's whole row is a gold plate (art: king-row / king-chip). The ends keep their shape
+   (--kl, --kr: end widths for the row's height), only the middle stretches; the box is taller, for the glint above */
+.wk-gold, html.theme-winter .wlb-page .lb-card.wk-gold { --kl: 36px; --kr: 112px; position: relative; isolation: isolate; border-color: transparent; border-radius: 999px; background: none; box-shadow: none; color: #2f1a00; text-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.wk-gold::before { content: ''; position: absolute; z-index: -1; inset: -18% -1px 0; pointer-events: none; border: 0 solid transparent; border-image: url('event/h/king-row.webp') 0 362 0 118 fill / 0 var(--kr) 0 var(--kl) stretch; }
+.wk-gold::after { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 999px; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.8) 50%, transparent 58%); opacity: 0; animation: wkShine 1.2s ease 0.5s 1; }
+@keyframes wkShine { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 30% { opacity: 1; } 100% { opacity: 0; clip-path: inset(0 0 0 60%); } }
+@media (prefers-reduced-motion: reduce) { .wk-gold::after { animation: none; } }
+.wk-gold small, .wk-gold .ev-bar-name small, .wk-gold .lb-card-sub { color: #4a2b00; font-weight: 700; }
+.wk-gold .wk-king { border-color: #2f1a00; background: #3a2100; color: #ffe19a; box-shadow: none; }
+.wk-gold.ev-bar { padding: 8px 16px 8px 11px; }
+.wk-gold.ev-bar.is-active { border-color: transparent; box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74, 222, 128, 0.6); }
+.wk-gold .ev-bar-dot { background: #0f7a3a; box-shadow: 0 0 0 3px #eafff1; }
+.wk-gold .ch-chip { color: #ffe19a; background: #3a2100; }
+.wk-gold .ev-bomb-btn { background: #8f1d1d; border-color: #5c0f0f; }
+.wk-gold .lb-card-end { padding: 3px 12px; border-radius: 14px; background: #3a2100; color: #ffe19a; }
+.ew-row.wk-gold { margin: 6px 0; padding: 9px 12px; }
+.ew-row.wk-gold > b { justify-self: center; min-width: 34px; padding: 3px 8px; border-radius: 999px; background: #3a2100; color: #ffe19a; }
+.ev-bar-who { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ev-bar-who > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-pl.wk-gold { --kl: 33px; --kr: 48px; opacity: 1; gap: 4px; padding: 0 9px 0 6px; }
+.sf-pl.wk-gold::before { inset: -26% -2px -2px; border-image-source: url('event/h/king-chip.webp'); border-image-slice: 0 122 0 82 fill; }
+.sf-pl.wk-gold.is-on { border-color: transparent; box-shadow: 0 0 0 2px #4ade80; }
+.ew-look > .ev-bar { flex: 1 1 100%; margin-top: 8px; }
+.ew-row.is-me.wk-gold { border-color: transparent; border-radius: 999px; background: none; }
+.wlb-mebar.wk-gold { --kl: 42px; --kr: 132px; position: fixed; padding-left: 14px; padding-right: 16px; }
+.wlb-mebar.wk-gold .wlb-mebar-rank, .wk-gold .wlb-mebar-rating, .wk-gold .wlb-mebar-pct { padding: 3px 10px; border: 0; border-radius: 999px; background: #3a2100; color: #ffe19a; }
+.wk-gold .wlb-mebar-hint { color: #4a2b00; font-weight: 700; }
+.wlb-mebar.wk-gold .wlb-mebar-rank { -webkit-text-fill-color: #ffe19a; text-shadow: none; }
+.wlb-mebar.wk-gold .wlb-mebar-name { white-space: nowrap; }
+.wlb-mebar.wk-gold .wk-king { display: none; }
+.lb-card.wk-gold .lb-card-sub { white-space: nowrap; overflow: hidden; }
+.lb-card.wk-gold .lb-card-end { padding: 2px 9px; }
+.lb-card.wk-gold { border-color: transparent !important; background: none !important; }

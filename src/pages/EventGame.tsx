@@ -1,4 +1,4 @@
-import { KingMark, WeekKing } from '../components/WeekKing.tsx';
+import { KingMark, useKing } from '../components/WeekKing.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LuArrowLeft, LuCheck, LuMusic, LuMusic2, LuRotateCcw, LuX } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -106,6 +106,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const BOT: Color = HUMAN === 'w' ? 'b' : 'w';
   const { t, num } = useI18n();
   const { me } = useAuth();
+  const meKing = useKing(me?.id);
   const route = useRoute();
   const lvlQ = route.query.get('lvl') ?? '';
   const level = (['easy', 'medium', 'hard'].includes(lvlQ) ? lvlQ : 'medium') as Difficulty;
@@ -1148,13 +1149,14 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
 
   const bar = (who: 'bot' | 'me') => {
     const isMe = who === 'me';
+    const king = isMe ? meKing : online?.oppKing === true;
     const color = isMe ? HUMAN : BOT;
     const active = !over && !(mine && phase === 'setup') && (choice ? (phase === 'move' ? mover : asker) === color : quiz || trivia ? phase === 'move' && mover === color : game.turn === color);
     return (
-      <div className={`ev-bar ${active ? 'is-active' : ''}`}>
+      <div className={`ev-bar ${active ? 'is-active' : ''} ${king ? 'wk-gold' : ''}`}>
         {isMe ? <Avatar name={me?.username ?? t('common.you')} seed={me?.avatar} size={34} userId={me?.id} /> : online ? <Avatar name={online.oppName} size={34} /> : <span className="ev-bot-ava">🤖</span>}
         <span className="ev-bar-name">
-          <b>{isMe ? (me?.username ?? t('common.you')) : (online?.oppName ?? t('ev.bot'))} {isMe ? <WeekKing userId={me?.id} small /> : online?.oppKing && <KingMark small />}</b>
+          <b className="ev-bar-who"><span>{isMe ? (me?.username ?? t('common.you')) : (online?.oppName ?? t('ev.bot'))}</span>{king && <KingMark small={mode === 'bomb' || wheel || choice || mine} />}</b>
           <small>
             {t('ev.pieces', { n: counts[color] })}
             {(quiz || trivia) && <> · ✔ {num(isMe ? score.me : score.bot)}</>}
