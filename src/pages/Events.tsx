@@ -5,7 +5,7 @@ import { OutOfTickets, Overlay, TicketIcon, TicketShop } from '../components/Eve
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, newPass, useTickets, type TicketMode } from '../services/eventTickets.ts';
-import { PrizeTab, RulesTab, WeekBanner, WeekTab } from '../components/EventWeek.tsx';
+import { PrizeTab, RulesTab, WeekTab } from '../components/EventWeek.tsx';
 import { EvIcon } from '../components/EvIcon.tsx';
 import { FATES, SPIN_CHOICES } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
@@ -96,13 +96,11 @@ function EventHub() {
         ))}
       </div>
 
-      {tab === 'week' && <WeekTab onOut={() => setOut(true)} />}
+      {tab === 'week' && <WeekTab onPlay={() => setTab('main')} />}
       {tab === 'prizes' && <PrizeTab />}
       {tab === 'rules' && <RulesTab tickets={tickets} />}
       {tab === 'main' && (
         <>
-      <WeekBanner onOpen={() => setTab('week')} />
-
       <h3 className="eh-h"><span className="eh-gold">{t('eh.modes')}</span></h3>
       <div className="eh-grid">
         {MODES.map((m) => (

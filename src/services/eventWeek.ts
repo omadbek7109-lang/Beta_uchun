@@ -1,20 +1,15 @@
 /**
- * "Event haftaligi" (owner's idea, 25 Dec 2026; beta, 28 Dec): one week, Monday to Sunday, Tashkent time. Every day has its own
- * mode; win it once that day against the bot (same level for everyone), however many games it takes. Rating: more days won is
- * higher; equal days → fewer tries. The hub follows the owner's mock-up (28 Dec): main, weekly rating, prizes, rules.
- *  - the first try of each day is free, more tries cost the mode's tickets: nobody has to pay to take part for the prize;
- *  - bot only: against a friend the win could be a gift;
- *  - a day that is over cannot be won any more. A game begun before midnight counts for the day it began.
- * Beta: kept on this phone only, so there is no table of players yet; main DAMEO needs the server for tries, wins and prizes.
+ * "Haftalik reyting" of the Event games (owner, 29 Dec 2026: points for every Event game; the 7-day challenge is gone).
+ * Monday to Sunday, Tashkent time. A win against the bot: easy 1, medium 2, hard 3 points; against a friend online 3, a draw 1.
+ *  - at most DAY_CAP points a day, so buying more tickets does not buy the first place, and one evening does not decide the week;
+ *  - only one friend win a day counts: two friends could give each other wins.
+ * Beta: kept on this phone only, so there is no table of players yet; main DAMEO needs the server for points and prizes.
  */
 import { useEffect, useState } from 'react';
-import { TICKET_COST, enterWithPass, newPass, spendTickets, type TicketMode } from './eventTickets.ts';
 import { readJSON, writeJSON } from './localStore.ts';
 import { DAY_MS, dayStartUtc, tashkentDay } from './pass/core.ts';
 
-/** Monday … Sunday */
-export const WEEK_PLAN: TicketMode[] = ['seyf', 'quiz', 'kings', 'bomb', 'reverse', 'fog', 'wheel'];
-const KEY = 'dameobeta.eventweek.v1';
+const KEY = 'dameobeta.eventweek.v2';
 /** "Hafta qiroli": last week's first place carries the title beside the name for one week, then it goes to the next winner */
 const TITLE_KEY = 'dameobeta.eventweek.title';
 /** beta: the owner puts the title on by hand to see it everywhere; it stays until taken off */
@@ -22,17 +17,21 @@ const TRY_KEY = 'dameobeta.eventweek.titletry';
 const SHIFT_KEY = 'dameobeta.eventweek.shift';
 export const WEEK_EVENT = 'dameobeta:eventweek';
 
-export interface WeekDay {
-  tries: number;
-  /** tries it took; 0 = not won */
-  won: number;
-}
+export const DAY_CAP = 10;
+export const BOT_POINTS = { easy: 1, medium: 2, hard: 3 } as const;
+export const FRIEND_POINTS = 3;
+export const DRAW_POINTS = 1;
+
 interface State {
   /** Monday, YYYY-MM-DD */
   week: string;
-  days: WeekDay[];
-  /** games opened from the weekly: pass → day, and whether the try was already counted */
-  passes: Record<string, { day: number; in: boolean }>;
+  /** points of each day, Monday first */
+  days: number[];
+  /** the day's friend win was counted */
+  friend: boolean[];
+  wins: number;
+  /** games already counted */
+  ids: Record<string, number>;
 }
 
 /** Monday of the Tashkent week, today's index (0 = Monday), and when today ends */
@@ -56,16 +55,16 @@ export function betaRestart() {
 }
 
 const NO_TITLE = { week: '', times: 0 };
-const fresh = (week: string): State => ({ week, days: WEEK_PLAN.map(() => ({ tries: 0, won: 0 })), passes: {} });
+const fresh = (week: string): State => ({ week, days: Array(7).fill(0), friend: Array(7).fill(false), wins: 0, ids: {} });
 function load(): State {
   const { week } = weekAt(weekNow());
   const s = readJSON<State | null>(KEY, null);
   if (s && s.week === week && s.days?.length === 7) return s;
   const now = fresh(week);
   if (s?.week && s.days?.length === 7) {
-    // a new week. Beta: this phone's table has one player, so one won day is enough for first place
+    // a new week. Beta: this phone's table has one player, so any points are enough for first place
     const next = tashkentDay(dayStartUtc(s.week) + 7 * DAY_MS + 1);
-    if (s.week < week && s.days.some((d) => d.won)) writeJSON(TITLE_KEY, { week: next, times: titleState().times + 1 });
+    if (s.week < week && s.days.some((d) => d > 0)) writeJSON(TITLE_KEY, { week: next, times: titleState().times + 1 });
     writeJSON(KEY, now);
   }
   return now;
@@ -93,57 +92,38 @@ function save(s: State) {
 }
 
 export interface WeekView {
-  day: number;
-  /** end of today, end of the week */
-  endsAt: number;
   weekEndsAt: number;
-  days: WeekDay[];
-  mode: TicketMode;
-  /** price of the next try today; 0 = free */
-  cost: number;
-  done: number;
-  /** tries the won days took; allTries: every try of the week */
-  tries: number;
-  allTries: number;
+  points: number;
+  today: number;
+  wins: number;
 }
 export function weekView(): WeekView {
   const { day, endsAt } = weekAt(weekNow());
-  const { days } = load();
-  const mode = WEEK_PLAN[day];
-  return { day, endsAt, weekEndsAt: endsAt + (6 - day) * DAY_MS, days, mode, cost: days[day].tries === 0 ? 0 : TICKET_COST[mode], done: days.filter((d) => d.won).length, tries: days.reduce((n, d) => n + d.won, 0), allTries: days.reduce((n, d) => n + d.tries, 0) };
+  const s = load();
+  return { weekEndsAt: endsAt + (6 - day) * DAY_MS, points: s.days.reduce((n, d) => n + d, 0), today: s.days[day], wins: s.wins };
 }
 
-/** opens today's game: a pass that belongs to the weekly */
-export function weekGameUrl(): string {
+export interface GameEnd {
+  result: 'win' | 'draw' | 'loss';
+  /** the bot's level, or a friend online */
+  against: keyof typeof BOT_POINTS | 'friend';
+}
+/** a finished Event game, once per id → the points it gave */
+export function weekAward(id: string, g: GameEnd): number {
+  const s = load();
+  if (id in s.ids) return s.ids[id];
   const { day } = weekAt(weekNow());
-  const s = load();
-  const pass = `w${newPass()}`;
-  s.passes = Object.fromEntries([...Object.entries(s.passes).slice(-20), [pass, { day, in: false }]]);
+  let pts = g.result === 'win' ? (g.against === 'friend' ? FRIEND_POINTS : BOT_POINTS[g.against]) : g.result === 'draw' ? DRAW_POINTS : 0;
+  if (g.against === 'friend' && pts) {
+    if (s.friend[day]) pts = 0;
+    else s.friend[day] = true;
+  }
+  pts = Math.min(pts, DAY_CAP - s.days[day]);
+  s.days[day] += pts;
+  if (g.result === 'win') s.wins++;
+  s.ids = Object.fromEntries([...Object.entries(s.ids).slice(-30), [id, pts]]);
   save(s);
-  const mode = WEEK_PLAN[day];
-  return `/event/${mode}?lvl=medium&t=${pass}${mode === 'wheel' ? '&every=3' : ''}`;
-}
-export const isWeekPass = (pass: string | null | undefined) => !!pass && !!load().passes[pass];
-
-/** the game starts: a weekly try is counted once (first of the day free); any other game pays as before */
-export function enterEvent(mode: TicketMode, pass: string): boolean {
-  const s = load();
-  const p = s.passes[pass];
-  if (!p) return enterWithPass(mode, pass);
-  if (p.in) return true;
-  if (s.days[p.day].tries > 0 && !spendTickets(mode)) return false;
-  p.in = true;
-  s.days[p.day].tries++;
-  save(s);
-  return true;
-}
-export function weekWon(pass: string | null | undefined) {
-  if (!pass) return;
-  const s = load();
-  const p = s.passes[pass];
-  if (!p?.in || s.days[p.day].won) return;
-  s.days[p.day].won = s.days[p.day].tries;
-  save(s);
+  return pts;
 }
 
 export function useWeek(): WeekView {

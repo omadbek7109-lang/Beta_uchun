@@ -11232,30 +11232,11 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .eh-new { position: absolute; top: 4px; right: 2px; z-index: 2; padding: 3px 11px; border-radius: 999px; background: linear-gradient(180deg, #ff6275, #d92a45); font-size: 0.74rem; font-weight: 800; }
 .eh-box h2 { position: relative; }
 .eh-text { padding: 20px 18px; }
-.eh-text h2, .ew-table h2, .ew-top h2 { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
+.eh-text h2, .ew-table h2 { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
 .eh-text p, .eh-text ul { margin: 8px 0 0; font-size: 0.93rem; line-height: 1.45; }
 .eh-text ul { padding-left: 1.1em; }
 .eh-text li { margin-top: 5px; }
 .eh-text > img { mix-blend-mode: lighten; display: block; width: 62%; height: auto; margin: 0 auto 10px; }
-.ew-today { padding: 18px 14px 14px; }
-.ew-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 8px; }
-.ew-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 14px 0; padding: 0; list-style: none; text-align: center; }
-.ew-days span { position: relative; display: block; border-radius: 26%; }
-.ew-days img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
-.ew-days small { font-size: 0.78rem; font-weight: 700; color: #c9d8f7; }
-.ew-days i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #2fbf71; color: #fff; font-size: 0.75rem; }
-.ew-days i svg { stroke-width: 4; }
-.ew-days .is-lost img { filter: grayscale(1); opacity: 0.45; }
-.ew-days .is-lost i { background: #7a86a6; }
-.ew-days .is-next img { opacity: 0.6; }
-.ew-days .is-today span { outline: 2px solid #ffd76a; outline-offset: 1px; }
-.ew-days .is-today small { color: #ffd76a; }
-.ew-play { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 14px 8px 18px; text-align: left; }
-.ew-play > span { flex: 1; min-width: 0; line-height: 1.25; }
-.ew-play b { display: block; font-size: 1.1rem; }
-.ew-play small { font-size: 0.8rem; font-weight: 600; }
-.ew-play em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-weight: 900; font-size: 1.05rem; }
-.ew-done { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; min-height: 44px; font-weight: 700; color: #8df0b8; }
 .ew-over { font-weight: 700; font-size: 0.92rem; color: #ffd76a; }
 .ew-table { padding: 18px 14px 14px; }
 .ew-table h2 { padding-left: 8px; }
@@ -11265,9 +11246,6 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ew-row-h { padding-bottom: 2px; font-size: 0.78rem; color: #b9c9ee; }
 .ew-row.is-me { border-radius: 13px; border: 1px solid #c9964a; background: rgba(120, 86, 34, 0.35); }
 .ew-table p { margin: 10px 8px 0; font-size: 0.82rem; line-height: 1.4; color: #c3d2f5; }
-.eh-text .ew-list { padding: 0; list-style: none; font-size: 0.9rem; }
-.ew-list li { display: grid; grid-template-columns: 32px 28px minmax(0, 1fr); align-items: center; gap: 8px; }
-.ew-list img { width: 32px; height: 32px; object-fit: contain; }
 .ew-beta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px; border-radius: 16px; border: 1px dashed rgba(170, 205, 255, 0.4); background: rgba(6, 16, 46, 0.75); }
 .ew-beta small { grid-column: 1 / -1; color: #c9d8f7; line-height: 1.35; }
 .ew-beta button { min-height: 44px; border-radius: 12px; border: 1px solid rgba(190, 210, 255, 0.4); background: rgba(20, 30, 70, 0.8); color: #fff; font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
@@ -11303,3 +11281,6 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .eh-text .ew-fine { font-size: 0.83rem; color: #c3d2f5; }
 .eh-cta svg { flex: none; }
 @media (max-width: 375px) { .ew-banner .ew-clock svg, .ew-banner .eh-cta svg { display: none; } }
+.ew-pts { margin: 12px 0 0; }
+.ew-pts > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(110, 150, 235, 0.3); font-size: 0.95rem; }
+.ew-pts dd { margin: 0; font-weight: 800; color: #ffd774; }

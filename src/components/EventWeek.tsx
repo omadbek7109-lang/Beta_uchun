@@ -1,26 +1,10 @@
 import { useEffect, useState } from 'react';
-import { LuCheck, LuChevronRight, LuClock, LuCrown, LuGift, LuX } from 'react-icons/lu';
+import { LuChevronRight, LuClock, LuCrown, LuGift } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import { useI18n, type TKey } from '../i18n/index.tsx';
-import { navigate } from '../router.tsx';
-import { canPlay, type TicketMode } from '../services/eventTickets.ts';
-import { WEEK_PLAN, betaNextDay, betaRestart, betaTryTitle, titleTry, useWeek, useWeekTitle, weekGameUrl, weekNow, weekView } from '../services/eventWeek.ts';
+import { useI18n } from '../i18n/index.tsx';
+import { BOT_POINTS, DAY_CAP, DRAW_POINTS, FRIEND_POINTS, betaNextDay, betaRestart, betaTryTitle, titleTry, useWeek, useWeekTitle, weekNow } from '../services/eventWeek.ts';
 import { Avatar } from './Avatar.tsx';
-import { TicketIcon } from './EventTickets.tsx';
 import { KingMark, WeekKing } from './WeekKing.tsx';
-
-const TITLE: Record<TicketMode, TKey> = {
-  seyf: 'sf.title', quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', reverse: 'ev.reverseTitle',
-  fog: 'ev.fogTitle', wheel: 'wh.title', mine: 'mn.title', choice: 'ch.title', trivia: 'tv.title',
-};
-
-/** the weekly's next game; false → not enough tickets */
-export function playWeek(): boolean {
-  const v = weekView();
-  if (v.cost && !canPlay(v.mode)) return false;
-  navigate(weekGameUrl());
-  return true;
-}
 
 /** "5 kun 12:44:18" to the end of the week; its own component, so only this redraws every second */
 function WeekClock() {
@@ -45,79 +29,35 @@ function WeekClock() {
   );
 }
 
-/** main tab: the big card with the cup */
-export function WeekBanner({ onOpen }: { onOpen: () => void }) {
-  const { t } = useI18n();
-  const w = useWeek();
-  return (
-    <section className="eh-box ew-banner" aria-label={t('ew.title')}>
-      <img src="event/h/cups-three.webp" alt="" />
-      <div>
-        <span className="ew-live">{t('weekly.live')}</span>
-        <h2 className="eh-gold">{t('ew.title')}</h2>
-        <p>{w.days[w.day].won ? t('ew.todayDone', { n: w.done }) : t('ew.todayIs', { m: t(TITLE[w.mode]) })}</p>
-        <WeekClock />
-        <button type="button" className="ev-play eh-cta" onClick={onOpen}>
-          {t('ew.see')} <LuChevronRight />
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** "Haftalik reyting" tab: seven days, today's game, my place */
-export function WeekTab({ onOut }: { onOut: () => void }) {
+/** "Haftalik reyting" tab: the card with the cups, then the table */
+export function WeekTab({ onPlay }: { onPlay: () => void }) {
   const { t } = useI18n();
   const { me } = useAuth();
   const w = useWeek();
-  const today = w.days[w.day];
-  const mins = Math.max(0, Math.floor((w.endsAt - weekNow()) / 60_000));
-  const left = mins >= 60 ? t('ew.left', { h: Math.floor(mins / 60) }) : t('ew.leftM', { m: mins });
-  const state = (i: number) => (w.days[i].won ? 'won' : i < w.day ? 'lost' : i === w.day ? 'today' : 'next');
-  const dayName = (i: number) => t(`ew.d${i}` as TKey);
-
+  const name = me?.username ?? t('common.you');
   return (
     <>
-      <section className="eh-box ew-today">
-        <div className="ew-top">
-          <h2 className="eh-gold">{t('ew.days')}</h2>
+      <section className="eh-box ew-banner" aria-label={t('ew.title')}>
+        <img src="event/h/cups-three.webp" alt="" />
+        <div>
+          <span className="ew-live">{t('weekly.live')}</span>
+          <h2 className="eh-gold">{t('ew.title')}</h2>
+          <p>{t('ew.todayPts', { n: w.today, max: DAY_CAP })}</p>
           <WeekClock />
-        </div>
-        <ol className="ew-days">
-          {WEEK_PLAN.map((m, i) => (
-            <li key={m} className={`is-${state(i)}`} aria-label={`${dayName(i)}: ${t(TITLE[m])}, ${t(`ew.${state(i)}` as TKey)}`}>
-              <span>
-                <img src={`event/m-${m}.webp`} alt="" />
-                {w.days[i].won ? <i><LuCheck /></i> : i < w.day ? <i><LuX /></i> : null}
-              </span>
-              <small>{dayName(i)}</small>
-            </li>
-          ))}
-        </ol>
-        {today.won ? (
-          <p className="ew-done">
-            <LuCheck /> {w.done === 7 ? t('ew.all', { n: w.tries }) : w.day < 6 ? t('ew.tomorrow', { m: t(TITLE[WEEK_PLAN[w.day + 1]]) }) : t('ew.weekEnd', { n: w.done })}
-          </p>
-        ) : (
-          <button type="button" className="ev-play ew-play" onClick={() => !playWeek() && onOut()}>
-            <span>
-              <b>{t(TITLE[w.mode])}</b>
-              <small>{today.tries ? t('ew.tries', { n: today.tries }) : t('ew.winOnce')} · {left}</small>
-            </span>
-            {w.cost ? <em><TicketIcon size={24} /> {w.cost}</em> : <em>{t('ew.free')}</em>}
-            <LuChevronRight />
+          <button type="button" className="ev-play eh-cta" onClick={onPlay}>
+            {t('ew.getPts')} <LuChevronRight />
           </button>
-        )}
+        </div>
       </section>
 
       <section className="eh-box ew-table">
         <h2 className="eh-gold">{t('ew.top')}</h2>
-        <div className="ew-row ew-row-h"><span /><span>{t('ew.player')}</span><span>{t('ew.dayCol')}</span><span>{t('ew.tryCol')}</span></div>
+        <div className="ew-row ew-row-h"><span /><span>{t('ew.player')}</span><span>{t('ew.winCol')}</span><span>{t('ew.ptsCol')}</span></div>
         <div className="ew-row is-me">
-          <Avatar name={me?.username ?? t('common.you')} seed={me?.avatar} size={34} userId={me?.id} />
-          <span className="ew-who"><b>{me?.username ?? t('common.you')}</b><WeekKing userId={me?.id} /></span>
-          <b>{w.done}/7</b>
-          <b>{w.allTries}</b>
+          <Avatar name={name} seed={me?.avatar} size={34} userId={me?.id} />
+          <span className="ew-who"><b>{name}</b><WeekKing userId={me?.id} /></span>
+          <b>{w.wins}</b>
+          <b>{w.points}</b>
         </div>
         <p>{t('ew.onlyMe')}</p>
       </section>
@@ -129,6 +69,14 @@ export function WeekTab({ onOut }: { onOut: () => void }) {
       </div>
     </>
   );
+}
+
+/** after a game: the points it gave */
+export function WeekGain({ points }: { points: number | null }) {
+  const { t } = useI18n();
+  const w = useWeek();
+  if (points === null) return null;
+  return <span className="ew-over">{points ? t('ew.gain', { n: points, all: w.points }) : w.today >= DAY_CAP ? t('ew.full', { max: DAY_CAP }) : t('ew.noGain', { all: w.points })}</span>;
 }
 
 export function PrizeTab() {
@@ -172,19 +120,17 @@ export function RulesTab({ tickets }: { tickets: number }) {
       <section className="eh-box eh-text">
         <h2 className="eh-gold">{t('ew.title')}</h2>
         <p>{t('ew.intro')}</p>
+        <dl className="ew-pts">
+          <div><dt>{t('ew.pBot', { l: t('ev.lvlEasy') })}</dt><dd>+{BOT_POINTS.easy}</dd></div>
+          <div><dt>{t('ew.pBot', { l: t('ev.lvlMed') })}</dt><dd>+{BOT_POINTS.medium}</dd></div>
+          <div><dt>{t('ew.pBot', { l: t('ev.lvlHard') })}</dt><dd>+{BOT_POINTS.hard}</dd></div>
+          <div><dt>{t('ew.pFriend')}</dt><dd>+{FRIEND_POINTS}</dd></div>
+          <div><dt>{t('ew.pDraw')}</dt><dd>+{DRAW_POINTS}</dd></div>
+        </dl>
         <ul>
-          {([1, 2, 3, 4] as const).map((n) => (
-            <li key={n}>{t(`ew.r${n}` as TKey)}</li>
-          ))}
-        </ul>
-        <ul className="ew-list">
-          {WEEK_PLAN.map((m, i) => (
-            <li key={m}>
-              <img src={`event/m-${m}.webp`} alt="" />
-              <b>{t(`ew.d${i}` as TKey)}</b>
-              <span>{t(TITLE[m])}</span>
-            </li>
-          ))}
+          <li>{t('ew.r1', { max: DAY_CAP })}</li>
+          <li>{t('ew.r2')}</li>
+          <li>{t('ew.r3')}</li>
         </ul>
       </section>
       <section className="eh-box eh-text">
