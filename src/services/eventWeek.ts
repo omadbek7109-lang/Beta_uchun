@@ -3,7 +3,7 @@
  * mode; win it once that day against the bot (same level for everyone), however many games it takes. Rating: more days won is
  * higher; equal days → fewer tries. The hub follows the owner's mock-up (28 Dec): main, weekly rating, prizes, rules.
  *  - the first try of each day is free, more tries cost the mode's tickets: nobody has to pay to take part for the prize;
- *  - bot only: against a friend the win could be a gift; Seyf is played without Lupa and 2x yurish (no bought help);
+ *  - bot only: against a friend the win could be a gift;
  *  - a day that is over cannot be won any more. A game begun before midnight counts for the day it began.
  * Beta: kept on this phone only, so there is no table of players yet; main DAMEO needs the server for tries, wins and prizes.
  */

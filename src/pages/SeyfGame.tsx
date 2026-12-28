@@ -11,20 +11,11 @@ import type { OnlineCtx } from '../services/eventRoom.ts';
 import { playWeek } from '../components/EventWeek.tsx';
 import { TICKET_COST, canPlay, newPass, useTickets } from '../services/eventTickets.ts';
 import { enterEvent, isWeekPass, useWeek, weekWon } from '../services/eventWeek.ts';
-import { readJSON, readString, writeJSON, writeString } from '../services/localStore.ts';
-import { LUPA_PRICE, SeyfMatch, type Guess, type SeyfLevel, type SeyfSound } from '../services/seyf.ts';
+import { readString, writeString } from '../services/localStore.ts';
+import { POWER_PRICE, SeyfMatch, type Guess, type SeyfLevel, type SeyfSound } from '../services/seyf.ts';
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
 import { haptic } from '../services/telegram.ts';
 
-/** on this phone: games finished against the bot, the free Lupa, "2x yurish" explained once */
-const KEY = 'dameobeta.seyf.v1';
-interface Mem {
-  games: number;
-  lupaUsed: boolean;
-  x2Seen: boolean;
-}
-const mem = () => readJSON<Mem>(KEY, { games: 0, lupaUsed: false, x2Seen: false });
-const remember = (m: Partial<Mem>) => writeJSON(KEY, { ...mem(), ...m });
 const MUSIC_KEY = 'dameo.event.music';
 
 const sound = (s: SeyfSound) => {
@@ -48,7 +39,7 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
   const lvlQ = route.query.get('lvl') ?? '';
   const level = (['easy', 'medium', 'hard'].includes(lvlQ) ? lvlQ : 'medium') as SeyfLevel;
   const pass = online ? `room:${online.code}:${online.me}` : route.query.get('t');
-  /** opened from "Event haftaligi": no Lupa and 2x yurish, so nobody buys help for the prize */
+  /** opened from "Event haftaligi" */
   const isWeek = !online && isWeekPass(pass);
   const week = useWeek();
   const [round, setRound] = useState<{ pass: string | null }>({ pass });
@@ -74,17 +65,13 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
       // both phones know the seed: the same player starts on both
       first: online ? (((Number(online.seed) || 0) % 2 === 0) === (online.me === 'w') ? 'me' : 'op') : start,
       level,
-      // the first game against the bot is without Lupa and 2x yurish: fewer things to learn at once
-      powers: !!online || (mem().games > 0 && !isWeekPass(round.pass)),
       pay: () => enterEvent('seyf', round.pass!),
-      payLupa: () => {
-        if (!mem().lupaUsed) remember({ lupaUsed: true });
-        else
-          try {
-            demoWalletApply(-LUPA_PRICE, 'purchase', 'event', 'seyf', 'lupa', `seyf:${round.pass}`);
-          } catch {
-            /* the balance was checked before asking */
-          }
+      payPower: (k) => {
+        try {
+          demoWalletApply(-POWER_PRICE, 'purchase', 'event', 'seyf', k, `seyf:${k}:${round.pass}`);
+        } catch {
+          /* the balance was checked before asking */
+        }
       },
       change: redraw,
       sound,
@@ -130,7 +117,6 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
   useEffect(() => {
     if (over && m && !online && counted.current !== m) {
       counted.current = m;
-      remember({ games: mem().games + 1 });
       if (m.s.result === 'me') weekWon(round.pass);
     }
   }, [over, m, online, round]);
@@ -170,21 +156,16 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
   if (!m) return null;
   const { s } = m;
   const canType = (phase === 'set' || myTurn) && !m.unpaid;
-  const free = !mem().lupaUsed;
   const coins = demoBalance();
-  const poor = !free && coins < LUPA_PRICE;
+  const poor = coins < POWER_PRICE;
   const secs = m.deadline ? Math.max(0, Math.ceil((m.deadline - Date.now()) / 1000)) : null;
   const hint = myTurn ? s.lupa.me : null;
   const lost = m.unpaid || noTickets;
 
   const onLupa = () => (m.lupaUseful() ? setAsk('lupa') : m.sayLupaUseless());
-  const onX2 = () => (mem().x2Seen ? m.useX2() : setAsk('x2'));
   const yes = () => {
     if (ask === 'lupa') m.useLupa();
-    else {
-      remember({ x2Seen: true });
-      m.useX2();
-    }
+    else m.useX2();
     setAsk(null);
   };
   const line = m.msg.p ? t(m.msg.k as TKey, { ...m.msg.p }) : t(m.msg.k as TKey, { a: oppName });
@@ -286,24 +267,23 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
                   {t('mn.random')}
                 </button>
               ) : (
-                m.powers && (
                   <>
                     <button type="button" className="sf-key sf-txt" disabled={!m.canLupa()} onClick={onLupa}>
                       <img src="event/seyf/lupa.webp" alt="" />
                       {t('sf.lupa')}
-                      <i>{free ? t('sf.free') : LUPA_PRICE}</i>
+                      <i>{POWER_PRICE}</i>
                     </button>
-                    <button type="button" className="sf-key sf-txt" disabled={!m.canX2()} onClick={onX2} aria-label={t('sf.x2Name')}>
+                    <button type="button" className="sf-key sf-txt" disabled={!m.canX2()} onClick={() => setAsk('x2')} aria-label={t('sf.x2Name')}>
                       <span className="sf-x2">2x</span>
                       {t('sf.x2')}
+                      <i>{POWER_PRICE}</i>
                     </button>
                   </>
-                )
               )}
-              <button type="button" className={`sf-key ${phase === 'play' && !m.powers ? 'sf-w2' : ''}`} disabled={!canType || !m.input} onClick={() => m.erase()} aria-label={t('sf.erase')}>
+              <button type="button" className="sf-key" disabled={!canType || !m.input} onClick={() => m.erase()} aria-label={t('sf.erase')}>
                 <LuDelete />
               </button>
-              <button type="button" className={`sf-key sf-go ${phase === 'play' && !m.powers ? 'sf-w3' : 'sf-w2'}`} disabled={!canType || m.input.length < 4} onClick={() => m.ok()}>
+              <button type="button" className="sf-key sf-go sf-w2" disabled={!canType || m.input.length < 4} onClick={() => m.ok()}>
                 {t(phase === 'play' ? 'sf.check' : 'sf.lock')}
               </button>
             </div>
@@ -315,14 +295,15 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
         <div className="sf-ask" onClick={() => setAsk(null)}>
           <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <img src={`event/seyf/${ask === 'lupa' ? 'lupa' : 'qulf'}.webp`} alt="" />
-            <h2>{ask === 'x2' ? t('sf.x2Ask') : poor ? t('sf.poor') : free ? t('sf.lupaFree') : t('sf.lupaAsk', { n: LUPA_PRICE })}</h2>
-            <p>{ask === 'x2' ? t('sf.x2Info') : t('sf.balance', { n: coins })}</p>
+            <h2>{poor ? t('sf.poor') : t(ask === 'x2' ? 'sf.x2Ask' : 'sf.lupaAsk', { n: POWER_PRICE })}</h2>
+            {ask === 'x2' && !poor && <p>{t('sf.x2Info')}</p>}
+            <p>{t('sf.balance', { n: coins })}</p>
             <div>
               <button type="button" className="sf-key" onClick={() => setAsk(null)}>
                 {t('sf.no')}
               </button>
-              <button type="button" className="sf-key sf-go" disabled={ask === 'lupa' && poor} onClick={yes}>
-                {ask === 'x2' ? t('sf.use') : free ? t('sf.open') : `${LUPA_PRICE} Coin`}
+              <button type="button" className="sf-key sf-go" disabled={poor} onClick={yes}>
+                {`${POWER_PRICE} Coin`}
               </button>
             </div>
           </div>

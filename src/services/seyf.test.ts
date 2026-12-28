@@ -86,7 +86,7 @@ describe('Seyf online', () => {
     let coins = [0, 0];
     const M = rooms.map(
       (room, i) =>
-        new SeyfMatch({ room, first: i === 0 ? 'me' : 'op', powers: true, speed: 60, pay: () => (paid[i]++, true), payLupa: () => coins[i]++, change: () => {}, sound: () => {} }),
+        new SeyfMatch({ room, first: i === 0 ? 'me' : 'op', speed: 60, pay: () => (paid[i]++, true), payPower: () => coins[i]++, change: () => {}, sound: () => {} }),
     );
     if (lie) {
       // phone 1 always answers "nothing is right"
@@ -129,7 +129,7 @@ describe('Seyf online', () => {
       expect([a.opCode, b.opCode]).toEqual(['7747', '1111']);
       expect([a.cheat, b.cheat]).toEqual([false, false]);
       expect(paid).toEqual([1, 1]);
-      expect(coins[0]).toBe(0);
+      expect(coins[0]).toBe(a.s.x2.me ? 1 : 0);
       expect(coins[1]).toBe(b.s.lupa.me ? 1 : 0);
     }
   });
@@ -141,7 +141,7 @@ describe('Seyf online', () => {
   });
   test('the opponent leaves → win', () => {
     const [r] = pair(0);
-    const m = new SeyfMatch({ room: r, first: 'me', powers: true, pay: () => true, payLupa: () => {}, change: () => {}, sound: () => {} });
+    const m = new SeyfMatch({ room: r, first: 'me', pay: () => true, payPower: () => {}, change: () => {}, sound: () => {} });
     m.left();
     expect([m.phase, m.s.result, m.gone]).toEqual(['over', 'me', true]);
     m.destroy();

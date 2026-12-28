@@ -2,8 +2,8 @@
  * "Seyf" — owner, 28 Dec 2026: the first Event game that is not checkers. Both players lock a 4-digit code (any digits,
  * repeats allowed) and take turns guessing the other's; after each guess only two numbers are shown: digits in place, and
  * digits that are in the code but elsewhere. First to open the safe wins; if the player who started opens it, the other one
- * gets one last try (both open → draw). Once per game each: Lupa (one digit, 100 DAMEO Coins, the very first is free) and
- * "2x yurish" (the opponent misses his next turn, free).
+ * gets one last try (both open → draw). Once per game each, 100 DAMEO Coins each: Lupa (one digit) and
+ * "2x yurish" (the opponent misses his next turn).
  *
  * This file has the rules and the match itself (no React). Online there is no server: a code never leaves its owner's phone,
  * his phone answers the guesses. The codes are fixed by a hash at the start and shown at the end, so a wrong answer is found out.
@@ -18,7 +18,8 @@ export interface Guess {
 export const TURN_MS = 30_000;
 export const SETUP_MS = 60_000;
 export const HOLD_MS = 1_700;
-export const LUPA_PRICE = 100;
+/** Lupa and 2x yurish: once per game each, in every game, 100 DAMEO Coins each (owner, 28 Dec) */
+export const POWER_PRICE = 100;
 export const isCode = (v: unknown): v is string => typeof v === 'string' && /^\d{4}$/.test(v);
 export const other = (s: Side): Side => (s === 'me' ? 'op' : 'me');
 
@@ -190,12 +191,10 @@ export interface MatchOpts {
   room?: RoomLike;
   first: Side;
   level?: SeyfLevel;
-  /** Lupa and 2x yurish are in this game */
-  powers: boolean;
   /** both codes are locked: takes the tickets; false → the game does not start */
   pay(): boolean;
-  /** Lupa opened a digit for me: takes the coins */
-  payLupa(): void;
+  /** Lupa opened a digit for me / 2x yurish used: takes the coins */
+  payPower(k: 'lupa' | 'x2'): void;
   change(): void;
   sound(s: SeyfSound): void;
   /** tests run faster */
@@ -243,9 +242,6 @@ export class SeyfMatch {
   }
   get online() {
     return !!this.o.room;
-  }
-  get powers() {
-    return this.o.powers;
   }
   get myTurn() {
     return this.phase === 'play' && this.s.turn === 'me' && !this.hold && !this.pending;
@@ -305,10 +301,12 @@ export class SeyfMatch {
     } else this.answered(score(this.pending, this.opCode));
   }
   canX2() {
-    return this.o.powers && this.myTurn && canX2(this.s, 'me');
+    // while Lupa is on its way its coins are not taken yet: wait, so one balance is never spent twice
+    return this.myTurn && canX2(this.s, 'me') && !(this.lupaAsked && !this.s.lupa.me);
   }
   useX2() {
     if (!this.canX2()) return;
+    this.o.payPower('x2');
     this.s = afterX2(this.s);
     this.link?.send({ t: 'x' });
     this.msg = { k: 'sf.x2Me' };
@@ -316,7 +314,7 @@ export class SeyfMatch {
     this.o.change();
   }
   canLupa() {
-    return this.o.powers && this.myTurn && !this.s.lupa.me && !this.lupaAsked;
+    return this.myTurn && !this.s.lupa.me && !this.lupaAsked;
   }
   lupaUseful() {
     return unknownPlaces(this.s.log.me).length > 0;
@@ -336,7 +334,7 @@ export class SeyfMatch {
   }
   private gotDigit(i: number, d: string) {
     if (this.phase !== 'play' || this.s.lupa.me) return;
-    this.o.payLupa(); // paid only when the digit is really here
+    this.o.payPower('lupa'); // paid only when the digit is really here
     this.s = { ...this.s, lupa: { ...this.s.lupa, me: { i, d } } };
     if (this.myTurn) this.input = '';
     this.msg = { k: 'sf.lupaMe', p: { n: i + 1, d } };
@@ -527,7 +525,7 @@ export class SeyfMatch {
   private bot() {
     const lvl = this.o.level ?? 'medium';
     const G = this.s.log.op;
-    const powers = this.o.powers && lvl !== 'easy';
+    const powers = lvl !== 'easy';
     if (powers && !this.s.lupa.op && G.length >= (lvl === 'hard' ? 3 : 5)) {
       const i = Math.floor(Math.random() * 4);
       this.s = { ...this.s, lupa: { ...this.s.lupa, op: { i, d: this.myCode[i] } } };
