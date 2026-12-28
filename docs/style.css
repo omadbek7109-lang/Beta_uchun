@@ -11293,7 +11293,6 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 @keyframes wkShine { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 30% { opacity: 1; } 100% { opacity: 0; clip-path: inset(0 0 0 60%); } }
 @media (prefers-reduced-motion: reduce) { .wk-gold::after { animation: none; } }
 .wk-gold small, .wk-gold .ev-bar-name small, .wk-gold .lb-card-sub { color: #4a2b00; font-weight: 700; }
-.wk-gold .wk-king { border-color: #2f1a00; background: #3a2100; color: #ffe19a; box-shadow: none; }
 .wk-gold.ev-bar { padding: 8px 16px 8px 11px; }
 .wk-gold.ev-bar.is-active { border-color: transparent; box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74, 222, 128, 0.6); }
 .wk-gold .ev-bar-dot { background: #0f7a3a; box-shadow: 0 0 0 3px #eafff1; }
@@ -11332,3 +11331,8 @@ html.theme-winter .wlb-page .lb-card.wk-gold { border-color: transparent !import
 .player-bar.wk-gold .player-info > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player-bar.wk-gold { gap: 9px; }
 .player-bar.wk-gold .clock { padding: 4px 9px; }
+
+/* "Hafta qiroli" itself: a raised red enamel badge with a gold rim, so it is not mistaken for the gold Pass titles */
+.wk-king, .wk-gold .wk-king { border: 1.5px solid #ffd97a; background: radial-gradient(120% 90% at 50% 0, rgba(255, 255, 255, 0.5), transparent 55%), linear-gradient(180deg, #ff5a4d, #d81f2c 48%, #a30d1b); color: #fff6dc; text-shadow: 0 1px 1px #5c0008; box-shadow: inset 0 -2px 2px rgba(80, 0, 8, 0.55), 0 2px 0 #6d0710, 0 4px 7px rgba(0, 0, 0, 0.45); }
+.wk-king svg { color: #ffe08a; filter: drop-shadow(0 1px 0 #5c0008); }
+.wk-king:not(.is-small) { padding: 3px 10px; }
