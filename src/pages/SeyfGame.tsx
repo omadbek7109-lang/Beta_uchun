@@ -8,7 +8,9 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { DEMO_WALLET_EVENT, demoBalance, demoWalletApply } from '../services/demoWallet.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
-import { TICKET_COST, canPlay, enterWithPass, newPass, useTickets } from '../services/eventTickets.ts';
+import { playWeek } from '../components/EventWeek.tsx';
+import { TICKET_COST, canPlay, newPass, useTickets } from '../services/eventTickets.ts';
+import { enterEvent, isWeekPass, useWeek, weekWon } from '../services/eventWeek.ts';
 import { readJSON, readString, writeJSON, writeString } from '../services/localStore.ts';
 import { LUPA_PRICE, SeyfMatch, type Guess, type SeyfLevel, type SeyfSound } from '../services/seyf.ts';
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
@@ -46,6 +48,9 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
   const lvlQ = route.query.get('lvl') ?? '';
   const level = (['easy', 'medium', 'hard'].includes(lvlQ) ? lvlQ : 'medium') as SeyfLevel;
   const pass = online ? `room:${online.code}:${online.me}` : route.query.get('t');
+  /** opened from "Event haftaligi": no Lupa and 2x yurish, so nobody buys help for the prize */
+  const isWeek = !online && isWeekPass(pass);
+  const week = useWeek();
   const [round, setRound] = useState<{ pass: string | null }>({ pass });
   const [, setTick] = useState(0);
   const redraw = useCallback(() => setTick((x) => x + 1), []);
@@ -70,8 +75,8 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
       first: online ? (((Number(online.seed) || 0) % 2 === 0) === (online.me === 'w') ? 'me' : 'op') : start,
       level,
       // the first game against the bot is without Lupa and 2x yurish: fewer things to learn at once
-      powers: !!online || mem().games > 0,
-      pay: () => enterWithPass('seyf', round.pass!),
+      powers: !!online || (mem().games > 0 && !isWeekPass(round.pass)),
+      pay: () => enterEvent('seyf', round.pass!),
       payLupa: () => {
         if (!mem().lupaUsed) remember({ lupaUsed: true });
         else
@@ -126,8 +131,9 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
     if (over && m && !online && counted.current !== m) {
       counted.current = m;
       remember({ games: mem().games + 1 });
+      if (m.s.result === 'me') weekWon(round.pass);
     }
-  }, [over, m, online]);
+  }, [over, m, online, round]);
   const myTurn = !!m?.myTurn;
   useEffect(() => {
     if (!myTurn) setAsk(null); // the time ran out while the question was open
@@ -151,6 +157,11 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
     navigate('/event');
   };
   const again = () => {
+    if (isWeek) {
+      if (m?.s.result === 'me') navigate('/event?tab=week');
+      else if (!playWeek()) setNoTickets(true);
+      return;
+    }
     if (!canPlay('seyf')) setNoTickets(true);
     else setRound({ pass: newPass() });
   };
@@ -236,8 +247,9 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
             <h2>{t(s.result === 'draw' ? 'ev.draw' : s.result === 'me' ? 'ev.win' : online ? 'ev.lossOpp' : 'ev.loss')}</h2>
             <p>{why}</p>
             {m.opCode && <p>{t('sf.codeWas', { a: oppName })} <b>{m.opCode}</b></p>}
+            {isWeek && <p className="ew-over">{t(s.result === 'me' ? 'ew.overWon' : 'ew.overLost', { n: week.done })}</p>}
             <button type="button" className="sf-key sf-go" onClick={online ? () => navigate(`/event/room?mode=seyf&r=${newPass()}`) : again}>
-              <LuRotateCcw /> {t(online ? 'rm.newRoom' : 'ev.again')} · <TicketIcon size={22} /> {TICKET_COST.seyf}
+              {isWeek && s.result === 'me' ? t('ew.toWeek') : <><LuRotateCcw /> {t(online ? 'rm.newRoom' : 'ev.again')} · <TicketIcon size={22} /> {TICKET_COST.seyf}</>}
             </button>
             <button type="button" className="sf-key" onClick={() => navigate('/event')}>
               {t('ev.toEvents')}

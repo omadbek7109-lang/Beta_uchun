@@ -13,6 +13,8 @@ import { playSound, quizSound, startEventMusic, stopEventMusic } from '../servic
 import { haptic } from '../services/telegram.ts';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { TICKET_COST, enterWithPass, newPass, spendTickets, useTickets } from '../services/eventTickets.ts';
+import { enterEvent, isWeekPass, useWeek, weekWon } from '../services/eventWeek.ts';
+import { playWeek } from '../components/EventWeek.tsx';
 import type { OnlineCtx } from '../services/eventRoom.ts';
 import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { EvIcon } from '../components/EvIcon.tsx';
@@ -1029,6 +1031,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [noTickets, setNoTickets] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const pass = route.query.get('t');
+  /** opened from "Event haftaligi" */
+  const isWeek = !online && isWeekPass(pass);
+  const week = useWeek();
   useEffect(() => {
     if (online) {
       if (!enterWithPass(mode, `room:${online.code}:${online.me}`)) setNoTickets(true);
@@ -1038,7 +1043,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       navigate('/event'); // games start only from the Event hub (that is where the ticket is shown)
       return;
     }
-    if (!enterWithPass(mode, pass)) setNoTickets(true);
+    if (!enterEvent(mode, pass)) setNoTickets(true);
   }, [mode, pass, online]);
   const restart = () => {
     if (!spendTickets(mode)) {
@@ -1053,6 +1058,10 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const res = game.result;
   const forfeit = gone && res.status === 'playing'; // the opponent left
   const won = forfeit || (res.status === 'won' && res.winner === HUMAN);
+  const weekDone = over && won;
+  useEffect(() => {
+    if (isWeek && over && won) weekWon(pass);
+  }, [isWeek, over, won, pass]);
   const lim = LIMITS[mode] ?? 0;
   const plyLeft = Math.max(0, lim - game.history.length);
   const TITLES: Record<EventMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', reverse: 'ev.reverseTitle', trivia: 'tv.title', choice: 'ch.title', wheel: 'wh.title', mine: 'mn.title' };
@@ -1183,7 +1192,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
           open={shopOpen}
           onClose={() => {
             setShopOpen(false);
-            if (spendTickets(mode)) {
+            if (over && isWeek) setNoTickets(false); // back to the result, "again" from there
+            else if (isWeek ? enterEvent(mode, pass!) : spendTickets(mode)) {
               setNoTickets(false);
               reset();
             }
@@ -1207,10 +1217,15 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
               </span>
             )}
             {(mode === 'kings' || mode === 'reverse' || mode === 'bomb' || wheel) && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
+            {isWeek && <span className="ew-over">{t(won ? 'ew.overWon' : 'ew.overLost', { n: week.done })}</span>}
             <div className="ev-over-btns">
               {online ? (
                 <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}${wheel ? `&every=${every}` : ''}&r=${newPass()}`)}>
                   <LuRotateCcw /> {t('rm.newRoom')}
+                </button>
+              ) : isWeek ? (
+                <button type="button" className="btn btn-primary" onClick={() => (weekDone ? navigate('/event?tab=week') : !playWeek() && setNoTickets(true))}>
+                  {weekDone ? t('ew.toWeek') : <><LuRotateCcw /> {t('ev.again')} · <TicketIcon size={22} /> {TICKET_COST[mode]}</>}
                 </button>
               ) : (
                 <button type="button" className="btn btn-primary" onClick={restart}>

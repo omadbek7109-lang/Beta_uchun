@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { LuChevronRight, LuLock, LuPuzzle, LuUsers, LuX, LuZap } from 'react-icons/lu';
+import { LuCalendarHeart, LuChevronRight, LuGift, LuInfo, LuLock, LuPuzzle, LuTrophy, LuUsers, LuX, LuZap } from 'react-icons/lu';
 import type { Difficulty } from '../bot/ai.ts';
-import { OutOfTickets, Overlay, TicketIcon, TicketPill, TicketShop } from '../components/EventTickets.tsx';
+import { OutOfTickets, Overlay, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { TICKET_COST, canPlay, newPass, useTickets, type TicketMode } from '../services/eventTickets.ts';
+import { PrizeTab, RulesTab, WeekBanner, WeekTab } from '../components/EventWeek.tsx';
 import { EvIcon } from '../components/EvIcon.tsx';
 import { FATES, SPIN_CHOICES } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
@@ -32,13 +33,21 @@ const MODES: Array<{ id: ModeId; title: TKey; desc: TKey; isNew?: boolean }> = [
   { id: 'trivia', title: 'tv.title', desc: 'tv.desc', isNew: true },
 ];
 
+type Tab = 'main' | 'week' | 'prizes' | 'rules';
+const TABS: Array<{ id: Tab; key: TKey; ico: JSX.Element }> = [
+  { id: 'main', key: 'eh.main', ico: <LuCalendarHeart /> },
+  { id: 'week', key: 'ew.title', ico: <LuTrophy /> },
+  { id: 'prizes', key: 'eh.prizes', ico: <LuGift /> },
+  { id: 'rules', key: 'eh.rules', ico: <LuInfo /> },
+];
+
 /** /event — the Event hub; /event/<mode> — the games */
 export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
   if (sub === 'room') return <EventRoom key={route.query.toString()} />; // "Yangi xona" (another r=) must open a new room
-  if (sub === 'seyf') return <SeyfGame />;
-  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse' || sub === 'choice' || sub === 'wheel' || sub === 'mine') return <EventGame mode={sub} />;
+  if (sub === 'seyf') return <SeyfGame key={route.query.get('t')} />;
+  if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse' || sub === 'choice' || sub === 'wheel' || sub === 'mine') return <EventGame key={route.query.get('t')} mode={sub} />;
   // 'trivia' is online only (two phones) — it starts from a room
   return <EventHub />;
 }
@@ -46,6 +55,10 @@ export function Events() {
 function EventHub() {
   const { t } = useI18n();
   const tickets = useTickets();
+  const route = useRoute();
+  const tabQ = route.query.get('tab') ?? '';
+  const tab: Tab = TABS.some((x) => x.id === tabQ) ? (tabQ as Tab) : 'main';
+  const setTab = (id: Tab) => navigate(id === 'main' ? '/event' : `/event?tab=${id}`);
   const [lvl, setLvl] = useState<Difficulty>('medium');
   const [every, setEvery] = useState<number>(3);
   const [open, setOpen] = useState<ModeId | null>(null);
@@ -58,13 +71,6 @@ function EventHub() {
   ];
   const mode = MODES.find((m) => m.id === open) ?? null;
 
-  const priceTag = (id: ModeId) => (
-    <span className="ev-cost">
-      <TicketIcon size={26} /> <b>{TICKET_COST[id]}</b>
-      {id === 'trivia' && <small className="ev-cost-on">👥</small>}
-    </span>
-  );
-
   const play = (id: ModeId) => {
     if (!canPlay(id)) {
       setOpen(null);
@@ -76,30 +82,39 @@ function EventHub() {
 
   return (
     <div className="page ev-hub ev-hub2">
-      <section className="ev2-hero">
-        <div className="ev2-hero-top">
-          <span className="ev-kicker">❄️ {t('ev.kicker')}</span>
-          <TicketPill onClick={() => setShop(true)} />
-        </div>
-        <img className="ev2-hero-img" src="event/hero.webp" alt={t('ev.title')} />
-        <p className="ev2-hero-sub">{t('ev.heroSub2')}</p>
+      <section className="eh-hero">
+        <img src="event/h/logo.webp" alt={t('ev.title')} />
+        <p>{t('ev.heroSub2')}</p>
       </section>
 
-      <div className="ev-lvl" role="radiogroup" aria-label={t('ev.lvl')}>
-        <span>{t('ev.lvl')}:</span>
-        {LEVELS.map((l) => (
-          <button key={l.id} type="button" role="radio" aria-checked={lvl === l.id} className={lvl === l.id ? 'is-on' : ''} onClick={() => setLvl(l.id)}>
-            {t(l.key)}
+      <div className="eh-box eh-tabs" role="tablist" aria-label={t('ev.title')}>
+        {TABS.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className={tab === x.id ? 'is-on' : ''} onClick={() => setTab(x.id)}>
+            {x.ico}
+            <span>{t(x.key)}</span>
           </button>
         ))}
       </div>
 
-      <div className="ev2-grid">
+      {tab === 'week' && <WeekTab onOut={() => setOut(true)} />}
+      {tab === 'prizes' && <PrizeTab />}
+      {tab === 'rules' && <RulesTab tickets={tickets} />}
+      {tab === 'main' && (
+        <>
+      <WeekBanner onOpen={() => setTab('week')} />
+
+      <h3 className="eh-h"><span className="eh-gold">{t('eh.modes')}</span></h3>
+      <div className="eh-grid">
         {MODES.map((m) => (
-          <button key={m.id} type="button" className="ev2-tile" onClick={() => setOpen(m.id)} aria-label={t(m.title)}>
-            {m.isNew && <span className="ev-card-new">{t('ev.new')}</span>}
-            <img src={`event/m-${m.id}.webp`} alt="" aria-hidden="true" />
-            {priceTag(m.id)}
+          <button key={m.id} type="button" className="eh-box eh-tile" onClick={() => setOpen(m.id)} aria-label={t(m.title)}>
+            {m.isNew && <span className="eh-new">{t('ev.new')}</span>}
+            <img src={`event/h/a-${m.id}.webp`} alt="" />
+            <b className="eh-gold">{t(m.title)}</b>
+            <small>{t(`eh.${m.id}` as TKey)}</small>
+            <span className="eh-price">
+              <TicketIcon size={26} /> {TICKET_COST[m.id]}
+              <i><LuChevronRight /></i>
+            </span>
           </button>
         ))}
       </div>
@@ -109,7 +124,7 @@ function EventHub() {
         <span>{t('tk.buy')}</span>
         <LuChevronRight />
       </button>
-      <p className="ev2-rule">{t('tk.rules', { n: tickets })}</p>
+      <p className="ev2-rule">{t('tk.have', { n: tickets })}</p>
 
       <form
         className="rm-join"
@@ -156,6 +171,8 @@ function EventHub() {
       </div>
 
       <p className="ev-note">{t('ev.betaNote')}</p>
+        </>
+      )}
 
       {mode && (
         <Overlay onClose={() => setOpen(null)}>
@@ -224,6 +241,16 @@ function EventHub() {
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+            {mode.id !== 'trivia' && (
+              <div className="ev-lvl" role="radiogroup" aria-label={t('ev.lvl')}>
+                <span>{t('ev.lvl')}:</span>
+                {LEVELS.map((l) => (
+                  <button key={l.id} type="button" role="radio" aria-checked={lvl === l.id} className={lvl === l.id ? 'is-on' : ''} onClick={() => setLvl(l.id)}>
+                    {t(l.key)}
+                  </button>
+                ))}
               </div>
             )}
             {mode.id !== 'trivia' && (
