@@ -1033,6 +1033,8 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const [noTickets, setNoTickets] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const pass = route.query.get('t');
+  /** which paid game of this pass it is: a reload of the page starts the same paid game again and gives no second points */
+  const paidGame = useRef(0);
   useEffect(() => {
     if (online) {
       if (!enterWithPass(mode, `room:${online.code}:${online.me}`)) setNoTickets(true);
@@ -1049,6 +1051,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       setNoTickets(true);
       return;
     }
+    paidGame.current++;
     reset();
   };
 
@@ -1062,7 +1065,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
   const loss = res.status === 'won' && res.winner !== HUMAN;
   useEffect(() => {
     if (!over) return setGain(null);
-    setGain(weekAward(`${online ? `room:${online.code}` : pass}:${seed}`, { result: won ? 'win' : loss ? 'loss' : 'draw', against: online ? 'friend' : level }));
+    setGain(weekAward(online ? `room:${online.code}:${seed}` : `${pass}:${paidGame.current}`, { result: won ? 'win' : loss ? 'loss' : 'draw', against: online ? 'friend' : level, foe: online?.oppName }));
   }, [over, won, loss]);
   const lim = LIMITS[mode] ?? 0;
   const plyLeft = Math.max(0, lim - game.history.length);
@@ -1197,6 +1200,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             setShopOpen(false);
             if (spendTickets(mode)) {
               setNoTickets(false);
+              paidGame.current++;
               reset();
             }
           }}
@@ -1219,7 +1223,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
               </span>
             )}
             {(mode === 'kings' || mode === 'reverse' || mode === 'bomb' || wheel) && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
-            <WeekGain points={gain} />
+            <WeekGain points={gain} foe={online?.oppName} />
             <div className="ev-over-btns">
               {online ? (
                 <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}${wheel ? `&every=${every}` : ''}&r=${newPass()}`)}>

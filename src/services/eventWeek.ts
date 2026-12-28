@@ -1,8 +1,8 @@
 /**
  * "Haftalik reyting" of the Event games (owner, 29 Dec 2026: points for every Event game; the 7-day challenge is gone).
  * Monday to Sunday, Tashkent time. A win against the bot: easy 1, medium 2, hard 3 points; against a friend online 3, a draw 1.
- *  - at most DAY_CAP points a day, so buying more tickets does not buy the first place, and one evening does not decide the week;
- *  - only one friend win a day counts: two friends could give each other wins.
+ *  - no daily limit (owner's decision, 29 Dec 2026): every game costs tickets, who plays more collects more;
+ *  - with the same friend only the first FRIEND_GAMES games of a day count, as in the main rating.
  * Beta: kept on this phone only, so there is no table of players yet; main DAMEO needs the server for points and prizes.
  */
 import { useEffect, useState } from 'react';
@@ -17,18 +17,19 @@ const TRY_KEY = 'dameobeta.eventweek.titletry';
 const SHIFT_KEY = 'dameobeta.eventweek.shift';
 export const WEEK_EVENT = 'dameobeta:eventweek';
 
-export const DAY_CAP = 10;
 export const BOT_POINTS = { easy: 1, medium: 2, hard: 3 } as const;
 export const FRIEND_POINTS = 3;
 export const DRAW_POINTS = 1;
+/** games a day with the same opponent that count */
+export const FRIEND_GAMES = 5;
 
 interface State {
   /** Monday, YYYY-MM-DD */
   week: string;
   /** points of each day, Monday first */
   days: number[];
-  /** the day's friend win was counted */
-  friend: boolean[];
+  /** games with each friend, by `day:name`. Beta: a friend is known by his name only */
+  foes?: Record<string, number>;
   wins: number;
   /** games already counted */
   ids: Record<string, number>;
@@ -55,7 +56,7 @@ export function betaRestart() {
 }
 
 const NO_TITLE = { week: '', times: 0 };
-const fresh = (week: string): State => ({ week, days: Array(7).fill(0), friend: Array(7).fill(false), wins: 0, ids: {} });
+const fresh = (week: string): State => ({ week, days: Array(7).fill(0), foes: {}, wins: 0, ids: {} });
 function load(): State {
   const { week } = weekAt(weekNow());
   const s = readJSON<State | null>(KEY, null);
@@ -107,6 +108,8 @@ export interface GameEnd {
   result: 'win' | 'draw' | 'loss';
   /** the bot's level, or a friend online */
   against: keyof typeof BOT_POINTS | 'friend';
+  /** the friend's name */
+  foe?: string;
 }
 /** a finished Event game, once per id → the points it gave */
 export function weekAward(id: string, g: GameEnd): number {
@@ -114,16 +117,21 @@ export function weekAward(id: string, g: GameEnd): number {
   if (id in s.ids) return s.ids[id];
   const { day } = weekAt(weekNow());
   let pts = g.result === 'win' ? (g.against === 'friend' ? FRIEND_POINTS : BOT_POINTS[g.against]) : g.result === 'draw' ? DRAW_POINTS : 0;
-  if (g.against === 'friend' && pts) {
-    if (s.friend[day]) pts = 0;
-    else s.friend[day] = true;
+  if (g.against === 'friend') {
+    const k = `${day}:${g.foe ?? ''}`;
+    s.foes = { ...s.foes, [k]: (s.foes?.[k] ?? 0) + 1 };
+    if (s.foes[k] > FRIEND_GAMES) pts = 0;
   }
-  pts = Math.min(pts, DAY_CAP - s.days[day]);
   s.days[day] += pts;
-  if (g.result === 'win') s.wins++;
-  s.ids = Object.fromEntries([...Object.entries(s.ids).slice(-30), [id, pts]]);
+  if (g.result === 'win' && pts) s.wins++;
+  s.ids = Object.fromEntries([...Object.entries(s.ids).slice(-300), [id, pts]]);
   save(s);
   return pts;
+}
+
+/** today's games with this friend are already over the limit */
+export function friendOver(foe: string): boolean {
+  return (load().foes?.[`${weekAt(weekNow()).day}:${foe}`] ?? 0) > FRIEND_GAMES;
 }
 
 export function useWeek(): WeekView {

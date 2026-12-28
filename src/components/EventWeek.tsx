@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { LuChevronRight, LuClock, LuCrown, LuGift } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { BOT_POINTS, DAY_CAP, DRAW_POINTS, FRIEND_POINTS, betaNextDay, betaRestart, betaTryTitle, titleTry, useWeek, useWeekTitle, weekNow } from '../services/eventWeek.ts';
+import { BOT_POINTS, FRIEND_GAMES, friendOver, DRAW_POINTS, FRIEND_POINTS, betaNextDay, betaRestart, betaTryTitle, titleTry, useWeek, useWeekTitle, weekNow } from '../services/eventWeek.ts';
 import { Avatar } from './Avatar.tsx';
 import { KingMark, WeekKing, useKing } from './WeekKing.tsx';
 
@@ -43,7 +43,7 @@ export function WeekTab({ onPlay }: { onPlay: () => void }) {
         <div>
           <span className="ew-live">{t('weekly.live')}</span>
           <h2 className="eh-gold">{t('ew.title')}</h2>
-          <p>{t('ew.todayPts', { n: w.today, max: DAY_CAP })}</p>
+          <p>{t('ew.todayPts', { n: w.today })}</p>
           <WeekClock />
           <button type="button" className="ev-play eh-cta" onClick={onPlay}>
             {t('ew.getPts')} <LuChevronRight />
@@ -73,11 +73,11 @@ export function WeekTab({ onPlay }: { onPlay: () => void }) {
 }
 
 /** after a game: the points it gave */
-export function WeekGain({ points }: { points: number | null }) {
+export function WeekGain({ points, foe }: { points: number | null; foe?: string }) {
   const { t } = useI18n();
   const w = useWeek();
   if (points === null) return null;
-  return <span className="ew-over">{points ? t('ew.gain', { n: points, all: w.points }) : w.today >= DAY_CAP ? t('ew.full', { max: DAY_CAP }) : t('ew.noGain', { all: w.points })}</span>;
+  return <span className="ew-over">{points ? t('ew.gain', { n: points, all: w.points }) : foe !== undefined && friendOver(foe) ? t('ew.full', { n: FRIEND_GAMES }) : t('ew.noGain', { all: w.points })}</span>;
 }
 
 export function PrizeTab() {
@@ -133,8 +133,8 @@ export function RulesTab({ tickets }: { tickets: number }) {
           <div><dt>{t('ew.pDraw')}</dt><dd>+{DRAW_POINTS}</dd></div>
         </dl>
         <ul>
-          <li>{t('ew.r1', { max: DAY_CAP })}</li>
-          <li>{t('ew.r2')}</li>
+          <li>{t('ew.r1')}</li>
+          <li>{t('ew.r2', { n: FRIEND_GAMES })}</li>
           <li>{t('ew.r3')}</li>
         </ul>
       </section>

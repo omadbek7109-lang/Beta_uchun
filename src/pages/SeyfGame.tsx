@@ -118,7 +118,7 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
   const played = !!m && m.s.log.me.length + m.s.log.op.length > 0;
   useEffect(() => {
     if (!over || !result || !played) return setGain(null);
-    setGain(weekAward(`${round.pass}${m.cheat ? ':cheat' : ''}`, { result: result === 'me' ? 'win' : result === 'op' ? 'loss' : 'draw', against: online ? 'friend' : level }));
+    setGain(weekAward(`${round.pass}${m.cheat ? ':cheat' : ''}`, { result: result === 'me' ? 'win' : result === 'op' ? 'loss' : 'draw', against: online ? 'friend' : level, foe: online?.oppName }));
   }, [over, result, played, round, online, level]);
   const myTurn = !!m?.myTurn;
   useEffect(() => {
@@ -224,7 +224,7 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
             <h2>{t(s.result === 'draw' ? 'ev.draw' : s.result === 'me' ? 'ev.win' : online ? 'ev.lossOpp' : 'ev.loss')}</h2>
             <p>{why}</p>
             {m.opCode && <p>{t('sf.codeWas', { a: oppName })} <b>{m.opCode}</b></p>}
-            <WeekGain points={gain} />
+            <WeekGain points={gain} foe={online?.oppName} />
             <button type="button" className="sf-key sf-go" onClick={online ? () => navigate(`/event/room?mode=seyf&r=${newPass()}`) : again}>
               <LuRotateCcw /> {t(online ? 'rm.newRoom' : 'ev.again')} · <TicketIcon size={22} /> {TICKET_COST.seyf}
             </button>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { DAY_CAP, betaNextDay, betaRestart, betaTryTitle, weekAt, weekAward, weekTitle, weekView } from './eventWeek.ts';
+import { betaNextDay, betaRestart, betaTryTitle, friendOver, weekAt, weekAward, weekTitle, weekView } from './eventWeek.ts';
 
 const g = globalThis as any;
 const clean = () => {
@@ -31,21 +31,25 @@ describe('Event: haftalik reyting', () => {
     expect(weekAward('e', { result: 'draw', against: 'easy' })).toBe(1);
     expect(weekView()).toMatchObject({ points: 7, today: 7, wins: 3 });
   });
-  test('one friend win a day', () => {
-    clean();
-    expect(weekAward('a', { result: 'win', against: 'friend' })).toBe(3);
-    expect(weekAward('b', { result: 'win', against: 'friend' })).toBe(0);
-    betaNextDay();
-    expect(weekAward('c', { result: 'win', against: 'friend' })).toBe(3);
-  });
-  test('the daily cap; a new day goes on, a new week starts at 0', () => {
+  test('with the same friend the first 5 games a day count, lost ones too', () => {
     clean();
     if (weekAt(Date.now()).day === 6) betaNextDay();
-    for (let i = 0; i < 9; i++) weekAward(`a${i}`, { result: 'win', against: 'hard' });
-    expect(weekView()).toMatchObject({ points: DAY_CAP, today: DAY_CAP });
+    expect(weekAward('l', { result: 'loss', against: 'friend', foe: 'Ali' })).toBe(0);
+    for (let i = 0; i < 4; i++) expect(weekAward(`a${i}`, { result: 'win', against: 'friend', foe: 'Ali' })).toBe(3);
+    expect(friendOver('Ali')).toBe(false);
+    expect(weekAward('a5', { result: 'win', against: 'friend', foe: 'Ali' })).toBe(0);
+    expect(friendOver('Ali')).toBe(true);
+    expect(weekAward('v', { result: 'win', against: 'friend', foe: 'Vali' })).toBe(3); // another friend
     betaNextDay();
-    weekAward('x', { result: 'win', against: 'medium' });
-    expect(weekView()).toMatchObject({ points: DAY_CAP + 2, today: 2 });
+    expect(weekAward('n', { result: 'win', against: 'friend', foe: 'Ali' })).toBe(3);
+    expect(weekView()).toMatchObject({ points: 18, wins: 6 });
+  });
+  test('no daily limit: 30 easy wins are 30 points; a new week starts at 0', () => {
+    clean();
+    for (let i = 0; i < 30; i++) weekAward(`a${i}`, { result: 'win', against: 'easy' });
+    expect(weekView()).toMatchObject({ points: 30, today: 30, wins: 30 });
+    weekAward('a0', { result: 'win', against: 'easy' }); // the first game's page reloaded
+    expect(weekView().points).toBe(30);
     nextWeek();
     expect(weekView()).toMatchObject({ points: 0, today: 0, wins: 0 });
   });
