@@ -11276,6 +11276,6 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ev2-detail .ev-lvl button { min-height: 36px; }
 @media (min-width: 700px) { .eh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1000px) {
-  html.theme-winter body .bottom-nav .bn-item.bn-active { background: none !important; box-shadow: none !important; }
-  html.theme-winter body .bottom-nav .bn-item.bn-active::before { border-radius: 16px !important; background: linear-gradient(180deg, rgba(120, 90, 45, 0.3), rgba(120, 82, 28, 0.6)) !important; box-shadow: inset 0 0 0 1.5px #d6a04c, 0 0 14px rgba(255, 180, 70, 0.35) !important; }
+  html.theme-winter body .bottom-nav .bn-item.bn-active { border-radius: 16px; background: linear-gradient(180deg, rgba(120, 90, 45, 0.3), rgba(120, 82, 28, 0.6)) !important; box-shadow: inset 0 0 0 1.5px #d6a04c, 0 0 14px rgba(255, 180, 70, 0.35) !important; }
+  html.theme-winter body .bottom-nav .bn-item.bn-active::before { display: none !important; }
 }
