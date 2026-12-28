@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
 import { canPlay, type TicketMode } from '../services/eventTickets.ts';
-import { WEEK_PLAN, betaNextDay, betaRestart, useWeek, weekGameUrl, weekNow, weekView } from '../services/eventWeek.ts';
+import { WEEK_PLAN, betaNextDay, betaRestart, betaTryTitle, titleTry, useWeek, useWeekTitle, weekGameUrl, weekNow, weekView } from '../services/eventWeek.ts';
 import { Avatar } from './Avatar.tsx';
 import { TicketIcon } from './EventTickets.tsx';
 import { KingMark, WeekKing } from './WeekKing.tsx';
@@ -57,10 +57,10 @@ export function WeekBanner({ onOpen }: { onOpen: () => void }) {
         <h2 className="eh-gold">{t('ew.title')}</h2>
         <p>{w.days[w.day].won ? t('ew.todayDone', { n: w.done }) : t('ew.todayIs', { m: t(TITLE[w.mode]) })}</p>
         <WeekClock />
+        <button type="button" className="ev-play eh-cta" onClick={onOpen}>
+          {t('ew.see')} <LuChevronRight />
+        </button>
       </div>
-      <button type="button" className="ev-play eh-cta" onClick={onOpen}>
-        {t('ew.see')} <LuChevronRight />
-      </button>
     </section>
   );
 }
@@ -135,6 +135,8 @@ export function PrizeTab() {
   const { t } = useI18n();
   const { me } = useAuth();
   const name = me?.username ?? t('common.you');
+  useWeekTitle(); // redraws the button
+  const on = titleTry();
   return (
     <section className="eh-box eh-text">
       <img src="event/h/cup.webp" alt="" />
@@ -154,7 +156,11 @@ export function PrizeTab() {
         <b>{name}</b>
         <KingMark />
       </div>
-      <p>{t('ew.prize2')}</p>
+      <button type="button" className={on ? 'ew-off' : 'ev-play ew-try'} onClick={() => betaTryTitle(!on)}>
+        {!on && <LuCrown aria-hidden="true" />} {t(on ? 'ew.tryOff' : 'ew.tryOn')}
+      </button>
+      {on && <p role="status">{t('ew.tryWhere')}</p>}
+      <p className="ew-fine">{t('ew.prize2')}</p>
     </section>
   );
 }

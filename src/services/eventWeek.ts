@@ -17,6 +17,8 @@ export const WEEK_PLAN: TicketMode[] = ['seyf', 'quiz', 'kings', 'bomb', 'revers
 const KEY = 'dameobeta.eventweek.v1';
 /** "Hafta qiroli": last week's first place carries the title beside the name for one week, then it goes to the next winner */
 const TITLE_KEY = 'dameobeta.eventweek.title';
+/** beta: the owner puts the title on by hand to see it everywhere; it stays until taken off */
+const TRY_KEY = 'dameobeta.eventweek.titletry';
 const SHIFT_KEY = 'dameobeta.eventweek.shift';
 export const WEEK_EVENT = 'dameobeta:eventweek';
 
@@ -49,6 +51,7 @@ export function betaNextDay() {
 export function betaRestart() {
   writeJSON(SHIFT_KEY, 0);
   writeJSON(TITLE_KEY, NO_TITLE);
+  writeJSON(TRY_KEY, false);
   save(fresh(weekAt(Date.now()).week));
 }
 
@@ -74,10 +77,15 @@ interface TitleState {
   times: number;
 }
 const titleState = () => readJSON<TitleState>(TITLE_KEY, NO_TITLE);
+export const titleTry = () => readJSON<boolean>(TRY_KEY, false);
+export function betaTryTitle(on: boolean) {
+  writeJSON(TRY_KEY, on);
+  window.dispatchEvent(new Event(WEEK_EVENT));
+}
 export function weekTitle(): { active: boolean; times: number } {
   const { week } = load();
   const s = titleState();
-  return { active: s.week === week, times: s.times };
+  return { active: s.week === week || titleTry(), times: s.times };
 }
 function save(s: State) {
   writeJSON(KEY, s);

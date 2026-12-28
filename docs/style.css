@@ -11198,17 +11198,17 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 /* the frost frame lies over the box, so its icicles never move the content */
 .eh-box::after { content: ''; position: absolute; inset: -2px; pointer-events: none; border: solid transparent; border-width: 38px 54px 25px; border-image: url('event/h/frame.webp') 120 172 78 / 38px 54px 25px stretch; }
 .eh-gold { color: #f6cd74; background: linear-gradient(180deg, #fff0bd, #f3c25c 55%, #d6952f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.eh-hero { display: flex; flex-direction: column; align-items: center; margin-top: -6px; text-align: center; }
-.eh-hero img { display: block; width: min(62%, 260px); height: auto; }
+.eh-hero { display: flex; flex-direction: column; align-items: center; margin-top: -12px; text-align: center; }
+.eh-hero img { display: block; width: 100%; max-width: 500px; height: auto; margin-bottom: -26px; }
 .eh-hero p { margin: 4px 0 0; max-width: 270px; font-size: 0.92rem; line-height: 1.35; color: #dbe7ff; text-shadow: 0 1px 6px #020a20; text-wrap: balance; }
 .eh-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 5px; }
 .eh-tabs button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-height: 62px; padding: 9px 2px 6px; border: 1px solid transparent; border-radius: 15px; background: none; color: #e6eeff; font: inherit; font-size: 0.78rem; font-weight: 700; line-height: 1.15; cursor: pointer; }
 .eh-tabs svg { width: 22px; height: 22px; flex: none; }
 .eh-tabs .is-on { color: #ffd774; border-color: #c9964a; background: linear-gradient(180deg, rgba(120, 90, 45, 0.35), rgba(110, 78, 30, 0.6)); box-shadow: inset 0 -2px 10px rgba(255, 190, 80, 0.35); }
-.ew-banner { display: grid; grid-template-columns: 45% minmax(0, 1fr); align-items: center; padding: 14px 14px 14px 8px; }
+.ew-banner { display: grid; grid-template-columns: 52% minmax(0, 1fr); align-items: center; gap: 6px; padding: 12px 12px 14px 6px; }
 .ew-banner > img { display: block; width: 100%; height: auto; mix-blend-mode: lighten; }
-.ew-banner > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.ew-banner h2 { margin: 0; font-size: 1.32rem; font-weight: 800; line-height: 1.12; text-transform: uppercase; }
+.ew-banner > div { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+.ew-banner h2 { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.12; text-transform: uppercase; }
 .ew-banner p { margin: 0; font-size: 0.86rem; line-height: 1.3; }
 .ew-live { align-self: flex-end; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 1px solid #1f8f58; background: #07351f; color: #b9ffd6; font-size: 0.72rem; font-weight: 800; }
 .ew-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; }
@@ -11216,7 +11216,7 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .ew-clock svg { width: 20px; height: 20px; color: #ffd774; flex: none; }
 .ew-clock b { display: block; font-size: 0.95rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ew-clock small { display: block; font-size: 0.76rem; line-height: 1.2; color: #c3d2f5; }
-.eh-cta { position: relative; z-index: 1; grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; justify-content: center; gap: 8px; width: min(270px, 80%); min-height: 46px; margin-top: 10px; padding: 0 16px; font-size: 1.02rem; }
+.eh-cta { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 2px; padding: 0 8px; font-size: 0.9rem; white-space: nowrap; }
 .eh-h { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; font-size: 1.02rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
 .eh-h::before, .eh-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #d6a74f); }
 .eh-h::after { transform: scaleX(-1); }
@@ -11296,3 +11296,10 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .wn-me-line .wn-me-name { min-width: 0; }
 .sf-pl { position: relative; }
 .sf-pl .wk-king { position: absolute; top: -9px; right: -4px; }
+.ew-banner .ew-clock { gap: 7px; padding: 6px 9px; }
+.ew-banner .ew-clock b { font-size: 0.9rem; }
+.ew-try, .ew-off { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 14px; font-size: 1rem; }
+.ew-off { border-radius: 999px; border: 1px solid rgba(190, 210, 255, 0.5); background: rgba(20, 30, 70, 0.85); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.eh-text .ew-fine { font-size: 0.83rem; color: #c3d2f5; }
+.eh-cta svg { flex: none; }
+@media (max-width: 375px) { .ew-banner .ew-clock svg, .ew-banner .eh-cta svg { display: none; } }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { buyPack, ticketBalance } from './eventTickets.ts';
-import { WEEK_PLAN, betaNextDay, betaRestart, enterEvent, isWeekPass, weekAt, weekGameUrl, weekTitle, weekView, weekWon } from './eventWeek.ts';
+import { WEEK_PLAN, betaNextDay, betaRestart, betaTryTitle, enterEvent, isWeekPass, weekAt, weekGameUrl, weekTitle, weekView, weekWon } from './eventWeek.ts';
 
 const g = globalThis as any;
 const passOf = (url: string) => new URLSearchParams(url.split('?')[1]).get('t')!;
@@ -95,5 +95,13 @@ describe('Event haftaligi', () => {
     weekWon(p);
     g.localStorage.setItem('dameobeta.eventweek.shift', '14'); // the app was closed for two weeks
     expect(weekTitle()).toEqual({ active: false, times: 1 });
+  });
+  test('beta: trying the title on does not touch the real one', () => {
+    clean();
+    betaRestart();
+    betaTryTitle(true);
+    expect(weekTitle()).toEqual({ active: true, times: 0 });
+    betaTryTitle(false);
+    expect(weekTitle()).toEqual({ active: false, times: 0 });
   });
 });
