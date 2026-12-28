@@ -62,7 +62,7 @@ export function unknownPlaces(log: Guess[]): number[] {
   return [0, 1, 2, 3].filter((i) => c.some((x) => x[i] !== c[0][i]));
 }
 
-/** easy remembers only its last two guesses, medium forgets a random one, hard uses all and picks a guess that splits well */
+/** easy remembers only its last two guesses and never uses Lupa or 2x (owner, 28 Dec: a little easier), medium forgets a random one, hard uses all and picks a guess that splits well */
 export function botGuess(log: Guess[], level: SeyfLevel, hint: Hint | null, r: () => number = Math.random): string {
   const at = (n: number) => Math.floor(r() * n);
   const skip = at(log.length);
@@ -527,7 +527,8 @@ export class SeyfMatch {
   private bot() {
     const lvl = this.o.level ?? 'medium';
     const G = this.s.log.op;
-    if (this.o.powers && !this.s.lupa.op && G.length >= { easy: 6, medium: 5, hard: 3 }[lvl]) {
+    const powers = this.o.powers && lvl !== 'easy';
+    if (powers && !this.s.lupa.op && G.length >= (lvl === 'hard' ? 3 : 5)) {
       const i = Math.floor(Math.random() * 4);
       this.s = { ...this.s, lupa: { ...this.s.lupa, op: { i, d: this.myCode[i] } } };
       this.msg = { k: 'sf.lupaOpp' };
@@ -535,7 +536,7 @@ export class SeyfMatch {
       this.o.change();
       return this.later(1900, () => this.bot());
     }
-    if (this.o.powers && canX2(this.s, 'op') && G.length >= 2 && Math.random() < 0.3) {
+    if (powers && canX2(this.s, 'op') && G.length >= 2 && Math.random() < 0.3) {
       this.s = afterX2(this.s);
       this.msg = { k: 'sf.x2Opp' };
       this.o.sound('power');
