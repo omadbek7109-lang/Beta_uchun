@@ -9,6 +9,7 @@ import { EvIcon } from '../components/EvIcon.tsx';
 import { FATES, SPIN_CHOICES } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
 import { EventRoom } from './EventRoom.tsx';
+import { SeyfGame } from './SeyfGame.tsx';
 import { cleanCode, isRoomCode } from '../services/eventRoom.ts';
 
 const LEVELS: Array<{ id: Difficulty; key: TKey }> = [
@@ -19,6 +20,7 @@ const LEVELS: Array<{ id: Difficulty; key: TKey }> = [
 
 type ModeId = TicketMode;
 const MODES: Array<{ id: ModeId; title: TKey; desc: TKey; isNew?: boolean }> = [
+  { id: 'seyf', title: 'sf.title', desc: 'sf.desc', isNew: true },
   { id: 'quiz', title: 'ev.quizTitle', desc: 'ev.quizDesc', isNew: true },
   { id: 'kings', title: 'ev.kingsTitle', desc: 'ev.kingsDesc' },
   { id: 'reverse', title: 'ev.reverseTitle', desc: 'ev.reverseDesc' },
@@ -34,7 +36,8 @@ const MODES: Array<{ id: ModeId; title: TKey; desc: TKey; isNew?: boolean }> = [
 export function Events() {
   const route = useRoute();
   const sub = route.segments[1];
-  if (sub === 'room') return <EventRoom />;
+  if (sub === 'room') return <EventRoom key={route.query.toString()} />; // "Yangi xona" (another r=) must open a new room
+  if (sub === 'seyf') return <SeyfGame />;
   if (sub === 'quiz' || sub === 'kings' || sub === 'bomb' || sub === 'fog' || sub === 'reverse' || sub === 'choice' || sub === 'wheel' || sub === 'mine') return <EventGame mode={sub} />;
   // 'trivia' is online only (two phones) — it starts from a room
   return <EventHub />;
@@ -169,6 +172,17 @@ function EventHub() {
                 <li>❌ {t('ev.quizR2')}</li>
                 <li>🤝 {t('ev.quizR3')}</li>
               </ul>
+            )}
+            {mode.id === 'seyf' && (
+              <div className="sf-ex">
+                <div>
+                  <span>{t('sf.exCode')}</span><b>4</b><b>7</b><b>2</b><b>5</b>
+                  <span>{t('sf.exYou')}</span><b className="is-a">4</b><b>1</b><b className="is-b">7</b><b>3</b>
+                </div>
+                <p><i className="sf-a">1</i> {t('sf.exA')}</p>
+                <p><i className="sf-b">1</i> {t('sf.exB')}</p>
+                <small>{t('sf.exNote')}</small>
+              </div>
             )}
             {mode.id === 'mine' && (
               <ul className="ev-rules">

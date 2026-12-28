@@ -10,10 +10,11 @@ import { cleanCode, isRoomCode, newPlayerId, newRoomCode, openRoom, type OnlineC
 import { botUsername, openTelegramUrl } from '../services/telegram.ts';
 import { cleanEvery } from '../services/fateWheel.ts';
 import { EventGame } from './EventGame.tsx';
+import { SeyfGame } from './SeyfGame.tsx';
 
-const ONLINE_MODES: TicketMode[] = ['quiz', 'kings', 'reverse', 'bomb', 'fog', 'trivia', 'choice', 'wheel', 'mine'];
+const ONLINE_MODES: TicketMode[] = ['quiz', 'kings', 'reverse', 'bomb', 'fog', 'trivia', 'choice', 'wheel', 'mine', 'seyf'];
 const isMode = (m: string | null): m is TicketMode => !!m && (ONLINE_MODES as string[]).includes(m);
-export const MODE_TITLE: Record<TicketMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', reverse: 'ev.reverseTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', trivia: 'tv.title', choice: 'ch.title', wheel: 'wh.title', mine: 'mn.title' };
+export const MODE_TITLE: Record<TicketMode, TKey> = { quiz: 'ev.quizTitle', kings: 'ev.kingsTitle', reverse: 'ev.reverseTitle', bomb: 'ev.bombTitle', fog: 'ev.fogTitle', trivia: 'tv.title', choice: 'ch.title', wheel: 'wh.title', mine: 'mn.title', seyf: 'sf.title' };
 
 type St = 'wait' | 'notfound' | 'full' | 'noTickets' | 'started';
 
@@ -107,7 +108,7 @@ export function EventRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, retry, st === 'noTickets']);
 
-  if (ctx) return <EventGame mode={ctx.mode} online={ctx.online} />;
+  if (ctx) return ctx.mode === 'seyf' ? <SeyfGame online={ctx.online} /> : <EventGame mode={ctx.mode} online={ctx.online} />;
 
   const share = () => {
     const m = roomMode ? t(MODE_TITLE[roomMode]) : '';

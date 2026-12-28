@@ -12,7 +12,7 @@ import { botAnswer, questionDeck, type QuizQuestion } from '../services/quiz.ts'
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
 import { haptic } from '../services/telegram.ts';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
-import { TICKET_COST, enterWithPass, spendTickets, useTickets } from '../services/eventTickets.ts';
+import { TICKET_COST, enterWithPass, newPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
 import { CHOICE_AFTER_MOVE_MS, CHOICE_MS, CHOICE_RESULT_MS, CHOICE_TURN_MS, NO_PICK, choiceAt, choiceMoves, choiceOrder, choiceResult, cleanPick, type ChoicePair, type ChoiceResult } from '../services/choicePairs.ts';
 import { EvIcon } from '../components/EvIcon.tsx';
@@ -1209,7 +1209,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
             {(mode === 'kings' || mode === 'reverse' || mode === 'bomb' || wheel) && <span className="ev-over-sub">{t(online ? 'ev.piecesLeftOpp' : 'ev.piecesLeft', { me: counts[HUMAN], bot: counts[BOT] })}</span>}
             <div className="ev-over-btns">
               {online ? (
-                <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}${wheel ? `&every=${every}` : ''}`)}>
+                <button type="button" className="btn btn-primary" onClick={() => navigate(`/event/room?mode=${mode}${wheel ? `&every=${every}` : ''}&r=${newPass()}`)}>
                   <LuRotateCcw /> {t('rm.newRoom')}
                 </button>
               ) : (

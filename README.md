@@ -3,6 +3,9 @@
 > the **DAMEO Pass** page (Season 02, easier levels) and the **Profile** page are the beta versions; the shop answers from
 > on-device test data; **Afsona + Prestige** (Rating → Afsonalar tab, profile Prestige card; rules `src/services/prestige.ts`,
 > server draft `supabase/drafts/prestige.sql`, not applied). No winter interface.
+> **Seyf** (`#/event/seyf`): the first Event game that is not checkers, a code-guessing duel, bot or online room. Rules and match
+> `src/services/seyf.ts` (tested), page `src/pages/SeyfGame.tsx`, art `public/event/seyf`. For main DAMEO, tickets and the 100-Coin
+> Lupa must be taken by the server.
 > **Yangi yil qutisi** (`#/quti`, until 3 Jan 2027): friends write sealed wishes, all open on 31 Dec 23:59 Tashkent. Scene
 > `src/newyear`, data `src/services/newYearBox.ts`, art `public/quti`. Beta server: project dameo-beta, `supabase/beta/newyear_box.sql`.
 > Main DAMEO: done in the main repo as 0086 (`scripts/vps/newyear-box.sh`); the test
