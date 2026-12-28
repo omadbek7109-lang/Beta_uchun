@@ -1587,7 +1587,7 @@ export const en: Record<TKey, string> = {
   'ew.kingTimes': "King of the week ×{n}",
   'ew.tryOn': "Try the title on",
   'ew.tryOff': "Take the title off",
-  'ew.tryWhere': "It is on! Open an Event game or the rating: your row is gold now.",
+  'ew.tryWhere': "It is on! Open any game or the rating: your row is gold now.",
   'ew.todayPts': "Today: {n}/{max} points",
   'ew.getPts': "Get points",
   'ew.winCol': "Wins",

@@ -1585,7 +1585,7 @@ export const uz = {
   'ew.kingTimes': "Hafta qiroli ×{n}",
   'ew.tryOn': "Unvonni taqib ko'rish",
   'ew.tryOff': "Unvonni yechish",
-  'ew.tryWhere': "Taqildi! Event o'yiniga yoki reytingga kiring: qatoringiz tillo bo'ldi.",
+  'ew.tryWhere': "Taqildi! Istalgan o'yinga yoki reytingga kiring: qatoringiz tillo bo'ldi.",
   'ew.todayPts': "Bugungi ball: {n}/{max}",
   'ew.getPts': "Ball yig'ish",
   'ew.winCol': "G'alaba",

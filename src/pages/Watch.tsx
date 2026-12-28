@@ -4,6 +4,8 @@ import { LuArrowLeft, LuChevronFirst, LuChevronLast, LuChevronLeft, LuChevronRig
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { Board } from '../components/Board.tsx';
+import { KingMark } from '../components/WeekKing.tsx';
+import { useWeekTitle } from '../services/eventWeek.ts';
 import { ChatPanel } from '../components/ChatPanel.tsx';
 import { EmptyState, Spinner } from '../components/States.tsx';
 import { useToast } from '../components/Toast.tsx';
@@ -28,6 +30,7 @@ export function Watch() {
   const route = useRoute();
   const id = route.query.get('m') ?? '';
   const { me, signedIn } = useAuth();
+  const kingId = useWeekTitle().active ? me?.id : null;
   const { toast } = useToast();
   const [match, setMatch] = useState<OnlineMatch | null>(null);
   const [moves, setMoves] = useState<OnlineMove[]>([]);
@@ -124,16 +127,18 @@ export function Watch() {
     const rating = white ? match.whiteRating : match.blackRating;
     const ms = view ? (white ? view.whiteMs : view.blackMs) : null;
     const on = active && st.turn === color;
+    const king = !!uid && uid === kingId;
     return (
-      <div className={`player-bar ${on ? 'player-active' : ''}`}>
+      <div className={`player-bar ${on ? 'player-active' : ''} ${king ? 'wk-gold' : ''}`}>
         <Avatar name={name} size={36} userId={uid} seed={!white && match.virtual?.avatar ? match.virtual.avatar : undefined} />
         <div className="player-info">
           <span className="player-name">
-            {name} <NameMark userId={uid} rating={rating ?? undefined} />
+            {king ? <span>{name}</span> : name} {king && ms === null && <KingMark small />} <NameMark userId={uid} rating={rating ?? undefined} />
           </span>
           <span className="muted small">
             <span className={`mini-piece ${white ? 'mini-w' : 'mini-b'}`} /> {t(white ? 'side.white' : 'side.black')}
             {rating ? ` · ${rating}` : ''}
+            {king && ms === null && ` · ${t('ew.king')}`}
           </span>
         </div>
         {ms !== null && (

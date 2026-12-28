@@ -11318,3 +11318,17 @@ html.calm .fig-alive .fig-b, html.calm .fig .fig-c, html.calm .piece-crowned .fi
 .lb-card.wk-gold .lb-card-sub { white-space: nowrap; overflow: hidden; }
 .lb-card.wk-gold .lb-card-end { padding: 2px 9px; }
 html.theme-winter .wlb-page .lb-card.wk-gold { border-color: transparent !important; background: none !important; }
+
+/* the gold row in the ordinary games and in Watch */
+.player-bar.wk-gold { background: none !important; border-color: transparent !important; border-radius: 999px !important; box-shadow: none !important; padding: 9px 16px 9px 12px; --kl: 42px; --kr: 130px; }
+.player-bar.wk-gold::before { inset: -18% -1px 0; border-radius: 0; background: none; opacity: 1; }
+.player-bar.wk-gold.player-active { box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74, 222, 128, 0.6) !important; }
+.player-bar.wk-gold .player-name { display: flex; align-items: center; gap: 7px; color: #2f1a00; }
+.player-bar.wk-gold .player-name > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-bar.wk-gold .muted { color: #4a2b00; font-weight: 700; }
+.player-bar.wk-gold .player-count { padding: 4px 11px; border-radius: 999px; background: #3a2100; color: #ffe19a; }
+.player-bar.wk-gold .clock { background: #3a2100; color: #ffe19a; border-color: #2f1a00; }
+.player-bar.wk-gold .clock-warn { background: #8f1d1d; color: #fff; }
+.player-bar.wk-gold .player-info > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-bar.wk-gold { gap: 9px; }
+.player-bar.wk-gold .clock { padding: 4px 9px; }
