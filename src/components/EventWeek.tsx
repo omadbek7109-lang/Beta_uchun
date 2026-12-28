@@ -51,7 +51,7 @@ export function WeekBanner({ onOpen }: { onOpen: () => void }) {
   const w = useWeek();
   return (
     <section className="eh-box ew-banner" aria-label={t('ew.title')}>
-      <img src="event/h/cup.webp" alt="" />
+      <img src="event/h/cups-three.webp" alt="" />
       <div>
         <span className="ew-live">{t('weekly.live')}</span>
         <h2 className="eh-gold">{t('ew.title')}</h2>
@@ -139,7 +139,7 @@ export function PrizeTab() {
   const on = titleTry();
   return (
     <section className="eh-box eh-text">
-      <img src="event/h/cup.webp" alt="" />
+      <img src="event/h/cups-three.webp" alt="" />
       <h2 className="eh-gold">{t('ew.prizeH')}</h2>
       <p>{t('ew.prize1')}</p>
       <div className="ew-prize">

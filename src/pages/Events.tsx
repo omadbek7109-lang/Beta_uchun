@@ -83,7 +83,7 @@ function EventHub() {
   return (
     <div className="page ev-hub ev-hub2">
       <section className="eh-hero">
-        <img src="event/h/logo.webp" alt={t('ev.title')} />
+        <img src="event/h/hero-trophy.webp" alt={t('ev.title')} />
         <p>{t('ev.heroSub2')}</p>
       </section>
 
