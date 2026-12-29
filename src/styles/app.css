@@ -11351,3 +11351,53 @@ html.theme-winter .wlb-page .lb-card.wk-gold { border-color: transparent !import
 .wk-king, .wk-gold .wk-king { border: 1.5px solid #ffd97a; background: radial-gradient(120% 90% at 50% 0, rgba(255, 255, 255, 0.5), transparent 55%), linear-gradient(180deg, #ff5a4d, #d81f2c 48%, #a30d1b); color: #fff6dc; text-shadow: 0 1px 1px #5c0008; box-shadow: inset 0 -2px 2px rgba(80, 0, 8, 0.55), 0 2px 0 #6d0710, 0 4px 7px rgba(0, 0, 0, 0.45); }
 .wk-king svg { color: #ffe08a; filter: drop-shadow(0 1px 0 #5c0008); }
 .wk-king:not(.is-small) { padding: 3px 10px; }
+
+/* ===================== Season 03 "Muz va Olov" (html.theme-s3, on top of theme-winter; art: public/s3) ===================== */
+html.theme-s3 { --s3-bg: url('s3/bg.webp') center top / max(100%, 45.381vh) auto no-repeat #050d19; }
+html.theme-s3.theme-winter body:not(:has(.page-achat)):not(:has(.ps-s2)),
+html.theme-s3.theme-winter body:not(:has(.wn-home)):not(:has(.page-achat)),
+html.theme-s3.theme-winter body:has(.ps-s3):not(:has(.wn-home)):not(:has(.page-achat)) { --hd-bg: var(--s3-bg); background: #050d19 url('s3/bg.webp') center top / cover no-repeat fixed !important; }
+html.theme-s3.theme-winter body::before { display: none; }
+html.theme-s3.theme-winter .header::before { background: linear-gradient(180deg, rgba(5, 13, 25, 0.6), rgba(5, 13, 25, 0)) 0 0 / 100% calc(100% - 16px) no-repeat, var(--hd-bg); }
+
+/* banner: the two warriors stand on the search plate; the art has soft edges of its own */
+.s3-hero-art { position: absolute; right: 0; bottom: calc(150px + 18px - min(100vw, 520px) * 0.262); width: min(100vw, 520px); aspect-ratio: 1; background: url('s3/hero.webp') center / 100% 100% no-repeat; opacity: 0; transition: opacity 0.7s ease; }
+.s3-hero-art.is-on { opacity: 1; }
+.wn-slide-s3 .wn-hero-copy { flex: 1; padding-bottom: 14px; }
+.wn-slide-s3 .wn-hero-title { flex-direction: row; align-items: baseline; gap: 0.2em; font-size: min(7.6vw, 32px); }
+.wn-slide-s3 .wn-hero-title i { font-style: normal; font-size: 0.8em; color: #dfe7f5; text-shadow: 0 2px 8px #000; }
+.wn-slide-s3 .wn-hero-title > span { background: linear-gradient(180deg, #ffffff, #9fd4ff 55%, #4fa3ec); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85)); }
+.wn-slide-s3 .wn-hero-title > span:last-child { background-image: linear-gradient(180deg, #ffe08a, #ff9a3d 50%, #f0521c); }
+.wn-slide-s3 .wn-hero-sub { max-width: none; white-space: nowrap; font-family: var(--wn-serif); font-size: min(3.7vw, 15px); color: #ffe9c4; text-shadow: 0 1px 5px #000; }
+.wn-slide-s3 .wn-hero-btn { margin-top: auto; padding: 9px 18px; font-size: 15px; }
+
+html.theme-s3 .wn-find { margin: 0 1%; aspect-ratio: 1100 / 314; padding: 0 5.5% 0 33%; background-image: url('s3/find.webp'); }
+html.theme-s3 .wn-find-text { padding-top: 0; }
+
+/* tiles: ice · Pass (ice meets fire, twice as wide) · fire */
+.wn-home .s3-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+.wn-home .s3-tiles .wn-tile { position: relative; min-height: 0; border: 0; border-radius: 17px; background: url('s3/tile-ice.webp') center / 100% 100% no-repeat; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.wn-home .s3-tiles .wn-tile:not(.s3-pass) { aspect-ratio: 1; }
+.wn-home .s3-tiles .wn-tile:last-child { background-image: url('s3/tile-fire.webp'); }
+/* the ends keep their shape, only the middle gives way */
+.wn-home .s3-tiles .s3-pass { gap: 1px; padding: 4px 12% 9px; background: none; border: 0 solid transparent; border-image: url('s3/pass.webp') 0 200 0 200 fill / 0 58px stretch; }
+.wn-home .s3-tiles .s3-pass > img { width: 50px; height: auto; margin-top: -10px; filter: drop-shadow(0 3px 6px #000); }
+.s3-pass b { font-family: var(--wn-serif); font-size: min(5.4vw, 22px); line-height: 1; background: linear-gradient(180deg, #fff5d8, #efc062); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wn-tiles .s3-pass .s3-pass-lv { font-size: min(2.9vw, 12px); line-height: 1.25; }
+.wn-tiles .s3-pass .s3-pass-bar { width: 100%; max-width: 140px; height: 7px; margin-top: 3px; border-radius: 99px; background: rgba(3, 8, 20, 0.8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); overflow: hidden; }
+.s3-pass-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4fb2ff, #ffb347 75%, #ff7a2a); }
+.wn-tiles .s3-pass .s3-pass-n { position: absolute; top: -5px; right: -3px; }
+
+html.theme-s3.theme-winter .ps-s3 .ps-banner { background: linear-gradient(90deg, rgba(5, 13, 25, 0.8), rgba(5, 13, 25, 0.25) 62%), var(--pv-hero) right -34px top 45% / auto 128% no-repeat, #071222; }
+
+/* rating and the last change never run into the laurel: when both do not fit, the change goes to its own line */
+.wn-me-sub { flex-wrap: wrap; gap: 0 4px; max-width: 100%; }
+.wn-me-sub .delta { gap: 0; font-size: 0.7rem; }
+html.theme-s3 .wn-me, html.theme-s3 .wn-chat { background: linear-gradient(180deg, rgba(27, 42, 68, 0.82), rgba(12, 21, 40, 0.86)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* bottom bar: ice at the left end, fire at the right end, on every page */
+@media (max-width: 1000px) {
+  html.theme-s3.theme-winter body .bottom-nav { border: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 6px 12px; }
+  html.theme-s3 .bottom-nav .bn-item:not(.bn-active) { color: #b4c3e2; }
+  html.theme-s3 .bottom-nav::before { content: ''; position: absolute; z-index: -1; inset: -11px -4px -14px; pointer-events: none; border: 0 solid transparent; border-image: url('s3/bar.webp') 0 260 0 200 fill / 0 118px 0 91px stretch; }
+}

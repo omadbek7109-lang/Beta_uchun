@@ -4,6 +4,7 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
 import { appActive, openTelegramUrl } from '../services/telegram.ts';
 import { nyBoxSeason } from '../services/newYearBox.ts';
+import { isIceFire } from '../services/season.ts';
 import { FLECT_STARS_BOT } from './FlectBanner.tsx';
 
 const EVERY_MS = 6000;
@@ -32,7 +33,9 @@ const ALL_SLIDES: Slide[] = [
   { id: 'bookly', bg: 'winter/hero-bookly.webp', badge: 'wnb.booklyBadge', t1: 'wnb.bookly1', t2: 'wnb.bookly2', sub: 'wnb.booklySub', btn: 'wnb.booklyBtn', go: () => openBot('https://t.me/Booklym_app_Bot') },
   { id: 'flect', bg: 'winter/hero-flect.webp', badge: 'wnb.flectBadge', t1: 'wnb.flect1', t2: 'wnb.flect2', sub: 'wnb.flectSub', btn: 'wnb.flectBtn', go: () => openBot(`https://t.me/${FLECT_STARS_BOT}`) },
 ];
-const SLIDES = ALL_SLIDES.filter((s) => s.id !== 'quti' || nyBoxSeason());
+const S3_SLIDE: Slide = { id: 's3', badge: 's3.badge', t1: 's3.t1', t2: 's3.t2', sub: 's3.sub', btn: 's3.btn', go: () => navigate('/pass') };
+const S3 = isIceFire();
+const SLIDES = [...(S3 ? [S3_SLIDE] : []), ...ALL_SLIDES].filter((s) => (s.id !== 'quti' || nyBoxSeason()) && !(S3 && s.id === 'season'));
 
 /** Winter Arena banner: the season slide plus partner ads (Bookly, FLECT STARS) in the same look, sliding by themselves. */
 export function WinterHero() {
@@ -76,14 +79,16 @@ export function WinterHero() {
       }}
     >
       <span className="wn-hero-bgs" aria-hidden="true">
+        {S3 && <span className={`s3-hero-art ${s.id === 's3' ? 'is-on' : ''}`} />}
         {SLIDES.filter((x) => x.bg).map((x) => (
           <span key={x.id} className={`wn-hero-bg ${x.id === s.id ? 'is-on' : ''}`} style={{ backgroundImage: `url('${x.bg}')` }} />
         ))}
       </span>
       <span key={s.id} className="wn-hero-copy">
-        <span className="wn-hero-badge">{s.id === 'season' ? `❄ ${t(s.badge)}` : t(s.badge)}</span>
+        <span className="wn-hero-badge">{s.id === 'season' ? `❄ ${t(s.badge)}` : s.id === 's3' ? `❄️🔥 ${t(s.badge)}` : t(s.badge)}</span>
         <span className="wn-hero-title">
           <span>{t(s.t1)}</span>
+          {s.id === 's3' && <i>{t('s3.and')}</i>}
           <span>{t(s.t2)}</span>
         </span>
         <span className="wn-hero-sub">{t(s.sub)}</span>

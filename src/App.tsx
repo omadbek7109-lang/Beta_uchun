@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isWinter } from './services/season.ts';
+import { isIceFire, isWinter } from './services/season.ts';
 import { useAuth } from './auth/AuthProvider.tsx';
 import { Header, BottomNav } from './components/Header.tsx';
 import { SplashLoader } from './components/States.tsx';
@@ -85,6 +85,7 @@ export function App() {
   // Winter Season 02 look (1 Dec – 10 Jan); outside the dates the usual purple DAMEO
   useEffect(() => {
     document.documentElement.classList.toggle('theme-winter', isWinter());
+    document.documentElement.classList.toggle('theme-s3', isIceFire());
   }, []);
 
   if (!ready || !introDone || top === 'splash') return <SplashLoader />; // beta: #/splash shows the intro to look at

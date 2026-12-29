@@ -29,6 +29,7 @@ import { Modal } from '../components/Modal.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { TKey } from '../i18n/uz.ts';
 import { Link } from '../router.tsx';
+import { isIceFire } from '../services/season.ts';
 import { backendConfigured } from '../services/config.ts';
 import { readString, writeString } from '../services/localStore.ts';
 import { demoItemName } from '../services/demoShop.ts';
@@ -258,13 +259,15 @@ export function Pass() {
   ];
 
   // Season 02 "Winter City": its own banner and page background (the castle art)
-  const winter = data.season.n === 2;
+  // Season 03 "Muz va Olov": the same ice glass with the warriors; the rewards are still Season 02's until the new art is drawn
+  const s3 = isIceFire();
+  const winter = data.season.n === 2 || s3;
   return (
     <div
-      className={`page page-narrow ps-page ${winter ? 'ps-s2' : ''}`}
+      className={`page page-narrow ps-page ${winter ? 'ps-s2' : ''} ${s3 ? 'ps-s3' : ''}`}
       style={{
-        ['--pv-bg' as string]: `url(${img(winter ? 'pass/s2-bg-aurora.webp' : 'pass/hall-arena.webp')})`,
-        ['--pv-hero' as string]: `url(${img(winter ? 'pass/s2-banner.webp' : 'pass/hall-throne.webp')})`,
+        ['--pv-bg' as string]: `url(${img(s3 ? 's3/bg.webp' : winter ? 'pass/s2-bg-aurora.webp' : 'pass/hall-arena.webp')})`,
+        ['--pv-hero' as string]: `url(${img(s3 ? 's3/hero.webp' : winter ? 'pass/s2-banner.webp' : 'pass/hall-throne.webp')})`,
         ['--pv-card-free' as string]: `url(${img('pass/card-1.webp')})`,
         ['--pv-card-prem' as string]: `url(${img('pass/card-3.webp')})`,
         ['--pv-card-detail' as string]: `url(${img('pass/card-2.webp')})`,
@@ -867,6 +870,33 @@ function PassBeta({ allOpen, onChange }: { allOpen: boolean; onChange: () => voi
         {t('pass.t.reset')}
       </button>
     </section>
+  );
+}
+
+/** Season 03 Arena: the wide Pass tile between ice and fire — the player's own level and the way to the next one. */
+export function PassTile() {
+  const { t } = useI18n();
+  const { signedIn } = useAuth();
+  const [data, setData] = useState<PassState | null>(null);
+  useEffect(() => {
+    if (signedIn || !backendConfigured) getPass().then(setData, () => setData(null));
+  }, [signedIn]);
+  const lv = data?.level;
+  const pct = !lv ? 0 : lv.nextAt === null ? 100 : Math.round((lv.into / lv.step) * 100);
+  return (
+    <Link to="/pass" className="wn-tile s3-pass">
+      <img src="winter/ic-pass.webp" alt="" width={48} height={30} />
+      <b>Pass</b>
+      {lv && (
+        <>
+          <span className="s3-pass-lv">{t('pass.level', { n: lv.level })}</span>
+          <span className="s3-pass-bar" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </span>
+        </>
+      )}
+      {data && data.readyCount > 0 && <span className="notif-count s3-pass-n">{data.readyCount}</span>}
+    </Link>
   );
 }
 
