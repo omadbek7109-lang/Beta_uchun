@@ -275,6 +275,7 @@ function ItemModal({ item, equipped, onClose, onChanged }: { item: ShopItem; equ
             {item.discount_percent > 0 && <span className="badge badge-free">−{item.discount_percent}%</span>}
           </div>
           <p className="muted">{itemDesc(item, lang)}</p>
+          <div className="buy-bar">
           {item.owned || item.is_free ? (
             equipped ? (
               item.is_default ? (
@@ -328,6 +329,7 @@ function ItemModal({ item, equipped, onClose, onChanged }: { item: ShopItem; equ
               {t('wallet.balance')}: 🪙 {coins(balance)}
             </p>
           )}
+          </div>
         </div>
       </div>
     </Modal>

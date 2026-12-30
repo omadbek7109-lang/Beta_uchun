@@ -270,7 +270,7 @@ function StoneModal({ item, stock, starsPer1000, equipped, onClose, onChanged }:
               </span>
             )}
           </div>
-          {stock && <EditionPlate serial={stock.mine?.serial ?? null} supply={stock.supply} />}
+          {stock?.mine && <EditionPlate serial={stock.mine.serial} supply={stock.supply} />}
         </div>
         <div className="item-info">
           <div className="item-tags">
@@ -278,6 +278,7 @@ function StoneModal({ item, stock, starsPer1000, equipped, onClose, onChanged }:
             <RarityBadge r={item.rarity} />
           </div>
           <p className="muted">{itemDesc(item, lang)}</p>
+          <div className="buy-bar">
           {owned ? (
             equipped ? (
               item.is_free ? (
@@ -325,7 +326,7 @@ function StoneModal({ item, stock, starsPer1000, equipped, onClose, onChanged }:
               </div>
             </div>
           ) : (
-            <>
+            <div className="buy-row">
               <div className="ltd-price ltd-price-lg">
                 <strong>🪙 {coins(price)}</strong>
                 <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>
@@ -333,13 +334,14 @@ function StoneModal({ item, stock, starsPer1000, equipped, onClose, onChanged }:
               <button className="btn btn-primary btn-block btn-lg" onClick={() => setConfirm(true)}>
                 <LuShoppingBag /> {t('lb.buy')}
               </button>
-            </>
+            </div>
           )}
-          {signedIn && (
+          {signedIn && !owned && (
             <p className="muted small">
               {t('wallet.balance')}: 🪙 {coins(balance)}
             </p>
           )}
+          </div>
         </div>
       </div>
     </Modal>

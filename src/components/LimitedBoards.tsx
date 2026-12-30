@@ -175,7 +175,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
     try {
       const r = await shopBuy(item.slug, key.current) as { serial?: number; supply?: number | null };
       haptic('win');
-      toast('success', stock.always ? `${name}: ${t('shop.owned')}` : t('lb.bought', { name, serial: serialLabel(r.serial ?? 0, r.supply ?? stock.supply) }));
+      toast('success', t('lb.bought', { name, serial: r.serial ? serialLabel(r.serial, r.supply ?? stock.supply) : '' }).replace(/ {2,}/g, ' '));
       key.current = newKey();
       setConfirm(false);
       await onChanged();
@@ -217,7 +217,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
             </button>
           </div>
           {tab === 'art' ? <BoardArt url={item.image_url} size="lg" alt={name} className="ltd-detail-art" /> : <FullPreview item={item} />}
-          {!stock.always && <EditionPlate serial={stock.mine?.serial ?? null} supply={stock.supply} />}
+          {stock.mine && !stock.always && <EditionPlate serial={stock.mine.serial} supply={stock.supply} />}
         </div>
         <div className="item-info">
           <div className="item-tags">
@@ -225,8 +225,9 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
             <RarityBadge r={item.rarity} />
           </div>
           <p className="muted">{itemDesc(item, lang)}</p>
-          {!stock.mine && <Remaining stock={stock} />}
-          {!stock.always && <p className="muted small">{t('lb.serialNote')}</p>}
+          {!stock.mine && !(stock.supply === null && !stock.always) && <Remaining stock={stock} />}
+          {!stock.mine && !stock.always && <p className="muted small">{t('lb.serialNote')}</p>}
+          <div className="buy-bar">
           {stock.mine ? (
             <>
               <p className="ltd-mine ltd-mine-lg">
@@ -268,7 +269,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
               </div>
             </div>
           ) : (
-            <>
+            <div className="buy-row">
               <div className="ltd-price ltd-price-lg">
                 {price === 0 ? (
                   <strong className="price-free">{t('shop.free')}</strong>
@@ -282,13 +283,14 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
               <button className="btn btn-primary btn-block btn-lg" onClick={() => setConfirm(true)}>
                 <LuShoppingBag /> {price === 0 ? t('lb.claim') : t('lb.buy')}
               </button>
-            </>
+            </div>
           )}
-          {signedIn && (
+          {signedIn && !stock.mine && (
             <p className="muted small">
               {t('wallet.balance')}: 🪙 {coins(balance)}
             </p>
           )}
+          </div>
         </div>
       </div>
     </Modal>

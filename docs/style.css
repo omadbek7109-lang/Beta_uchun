@@ -11641,3 +11641,28 @@ html.theme-s3 .spw2-bar span { background: linear-gradient(90deg, #4fb2ff, #d7ef
 
 /* always-on-sale boards above the Limited Collection */
 .ltd-grid-new { margin-bottom: 26px; }
+
+/* ---------- shop windows: price and the buy button always stay on screen ---------- */
+.buy-bar { display: grid; gap: 6px; }
+.buy-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.buy-row .ltd-price { display: grid; gap: 4px; justify-items: start; margin: 0; }
+.buy-row .btn { min-width: 0; padding-inline: 12px; }
+@media (max-width: 719px) {
+  .modal:has(.buy-bar) { --mp: 18px; padding: 16px var(--mp) var(--mp); }
+  .modal:has(.buy-bar) .modal-head { margin-bottom: 10px; }
+  .modal .ltd-detail:has(.buy-bar), .modal .item-detail:has(.buy-bar) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .modal .item-info:has(.buy-bar) { display: contents; }
+  .modal .buy-bar {
+    position: sticky;
+    bottom: calc(-1 * var(--mp));
+    z-index: 6;
+    margin: 4px calc(-1 * var(--mp)) calc(-1 * var(--mp));
+    padding: 12px var(--mp) 14px;
+    border-top: 1px solid rgba(150, 190, 240, 0.2);
+    background: #0a1526;
+    box-shadow: 0 -10px 20px rgba(4, 8, 18, 0.55);
+  }
+  .modal .buy-bar > p { margin: 0; }
+}
+/* messages go to the top while such a window is open: at the bottom they covered its button */
+body:has(.modal .buy-bar) .toasts { bottom: auto; top: calc(10px + max(var(--tg-top, 0px), env(safe-area-inset-top, 0px))); }
