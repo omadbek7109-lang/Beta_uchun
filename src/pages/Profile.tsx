@@ -4,7 +4,7 @@ import { useWeekTitle } from '../services/eventWeek.ts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
 import { BadgeArt, NameEmoji, PassFrame, ProfileBg, TitleTag, useWorn } from '../components/PassArt.tsx';
-import { LuCamera, LuChartColumn, LuCheck, LuChevronDown, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuShield, LuSwords, LuTrophy, LuX, LuFootprints } from 'react-icons/lu';
+import { LuCamera, LuChartColumn, LuCheck, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuShield, LuSwords, LuTrophy, LuX, LuFootprints } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar, LevelBadge, isPhoto } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
@@ -247,13 +247,14 @@ function ProfileView({ view }: { view: View }) {
         <div className="pf2-card-head">
           <LuChartColumn className="pf2-card-ico pf2-violet" />
           <h2 className="pf2-card-title">{t('pf.statsTitle')}</h2>
-          <label className="pf2-select">
-            <select value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('pf.period')}>
-              <option value="week">{t('pf.period.week')}</option>
-              <option value="all">{t('pf.period.all')}</option>
-            </select>
-            <LuChevronDown aria-hidden="true" />
-          </label>
+          {/* our own two buttons: a <select> opens the phone's grey system window */}
+          <div className="pf2-period" role="group" aria-label={t('pf.period')}>
+            {(['week', 'all'] as Period[]).map((x) => (
+              <button key={x} type="button" className={period === x ? 'is-on' : ''} aria-pressed={period === x} onClick={() => setPeriod(x)}>
+                {t(x === 'week' ? 'pf.period.week' : 'pf.period.all')}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="pf2-stats-body">
           <div className="pf2-donut" style={{ ['--pct' as string]: `${games ? rate : 0}` }} role="img" aria-label={`${rate}% ${t('pf.winShort')}`}>
