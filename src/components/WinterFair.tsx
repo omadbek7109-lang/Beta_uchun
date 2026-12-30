@@ -10,7 +10,7 @@ import { demoBuyStars } from '../services/demoShop.ts';
 import { countdown, FAIR, FAIR_ITEMS, FAIR_OFFERS, FAIR_PIECE_ITEMS, fairEndsAt, fairState, fairTest, fairTryBoard, setFairTest, type FairKind, type FairOffer, type FairTest } from '../services/fair.ts';
 import { equipCosmetic, getPass, PASS_EVENT } from '../services/pass/index.ts';
 import { demoGrantFrame } from '../services/pass/demo.ts';
-import { coins, equipItem, newKey, shopBuy, shopCatalog } from '../services/shop.ts';
+import { coins, equipItem, newKey, shopBuy, shopCatalog, wearBought } from '../services/shop.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
 import { FAIR_COVER_EVENT } from './FairCover.tsx';
@@ -85,6 +85,16 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
   const has = (o: FairOffer) => !!mine?.owned.has(`${o.kind}:${o.id}`);
   const worn = (o: FairOffer) => mine?.[o.kind] === o.id;
 
+  /** what was just bought is worn at once; a piece set brings its own board along */
+  const wearNew = async (o: FairOffer) => {
+    if (o.kind === 'frame') return void (await equipCosmetic('frame', o.id).catch(() => undefined));
+    const slugs: Array<['piece' | 'board', string | null | undefined]> = o.kind === 'piece' ? [['piece', o.id], ['board', fairTryBoard(o.id)]] : [['board', o.id]];
+    for (const [slot, slug] of slugs) {
+      const item = [...FAIR_ITEMS, ...FAIR_PIECE_ITEMS].find((i) => i.slug === slug);
+      if (item && (await wearBought(slot, item.slug))) cos?.setEquipped(slot, { slug: item.slug, style: item.style });
+    }
+  };
+
   const buy = async (o: FairOffer, pay: 'stars' | 'coins') => {
     setBusy(true);
     try {
@@ -107,7 +117,8 @@ export function WinterFair({ onChanged }: { onChanged: () => void | Promise<void
         demoGrantFrame(o.id);
       }
       haptic('win');
-      toast('success', t('fair.bought', { name: name(o) }));
+      await wearNew(o);
+      toast('success', t('shop.boughtOn', { name: name(o) }));
       setPick(null);
       await onChanged();
       await cos?.refreshWallet();

@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
-import { boardArt, coins, equipItem, itemDesc, itemName, newKey, serialLabel, shopBuy, type BoardStock, type ShopItem } from '../services/shop.ts';
+import { boardArt, coins, equipItem, itemDesc, itemName, newKey, serialLabel, shopBuy, wearBought, type BoardStock, type ShopItem } from '../services/shop.ts';
 import { SbError } from '../services/supabase.ts';
 import { haptic } from '../services/telegram.ts';
 import { useAuthDialog } from './AuthDialog.tsx';
@@ -175,7 +175,9 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
     try {
       const r = await shopBuy(item.slug, key.current) as { serial?: number; supply?: number | null };
       haptic('win');
-      toast('success', t('lb.bought', { name, serial: r.serial ? serialLabel(r.serial, r.supply ?? stock.supply) : '' }).replace(/ {2,}/g, ' '));
+      const on = await wearBought('board', item.slug);
+      if (on) cos?.setEquipped('board', { slug: item.slug, style: item.style });
+      toast('success', on ? t('shop.boughtOn', { name }) : t('lb.bought', { name, serial: r.serial ? serialLabel(r.serial, r.supply ?? stock.supply) : '' }).replace(/ {2,}/g, ' '));
       key.current = newKey();
       setConfirm(false);
       await onChanged();
@@ -232,10 +234,11 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
             <>
               <p className="ltd-mine ltd-mine-lg">
                 <LuCheck /> {stock.always ? t('shop.owned') : t('lb.yours', { serial: serialLabel(stock.mine.serial, stock.supply) })}
+                {equipped && ` · ${t('shop.equipped')}`}
               </p>
               {equipped ? (
                 <button className="btn btn-secondary btn-block" onClick={() => equip(false)} disabled={busy !== null}>
-                  {busy === 'equip' ? <LuLoader className="spin" /> : <LuCheck />} {t('shop.unequip')}
+                  {busy === 'equip' && <LuLoader className="spin" />} {t('shop.unequip')}
                 </button>
               ) : (
                 <button className="btn btn-primary btn-block" onClick={() => equip(true)} disabled={busy !== null}>

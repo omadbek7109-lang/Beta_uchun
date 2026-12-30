@@ -108,7 +108,10 @@ function backfillItems(s: State) {
 }
 const save = (s: State) => {
   const seasons = Object.fromEntries(Object.entries(s.seasons).sort(([a], [b]) => Number(b) - Number(a)).slice(0, 4));
-  writeJSON(KEY, { ...s, seasons });
+  const next = { ...s, seasons };
+  // reading also comes through here: without a real change there is no event, or a listener that reads would loop forever
+  if (JSON.stringify(readJSON<unknown>(KEY, null)) === JSON.stringify(next)) return;
+  writeJSON(KEY, next);
   try {
     window.dispatchEvent(new Event(PASS_EVENT));
   } catch {

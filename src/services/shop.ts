@@ -83,6 +83,8 @@ export const shopCatalog = () => (beta ? Promise.resolve(demoCatalog()) : db.rpc
 export const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
 export const shopBuy = (slug: string, key: string) => beta ? demoBuy(slug, key) : db.rpc<{ ok: boolean; balance: number; duplicate?: boolean }>('shop_buy', { p_slug: slug, p_key: key });
 export const equipItem = (slot: Slot | 'background', slug: string | null) => beta ? demoEquip(slot as Slot, slug) : db.rpc<{ ok: boolean }>('equip_item', { p_slot: slot, p_slug: slug });
+/** What was just bought is worn at once (the last purchase wins). The purchase stands even if this fails: false = not worn. */
+export const wearBought = (slot: Slot | 'background', slug: string) => equipItem(slot, slug).then(() => true, () => false);
 export const cosmeticsOf = (userId: string) => beta ? Promise.resolve(demoCosmetics(userId)) : db.rpc<{ piece: Cosmetic | null; board: Cosmetic | null; effect: Cosmetic | null } | null>('cosmetics_of', { p_user: userId });
 export const walletMe = () => beta ? Promise.resolve({ balance: demoBalance(), updated_at: null as string | null }) : db.rpc<{ balance: number; updated_at: string | null }>('wallet_me');
 export const walletHistory = (before?: number) => beta ? Promise.resolve(demoHistory(before)) : db.rpc<LedgerRow[]>('wallet_history', before ? { p_limit: 30, p_before: before } : { p_limit: 30 });
