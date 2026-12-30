@@ -11494,3 +11494,18 @@ html.theme-s3 .sheet .menu-rows-card { background: rgba(12, 26, 48, 0.86); borde
 html.theme-s3.theme-winter .menu-tiles-round .menu-tile-art img { background: radial-gradient(60% 60% at 50% 40%, rgba(70, 160, 235, 0.4), rgba(9, 22, 44, 0.95)); border: 1.5px solid #6cc0fb; box-shadow: 0 0 12px rgba(80, 180, 255, 0.35); filter: none; }
 html.theme-s3.theme-winter .menu-tiles-round li:nth-child(4n + 3) .menu-tile-art img, html.theme-s3.theme-winter .menu-tiles-round li:nth-child(4n) .menu-tile-art img { background: radial-gradient(60% 60% at 50% 40%, rgba(235, 100, 40, 0.42), rgba(34, 14, 14, 0.95)); border-color: #ff8a3a; box-shadow: 0 0 12px rgba(255, 115, 40, 0.35); }
 html.theme-winter .wlb-page .wlb-podium { margin-top: 12px; }
+
+/* Season 03 podium (s3/podium.webp): the avatar stands on the flat top, the name and the score are a plate on the front */
+.s3-podium { aspect-ratio: 900 / 450; }
+.s3-podium .wlb-podium-img { filter: none; }
+.s3-podium .wlb-pod { gap: 0; width: 28%; padding: 0 4px 3px; }
+.s3-podium .wlb-pod::before { content: ''; position: absolute; z-index: 0; inset: auto 0 0; height: 34px; border-radius: 10px; background: linear-gradient(180deg, rgba(10, 26, 46, 0.9), rgba(4, 11, 22, 0.94)); border: 1px solid #79c4f5; }
+.s3-podium .wlb-pod-1::before { background: linear-gradient(90deg, rgba(12, 38, 66, 0.92), rgba(12, 16, 26, 0.94) 50%, rgba(66, 24, 12, 0.92)) padding-box, linear-gradient(90deg, #7ccbff, #fff0d8 50%, #ff8a3a) border-box; border-color: transparent; }
+.s3-podium .wlb-pod-3::before { background: linear-gradient(180deg, rgba(48, 20, 13, 0.92), rgba(18, 9, 9, 0.95)); border-color: #f08a45; }
+.s3-podium .wlb-pod > * { position: relative; }
+.s3-podium .wlb-pod-1 { left: 50.8%; bottom: 31%; }
+.s3-podium .wlb-pod-2 { left: 21.7%; bottom: 16%; }
+.s3-podium .wlb-pod-3 { left: 79.7%; bottom: 11%; }
+.s3-podium .wlb-pod-name { margin-top: 15px; font-size: 0.75rem; line-height: 16px; }
+.s3-podium .wlb-pod-val { font-size: 0.74rem; line-height: 14px; color: #ffe9b8; }
+html.theme-s3.theme-winter .menu-tiles-round .menu-tile-art img { padding: 9px; }

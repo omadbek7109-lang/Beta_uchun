@@ -17,7 +17,7 @@ import { inTelegram } from '../services/telegram.ts';
 import { useTheme } from '../theme/ThemeProvider.tsx';
 import { useAuthDialog } from './AuthDialog.tsx';
 import { Avatar, LevelBadge } from './Avatar.tsx';
-import { isWinter } from '../services/season.ts';
+import { isIceFire, isWinter } from '../services/season.ts';
 import { closeMainMenu, useMainMenuOpen } from './menuStore.ts';
 
 interface Item {
@@ -169,7 +169,7 @@ export function MenuSheet() {
                 {tiles.map((i) => (
                   <li key={i.to}>
                     <Link to={i.to} className={`menu-tile ${winter && ART[i.to] ? 'menu-tile-art' : ''}`} onClick={onClose}>
-                      {winter && ART[i.to] ? <img src={`winter/menu/${ART[i.to]}.webp`} alt="" width={52} height={52} decoding="async" /> : <i.icon />}
+                      {winter && ART[i.to] ? <img src={`${isIceFire() ? 's3' : 'winter'}/menu/${ART[i.to]}.webp`} alt="" width={52} height={52} decoding="async" /> : <i.icon />}
                       <span>{t(i.key)}</span>
                     </Link>
                   </li>

@@ -9,6 +9,7 @@ import { awardFor, BEARS_EVENT, currentSeason, dailyBoard, inviteBoard, listAwar
 import { everyActive } from '../services/telegram.ts';
 import { splitDuration } from '../services/weekly.ts';
 import type { Player } from '../types/models.ts';
+import { isIceFire } from '../services/season.ts';
 import { Avatar } from './Avatar.tsx';
 import { NameMark } from './PrestigeBadge.tsx';
 
@@ -41,8 +42,8 @@ export function WinterPodium({ top }: { top: PodiumEntry[] }) {
     { p: top[2], n: 3, cls: 'wlb-pod-3' },
   ];
   return (
-    <section className="wlb-podium">
-      <img className="wlb-podium-img" src="winter/podium.webp" alt="" aria-hidden="true" />
+    <section className={`wlb-podium ${isIceFire() ? 's3-podium' : ''}`}>
+      <img className="wlb-podium-img" src={isIceFire() ? 's3/podium.webp' : 'winter/podium.webp'} alt="" aria-hidden="true" />
       {slots.map(({ p, n, cls }) => (
         <Link key={p.id} to={`/profile/${p.id}`} className={`wlb-pod ${cls}`}>
           <Avatar userId={p.id} name={p.username} seed={p.avatar} size={n === 1 ? 62 : 50} ring={n === 1 ? 'gold' : n === 2 ? 'silver' : 'bronze'} />
