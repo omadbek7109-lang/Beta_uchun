@@ -38,6 +38,13 @@ const ART: ArtBoard[] = [
     light: '#dfcbb9', dark: '#3c628e', edge: '#1c2b45', hl: '#ffd36b', coord: '#ffffff',
     fi: [0.1376, 0.1257, 0.8632, 0.8655],
   },
+  {
+    n: 'ormon', uz: "Sehrli o'rmon", en: 'Enchanted Forest', rarity: 'legendary',
+    duz: "Qadimiy daraxt, ichida barg qotib qolgan qahrabo, mox va qo'ziqorinlar.",
+    den: 'Ancient wood, leaves frozen in glowing amber, moss and mushrooms.',
+    light: '#e2bd85', dark: '#4e2a18', edge: '#2c1a10', hl: '#ffd36b', coord: '#fff1d6',
+    fi: [0.1459, 0.1204, 0.8573, 0.8389],
+  },
 ];
 
 export const S3_ITEMS: ShopItem[] = ART.map(
