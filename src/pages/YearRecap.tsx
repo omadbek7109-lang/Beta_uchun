@@ -7,7 +7,7 @@ import { navigate } from '../router.tsx';
 import { referralLink, referralOverview } from '../services/referral.ts';
 import { appActive, botUsername, DAMEO_BOT, haptic, tg } from '../services/telegram.ts';
 import {
-  canDownload, canStory, demoPicture, DEMOS, downloadStory, drawStory, emblemOf, iconOf, loadRecap, markRecapSeen, openStory, peakLevel, recapLink, shareRecap, storyStats, titleOf, uploadStory, winPct, YR_MIN_GAMES,
+  achievementsOf, canDownload, canStory, demoPicture, DEMOS, downloadStory, drawStory, emblemOf, iconOf, loadRecap, markRecapSeen, openStory, peakLevel, recapLink, shareRecap, titleOf, uploadStory, winPct, YR_MIN_GAMES,
   type StatKey, type YearRecap as Recap,
 } from '../services/yearRecap.ts';
 
@@ -100,7 +100,6 @@ export function YearRecap() {
 
   const title = data ? t(`yr.t.${titleOf(data)}` as TKey) : '';
   const time = data ? (data.minutes < 90 ? t('yr.min', { n: Math.max(1, data.minutes) }) : t('yr.hour', { n: num(Math.round(data.minutes / 60)) })) : '';
-  const better = data?.better != null && data.better >= 50 ? t('yr.betterS', { n: data.better }) : null;
 
   // the picture is drawn while the slides are still playing, so it is ready on the last one
   const draw = useCallback(() => {
@@ -111,7 +110,7 @@ export function YearRecap() {
       data,
       {
         head: t('yr.s.head'), games: t('yr.s.games'), title, ask: t('yr.s.ask', { bot }),
-        stats: storyStats(data).map((s) => ({ key: s.key, value: s.key === 'top' ? `TOP ${s.value}%` : s.key === 'pct' ? `${s.value}%` : num(s.value), label: t(`yr.s.${s.key}` as TKey) })),
+        stats: achievementsOf(data).map((s) => ({ key: s.key, value: t(`yr.v.${s.key}` as TKey, { n: num(s.value) }), label: t(`yr.s.${s.key}` as TKey) })),
       },
       num(data.games),
     ).then(
@@ -245,9 +244,15 @@ export function YearRecap() {
             <span className="yr-num">{num(r.wins)}</span>
             <p className="yr-lead">{t('yr.winsB')}</p>
             <ul className="yr-facts">
-              {r.streak >= 2 && <Fact icon="streak">{t('yr.streakS', { n: r.streak })}</Fact>}
-              {better && <Fact icon="wins">{better}</Fact>}
-              <Fact icon="peak">
+              {achievementsOf(r, 9)
+                .filter((s) => ['week', 'day', 'streak', 'bestDay', 'beaten'].includes(s.key))
+                .slice(0, 3)
+                .map((s) => (
+                  <Fact key={s.key} icon={s.key}>
+                    {t(`yr.f.${s.key}` as TKey, { n: num(s.value) })}
+                  </Fact>
+                ))}
+              <Fact icon="level">
                 {t('yr.peakA')}: <b>{num(r.peak)}</b> ({t('yr.peakB', { n: peakLevel(r) })})
               </Fact>
             </ul>
