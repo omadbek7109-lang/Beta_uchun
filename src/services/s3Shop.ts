@@ -39,6 +39,13 @@ const ART: ArtBoard[] = [
     fi: [0.1376, 0.1257, 0.8632, 0.8655],
   },
   {
+    n: 'ametist', uz: 'Ametist', en: 'Amethyst', rarity: 'legendary',
+    duz: "Yorilgan tosh ichidagi binafsha kristallar, agat to'lqinlari va pushti tilla.",
+    den: 'Violet crystals inside a split geode, agate waves and rose gold.',
+    light: '#e8ccb5', dark: '#64226f', edge: '#2a1038', hl: '#ffd36b', coord: '#ffffff',
+    fi: [0.1443, 0.1305, 0.8581, 0.8383],
+  },
+  {
     n: 'ormon', uz: "Sehrli o'rmon", en: 'Enchanted Forest', rarity: 'legendary',
     duz: "Qadimiy daraxt, ichida barg qotib qolgan qahrabo, mox va qo'ziqorinlar.",
     den: 'Ancient wood, leaves frozen in glowing amber, moss and mushrooms.',
