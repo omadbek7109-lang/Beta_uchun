@@ -11359,15 +11359,15 @@ html.theme-s3.theme-winter body::before { display: none; }
 html.theme-s3.theme-winter .header::before { background: linear-gradient(180deg, rgba(5, 13, 25, 0.6), rgba(5, 13, 25, 0)) 0 0 / 100% calc(100% - 16px) no-repeat, var(--hd-bg); }
 
 /* banner: the two warriors stand on the search plate; the art has soft edges of its own */
-.s3-hero-art { position: absolute; right: 0; bottom: calc(150px + 18px - min(100vw, 520px) * 0.262); width: min(100vw, 520px); aspect-ratio: 1; background: url('s3/hero.webp') center / 100% 100% no-repeat; opacity: 0; transition: opacity 0.7s ease; }
+.s3-hero-art { position: absolute; right: 0; bottom: calc(150px + 18px - min(100vw, 520px) * 0.262); width: min(100vw, 520px); aspect-ratio: 1; background: center / 100% 100% no-repeat; opacity: 0; transition: opacity 0.7s ease; }
 .s3-hero-art.is-on { opacity: 1; }
-.wn-slide-s3 .wn-hero-copy { flex: 1; padding-bottom: 14px; }
+.has-s3-art .wn-hero-copy { flex: 1; padding-bottom: 14px; }
 .wn-slide-s3 .wn-hero-title { flex-direction: row; align-items: baseline; gap: 0.2em; font-size: min(7.6vw, 32px); }
 .wn-slide-s3 .wn-hero-title i { font-style: normal; font-size: 0.8em; color: #dfe7f5; text-shadow: 0 2px 8px #000; }
 .wn-slide-s3 .wn-hero-title > span { background: linear-gradient(180deg, #ffffff, #9fd4ff 55%, #4fa3ec); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85)); }
 .wn-slide-s3 .wn-hero-title > span:last-child { background-image: linear-gradient(180deg, #ffe08a, #ff9a3d 50%, #f0521c); }
 .wn-slide-s3 .wn-hero-sub { max-width: none; white-space: nowrap; font-family: var(--wn-serif); font-size: min(3.7vw, 15px); color: #ffe9c4; text-shadow: 0 1px 5px #000; }
-.wn-slide-s3 .wn-hero-btn { margin-top: auto; padding: 9px 18px; font-size: 15px; }
+.has-s3-art .wn-hero-btn { margin-top: auto; padding: 9px 18px; font-size: 15px; }
 
 html.theme-s3 .wn-find { margin: 0 1%; aspect-ratio: 1100 / 314; padding: 0 5.5% 0 33%; background-image: url('s3/find.webp'); }
 html.theme-s3 .wn-find-text { padding-top: 0; }
@@ -11603,3 +11603,15 @@ html.theme-s3 .result .row-actions .btn-primary { flex-basis: 100%; order: -1; m
 html.theme-s3 .result .row-actions .btn-ghost, html.theme-s3 .result .row-actions .btn-secondary { color: #dcecff; background: rgba(24, 58, 94, 0.7); border: 1px solid rgba(120, 190, 245, 0.4); border-radius: 999px; }
 html.theme-s3 .achat-menu { background: #10294a; }
 html.theme-s3 .achat-menu button:is(:active, :hover) { background: rgba(80, 170, 240, 0.2); }
+
+/* Season 03 partner slides (FLECT STARS, Bookly) */
+.s3-art-flect { width: min(90vw, 470px); bottom: calc(150px + 16px - min(90vw, 470px) * 0.2); }
+.s3-art-bookly { width: min(94vw, 490px); bottom: calc(150px + 14px - min(94vw, 490px) * 0.24); }
+.has-s3-art:not(.wn-slide-s3) .wn-hero-title { font-size: min(6.9vw, 29px); filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.8)); }
+.has-s3-art:not(.wn-slide-s3) .wn-hero-title > span:first-child { color: #eaf5ff; }
+.has-s3-art:not(.wn-slide-s3) .wn-hero-title > span:last-child { background-image: linear-gradient(180deg, #ffe08a, #ff9a3d 55%, #f0521c); }
+.has-s3-art:not(.wn-slide-s3) .wn-hero-sub { max-width: 42%; color: #dcebff; text-shadow: 0 1px 4px #000, 0 0 10px #050d19; }
+.has-s3-art:not(.wn-slide-s3) .wn-hero-sub { max-width: min(45vw, 200px); text-wrap: balance; }
+/* every slide has the same height, so the page below does not jump when they change */
+html.theme-s3 .wn-hero { min-height: max(44vh, calc(var(--header-h) + var(--tg-top, 0px) + 22px + 236px)); }
+html.theme-s3.in-telegram .wn-hero { min-height: max(44vh, calc(var(--header-h) + var(--tg-top, 0px) + 40px + 236px)); }
