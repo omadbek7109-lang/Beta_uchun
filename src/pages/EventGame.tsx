@@ -12,6 +12,7 @@ import { navigate, useRoute } from '../router.tsx';
 import { botAnswer, questionDeck, type QuizQuestion } from '../services/quiz.ts';
 import { playSound, quizSound, startEventMusic, stopEventMusic } from '../services/sound.ts';
 import { haptic } from '../services/telegram.ts';
+import { LeaveGuard } from '../components/LeaveGuard.tsx';
 import { OutOfTickets, TicketIcon, TicketShop } from '../components/EventTickets.tsx';
 import { TICKET_COST, enterWithPass, newPass, spendTickets, useTickets } from '../services/eventTickets.ts';
 import { weekAward } from '../services/eventWeek.ts';
@@ -1208,6 +1209,9 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
       </div>
     );
 
+  // vs the bot the ticket is taken at once, online with the first move
+  const guardNode = <LeaveGuard active={!over && (!!online || (!!pass && !trivia))} text={t(!online ? 'lv.bot' : game.history.length ? 'lv.opp' : 'lv.free', { a: oppName })} />;
+
   const overNode = over && (
 
         <div className="ev-over">
@@ -1284,6 +1288,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
     };
     return (
       <div className="page ev-game ev-trivia tv2">
+        {guardNode}
         <div className="tv2-head">
           <button type="button" className="icon-btn" onClick={leave} aria-label={t('ev.back')}>
             <LuArrowLeft />
@@ -1381,6 +1386,7 @@ export function EventGame({ mode, online }: { mode: EventMode; online?: OnlineCt
 
   return (
     <div className={`page ev-game ev-${mode}`}>
+      {guardNode}
       <div className="ev-top">
         <button type="button" className="icon-btn" onClick={leave} aria-label={t('ev.back')}>
           <LuArrowLeft />

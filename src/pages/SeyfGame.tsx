@@ -9,6 +9,7 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate, useRoute } from '../router.tsx';
 import { DEMO_WALLET_EVENT, demoBalance, demoWalletApply } from '../services/demoWallet.ts';
 import type { OnlineCtx } from '../services/eventRoom.ts';
+import { LeaveGuard } from '../components/LeaveGuard.tsx';
 import { WeekGain } from '../components/EventWeek.tsx';
 import { TICKET_COST, canPlay, enterWithPass, newPass, useTickets } from '../services/eventTickets.ts';
 import { weekAward } from '../services/eventWeek.ts';
@@ -314,6 +315,7 @@ export function SeyfGame({ online }: { online?: OnlineCtx }) {
           </div>
         </div>
       )}
+      <LeaveGuard active={!over && !m.unpaid} text={t(phase !== 'play' ? 'lv.free' : online ? 'lv.opp' : 'lv.bot', { a: oppName })} />
       <OutOfTickets open={lost && !shop} onClose={() => (m.unpaid ? leave() : setNoTickets(false))} onShop={() => setShop(true)} />
       <TicketShop
         open={shop}
