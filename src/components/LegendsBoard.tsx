@@ -149,7 +149,6 @@ function WinterLegends() {
           {legends.map(({ player, state }, i) => (
             <li key={player.id}>
               <Link to={`/profile/${player.id}`} className={`wlg-card ${i === 0 ? 'wlg-card-1' : ''} ${player.id === me?.id ? 'is-me' : ''}`}>
-                <LuCrown className="wlg-card-crown" aria-hidden="true" />
                 {i === 0 && <img className="wlg-lion" src="winter/lg-lion.webp" alt="" aria-hidden="true" onError={hideImg} />}
                 <span className="wlg-hex">{i + 1}</span>
                 <LegendAvatar player={player} state={state} size={58} />

@@ -9302,7 +9302,6 @@ button.wlb-banner { cursor: pointer; }
 .wlb-pod-1 { left: 50%; bottom: 55%; }
 .wlb-pod-2 { left: 22.5%; bottom: 45%; }
 .wlb-pod-3 { left: 79%; bottom: 43%; }
-.wlb-pod-crown { color: #ffd76a; font-size: 1.3rem; filter: drop-shadow(0 0 6px rgba(255, 215, 106, 0.7)); margin-bottom: -2px; }
 .wlb-pod-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 0.8rem; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 .wlb-pod-val { font-size: 0.74rem; font-weight: 800; color: #ffe39a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); white-space: nowrap; }
 
@@ -9528,7 +9527,6 @@ button.wlb-banner { cursor: pointer; }
   filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.35));
 }
 .wlg-card > * { position: relative; z-index: 2; }
-.wlg-card-crown { position: absolute !important; top: -16px; left: 50%; transform: translateX(-50%); z-index: 3 !important; font-size: 1.9rem; color: #ffd76a; filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.7)); }
 .wlg-card > .wlg-lion { position: absolute; z-index: -1; right: 5%; top: 9%; bottom: 7%; height: 84%; width: auto; max-width: 42%; object-fit: cover; object-position: left center; opacity: 0.6; border-radius: 0 12px 12px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%); mask-image: linear-gradient(90deg, transparent, #000 50%); pointer-events: none; }
 .wlg-hex {
   display: grid;
@@ -11479,3 +11477,20 @@ html.theme-s3.theme-winter .pv-node::before { background: linear-gradient(90deg,
 /* switches, focus rings, links */
 :root.theme-s3.theme-winter[data-theme='dark'] { --accent: #58aef0; --accent-hover: #86c8fa; --accent-soft: #10304f; --on-accent: #04203a; }
 html.theme-s3 .pkg-price { color: #fff !important; background: var(--s3-duo) !important; border: 1.5px solid transparent; box-shadow: none; }
+
+/* podium: no line-icon crown above the first place (owner, 30 Dec); the scores stand clear of the snow */
+.wlb-pod-1 { bottom: 60%; }
+.wlb-pod-2 { bottom: 50%; }
+.wlb-pod-3 { bottom: 48%; }
+
+/* Season 03 main menu: the season night behind it, ice rims on the left, fire rims on the right */
+html.theme-s3.theme-winter .sheet { background: linear-gradient(180deg, rgba(6, 14, 28, 0.55), rgba(6, 14, 28, 0.8)), #050d19 url('s3/bg.webp') center / cover no-repeat !important; }
+html.theme-s3.theme-winter .sheet-head { background: none !important; }
+html.theme-s3.theme-winter .sheet-coins { background: linear-gradient(100deg, #10304f, #0c1a30 50%, #30160f) padding-box, linear-gradient(100deg, #6cc6ff, #dff1ff 45%, #ffdcb4 58%, #ff7a2a) border-box !important; border: 1.5px solid transparent !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+html.theme-s3.theme-winter .sheet-coins-label { color: #bfe3ff !important; }
+html.theme-s3 .sheet-me-open { color: #8fd0ff; }
+html.theme-s3 .menu-row-ico { color: #bfe3ff; background: rgba(80, 170, 240, 0.18); }
+html.theme-s3 .sheet .menu-rows-card { background: rgba(12, 26, 48, 0.86); border-color: rgba(120, 190, 245, 0.35); }
+html.theme-s3.theme-winter .menu-tiles-round .menu-tile-art img { background: radial-gradient(60% 60% at 50% 40%, rgba(70, 160, 235, 0.4), rgba(9, 22, 44, 0.95)); border: 1.5px solid #6cc0fb; box-shadow: 0 0 12px rgba(80, 180, 255, 0.35); filter: none; }
+html.theme-s3.theme-winter .menu-tiles-round li:nth-child(4n + 3) .menu-tile-art img, html.theme-s3.theme-winter .menu-tiles-round li:nth-child(4n) .menu-tile-art img { background: radial-gradient(60% 60% at 50% 40%, rgba(235, 100, 40, 0.42), rgba(34, 14, 14, 0.95)); border-color: #ff8a3a; box-shadow: 0 0 12px rgba(255, 115, 40, 0.35); }
+html.theme-winter .wlb-page .wlb-podium { margin-top: 12px; }

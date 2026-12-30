@@ -45,7 +45,6 @@ export function WinterPodium({ top }: { top: PodiumEntry[] }) {
       <img className="wlb-podium-img" src="winter/podium.webp" alt="" aria-hidden="true" />
       {slots.map(({ p, n, cls }) => (
         <Link key={p.id} to={`/profile/${p.id}`} className={`wlb-pod ${cls}`}>
-          {n === 1 && <LuCrown className="wlb-pod-crown" aria-hidden="true" />}
           <Avatar userId={p.id} name={p.username} seed={p.avatar} size={n === 1 ? 62 : 50} ring={n === 1 ? 'gold' : n === 2 ? 'silver' : 'bronze'} />
           <span className="wlb-pod-name">
             {p.username} <NameMark userId={p.id} size={16} />
