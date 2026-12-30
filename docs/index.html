@@ -16,12 +16,16 @@
     </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <!-- winter intro art: downloads together with the app code (not after it), so the intro shows the picture at once -->
-    <link rel="preload" as="image" href="winter/splash.webp" fetchpriority="high" />
+    <script>
+      // Season 03 "Muz va Olov" dates: the same two moments as in src/services/season.ts (season.test.ts compares them)
+      window.DAMEO_S3 = Date.now() >= Date.parse('2026-12-30T00:00:00+05:00') && Date.now() < Date.parse('2027-01-24T00:00:00+05:00');
+      document.write('<link rel="preload" as="image" href="' + (window.DAMEO_S3 ? 's3' : 'winter') + '/splash.webp" fetchpriority="high" />');
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>body{margin:0;background:#0a1020}html[data-theme="light"] body{background:#f2f5fb}</style>
-    <link rel="stylesheet" href="style.css?v=268ce04db3" />
+    <link rel="stylesheet" href="style.css?v=7195eab229" />
     <script>
       // Apply the saved theme + language before first paint (no flash).
       (function () {
@@ -41,8 +45,9 @@
     <script>
       (function () {
         var d = new Date(Date.now() + 5 * 3600000), m = d.getUTCMonth();
-        if (!(m === 11 || (m === 0 && d.getUTCDate() <= 10))) return;
+        if (!(window.DAMEO_S3 || m === 11 || (m === 0 && d.getUTCDate() <= 10))) return;
         document.documentElement.classList.add('theme-winter');
+        if (window.DAMEO_S3) document.documentElement.classList.add('theme-s3');
         document.write('<div id="boot-splash" aria-hidden="true" style="position:fixed;inset:0;z-index:0"><div class="splash splash-winter"><div class="spw2-art"><span class="spw2-glow"></span><span class="spw2-lamp"></span><span class="spw2-bar"><span></span></span></div></div></div>');
       })();
     </script>
@@ -77,6 +82,6 @@
     </script>
     <noscript>DAMEO requires JavaScript.</noscript>
     <script>window.DAMEO_WORKER_URL = new URL("bot-worker.js?v=5db84df5ce", location.href).href;</script>
-    <script type="module" src="app.js?v=8ba51c7774"></script>
+    <script type="module" src="app.js?v=f537555989"></script>
   </body>
 </html>

@@ -20,4 +20,9 @@ describe('winter season dates (Tashkent)', () => {
     expect(isIceFire(Date.UTC(2026, 11, 29, 19, 0))).toBe(true); // 00:00 on 30 Dec in Tashkent
     expect(isIceFire(Date.UTC(2027, 0, 23, 19, 0))).toBe(false);
   });
+  test('the page intro (index.html) uses the same Season 03 dates', async () => {
+    const { readFileSync } = await import('node:fs');
+    const dates = (f: string) => readFileSync(f, 'utf8').match(/Date\.parse\('[^']+'\)/g)?.slice(0, 2);
+    expect(dates('src/index.html')).toEqual(dates('src/services/season.ts'));
+  });
 });

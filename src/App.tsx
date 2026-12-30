@@ -62,7 +62,7 @@ export function App() {
     if (isWinter()) {
       const im = new Image();
       im.onload = im.onerror = () => setArtReady(true);
-      im.src = 'winter/splash.webp';
+      im.src = isIceFire() ? 's3/splash.webp' : 'winter/splash.webp';
       if (im.complete) setArtReady(true);
       cap = window.setTimeout(() => setArtReady(true), Math.max(0, 6000 - performance.now()));
     }
