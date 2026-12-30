@@ -1960,9 +1960,8 @@ export const uz = {
   'yr.f.bestDay': "Bir kunda {n} ta g'alaba",
   'yr.f.beaten': "{n} xil raqibni yengdingiz",
   'yr.s.ask': "Sizniki-chi? @{bot}",
-  'yr.cap': "O'ynash: @{bot}",
+  'yr.cap': "Siz ham qo'shiling\n@{bot}",
   'yr.msg': "2026-yilda DAMEO'da {n} ta o'yin o'ynadim, unvonim: {title} ♟ Qani, sen-chi?",
-  'yr.link': "DAMEO o'ynash",
 } as const;
 
 export type TKey = keyof typeof uz;

@@ -142,7 +142,7 @@ export function YearRecap() {
   const onStory = () => {
     if (!canStory()) return toast('info', t('yr.noStory'));
     haptic('win');
-    void act(async () => openStory(await address(), t('yr.cap', { n: num(data!.games), bot }), link.current, t('yr.link')));
+    void act(async () => openStory(await address(), t('yr.cap', { bot })));
   };
   const onSave = () =>
     void act(async () => {

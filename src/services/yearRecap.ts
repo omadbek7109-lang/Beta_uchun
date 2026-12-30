@@ -290,9 +290,8 @@ export const canStory = () => !!(tg as any)?.shareToStory && atLeast('7.8') && /
 export const canDownload = () => !!(tg as any)?.downloadFile && atLeast('8.0');
 
 /** Telegram's own story editor opens with the picture; the player posts it (or not) there. */
-export function openStory(url: string, text: string, link: string, linkName: string): void {
-  const premium = (tg?.initDataUnsafe?.user as any)?.is_premium === true; // only Premium stories can carry a link
-  (tg as any).shareToStory(url, { text: text.slice(0, 200), ...(premium ? { widget_link: { url: link, name: linkName.slice(0, 48) } } : {}) });
+export function openStory(url: string, text: string): void {
+  (tg as any).shareToStory(url, { text: text.slice(0, 200) });
 }
 export const downloadStory = (url: string) => (tg as any).downloadFile({ url: `${url}&download=dameo-2026.jpg`, file_name: 'dameo-2026.jpg' });
 export const recapLink = () => `https://t.me/${botUsername() || DAMEO_BOT}`;
