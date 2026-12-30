@@ -11549,3 +11549,57 @@ html.theme-s3 .league-next { overflow: hidden; font-size: 0.61rem; letter-spacin
 :root.theme-s3.theme-winter[data-theme='dark'] .pf2-strip-cell + .pf2-strip-cell { border-left-color: rgba(120, 190, 245, 0.35); }
 :root.theme-s3.theme-winter[data-theme='dark'] :is(.pf2-card-title, .pf2-card-head .pf2-card-ico, .pf2-select select, .pf2-select svg) { color: #d3ecff; }
 :root.theme-s3.theme-winter[data-theme='dark'] .pf2-select select { border-color: rgba(120, 190, 245, 0.6); }
+
+/* ---------------------------------------------------------------- Arena chat, easier to use (30 Dec): one name per run of messages, the time inside the
+   bubble, a tap on a message for its actions, swipe right to answer, a button down to the newest */
+.page-achat { gap: 8px; }
+.page-achat .achat-title { font-size: 1.3rem; }
+.achat-info.icon-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+.achat-notice span { flex: 1; }
+.achat-notice-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -8px -4px 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.page-achat .achat-list { gap: 0; margin: 0 -12px; padding: 8px 12px 6px; }
+.achat-row { margin-top: 12px; }
+.achat-row.is-more { margin-top: 3px; }
+.achat-av { width: 48px; margin: 6px 2px 0 0; align-self: flex-start; }
+.achat-row { gap: 6px; }
+.achat-main { gap: 4px; }
+.achat-bubble-wrap { transition: transform 0.18s ease; touch-action: pan-y; }
+button.achat-bubble { text-align: left; font-family: inherit; cursor: pointer; }
+.achat-bubble { padding: 8px 12px; font-size: 0.97rem; user-select: none; -webkit-user-select: none; }
+.is-more .achat-bubble:not(.achat-bubble-mine) { border-radius: 6px 18px 18px 6px; }
+.is-more .achat-bubble-mine { border-radius: 18px 6px 6px 18px; }
+.achat-in-time { float: right; margin: 6px 0 -3px 10px; font-size: 0.68rem; line-height: 1.2; opacity: 0.68; font-variant-numeric: tabular-nums; }
+.achat-day { display: flex; justify-content: center; margin: 12px 0 0; }
+.achat-day span { padding: 3px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #cfe0f8; background: rgba(16, 34, 62, 0.85); }
+.achat-sys { margin-top: 12px; }
+.achat-play { min-height: 40px; }
+.achat-down { position: absolute; right: 2px; bottom: calc(100% + 8px); z-index: 7; display: flex; align-items: center; gap: 5px; min-width: 42px; height: 42px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(120, 190, 245, 0.6); background: #12304f; color: #fff; font-size: 1.15rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); cursor: pointer; }
+.achat-down b { font-size: 0.82rem; }
+.achat-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.achat-quick::-webkit-scrollbar { display: none; }
+.achat-quick button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(120, 190, 245, 0.45); background: rgba(16, 42, 72, 0.95); color: #e6f2ff; font: inherit; font-weight: 600; font-size: 0.86rem; cursor: pointer; }
+
+/* Season 03 windows: navy instead of purple, the season rim; the end-of-game window */
+html.theme-s3 .modal { background: linear-gradient(180deg, #0f2440, #081222) padding-box, linear-gradient(110deg, #6cc6ff, #dcecff 45%, #ffd2a4 58%, #ff7a2a) border-box !important; border: 1.5px solid transparent !important; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6) !important; }
+html.theme-s3 .modal:has(.result) { width: min(400px, 100%); padding: 18px 18px 20px; background: radial-gradient(80% 45% at 50% 22%, rgba(60, 150, 225, 0.42), transparent) padding-box, linear-gradient(180deg, #0f2440, #081222) padding-box, linear-gradient(110deg, #6cc6ff, #dcecff 45%, #ffd2a4 58%, #ff7a2a) border-box !important; }
+html.theme-s3 .modal:has(.result-win) { background: radial-gradient(80% 45% at 50% 22%, rgba(240, 110, 40, 0.42), transparent) padding-box, linear-gradient(180deg, #2a1518, #0c0d18) padding-box, linear-gradient(110deg, #6cc6ff, #dcecff 40%, #ffd2a4 52%, #ff7a2a) border-box !important; }
+html.theme-s3 .modal:has(.result) .modal-head { position: relative; justify-content: center; min-height: 44px; margin-bottom: 4px; }
+html.theme-s3 .modal:has(.result) .modal-head > :first-child { font-family: var(--wn-serif); font-size: 1.8rem; line-height: 1.1; text-align: center; color: #d6eeff; }
+html.theme-s3 .modal:has(.result-win) .modal-head > :first-child { color: #ffd9a6; }
+html.theme-s3 .modal:has(.result) .modal-head .icon-btn { position: absolute; right: -4px; top: 0; }
+.s3-res-art { display: block; width: 104px; height: 104px; margin: 2px 0 6px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)); }
+.s3-res-art.is-win { animation: crownPop 0.7s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .s3-res-art.is-win { animation: none; } }
+html.theme-s3 .result { gap: 8px; }
+html.theme-s3 .result > .muted { margin: 0; color: #c6d8f2; }
+html.theme-s3 .pass-xp-chip { width: 100%; box-sizing: border-box; padding: 11px 14px 12px; border-radius: 16px; background: linear-gradient(100deg, #123d63, #131a2c 50%, #552412); border: 0; box-shadow: none; }
+html.theme-s3 .pass-xp-chip b { color: #fff; }
+.pass-xp-bar { display: none; }
+html.theme-s3 .pass-xp-bar { display: block; width: 100%; height: 8px; margin-top: 7px; border-radius: 99px; overflow: hidden; background: rgba(3, 8, 20, 0.75); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.pass-xp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4fb2ff, #ffb347 75%, #ff7a2a); }
+html.theme-s3 .result .row-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 8px; }
+html.theme-s3 .result .row-actions .btn { flex: 1 1 40%; min-height: 48px; justify-content: center; }
+html.theme-s3 .result .row-actions .btn-primary { flex-basis: 100%; order: -1; min-height: 54px; font-size: 1.08rem; }
+html.theme-s3 .result .row-actions .btn-ghost, html.theme-s3 .result .row-actions .btn-secondary { color: #dcecff; background: rgba(24, 58, 94, 0.7); border: 1px solid rgba(120, 190, 245, 0.4); border-radius: 999px; }
+html.theme-s3 .achat-menu { background: #10294a; }
+html.theme-s3 .achat-menu button:is(:active, :hover) { background: rgba(80, 170, 240, 0.2); }

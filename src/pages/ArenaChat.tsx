@@ -1,13 +1,14 @@
 import { WeekKing } from '../components/WeekKing.tsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { LuCornerUpLeft, LuInfo, LuEllipsisVertical, LuSend, LuSmile, LuSwords, LuTriangleAlert, LuTrophy, LuX } from 'react-icons/lu';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { LuChevronDown, LuCornerUpLeft, LuInfo, LuSend, LuSmile, LuSwords, LuTriangleAlert, LuTrophy, LuX } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
-import { BadgeArt, PassFrame, useWorn } from '../components/PassArt.tsx';
+import { BadgeArt, PassFrame } from '../components/PassArt.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
 import { isBlockedText } from '../services/chatFilter.ts';
+import { readString, writeString } from '../services/localStore.ts';
 import { haptic } from '../services/telegram.ts';
 import { levelOf } from '../services/levels.ts';
 import {
@@ -16,6 +17,11 @@ import {
 } from '../services/arenaChat.ts';
 
 const QUICK = ['👋', '🔥', '😎', '😅', '🤝', '❄️', '🎁', '💪'];
+const QUICK_TEXT = ['achat.q1', 'achat.q2', 'achat.q3', 'achat.q4'] as const;
+const NOTICE_KEY = 'dameo.achat.noticeSeen';
+/** messages of one player closer than this stand together under one name */
+const GROUP_MS = 5 * 60_000;
+const dayOf = (ms: number) => new Date(ms).toDateString();
 const hhmm = (ms: number) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -25,7 +31,6 @@ export function ArenaChat() {
   const { me, signedIn } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
-  const myWorn = useWorn(me?.id ?? null, !!me);
   const [msgs, setMsgs] = useState<ArenaMsg[]>(() => loadMessages());
   const [hidden, setHidden] = useState<Set<string>>(() => reportedIds());
   const [text, setText] = useState('');
@@ -37,6 +42,10 @@ export function ArenaChat() {
   const [menuUp, setMenuUp] = useState(false);
   const [emoji, setEmoji] = useState(false);
   const [rules, setRules] = useState(false);
+  /** the short rules line: until the player closes it once (the ⓘ button keeps the full rules) */
+  const [notice, setNotice] = useState(() => readString(NOTICE_KEY) !== '1');
+  /** messages that came while the reader was further up; null = at the newest message */
+  const [behind, setBehind] = useState<number | null>(null);
   const [wait, setWait] = useState(0); // ms left in slow mode
   const lastSent = useRef(0);
   const list = useRef<HTMLDivElement>(null);
@@ -58,10 +67,17 @@ export function ArenaChat() {
 
   // keep the newest message in view (only if the reader is already near the bottom of the list)
   const atBottom = useRef(true);
+  const lastId = msgs[msgs.length - 1]?.id;
   useEffect(() => {
     const el = list.current;
     if (el && atBottom.current) el.scrollTop = el.scrollHeight;
-  }, [msgs.length]);
+    else setBehind((n) => (n ?? 0) + 1);
+  }, [lastId]);
+  const toNewest = () => {
+    atBottom.current = true;
+    setBehind(null);
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' });
+  };
   useEffect(() => {
     const el = list.current;
     if (!el) return;
@@ -75,6 +91,7 @@ export function ArenaChat() {
         return;
       }
       atBottom.current = el.scrollTop + el.clientHeight > el.scrollHeight - 120;
+      setBehind((n) => (atBottom.current ? null : (n ?? 0)));
     };
     el.addEventListener('scroll', on, { passive: true });
     // the list gets shorter (keyboard, rules, reply bar, emoji row): stay on the newest message
@@ -190,6 +207,46 @@ export function ArenaChat() {
     setEmoji(false);
   };
 
+  // swipe a message to the right to answer it
+  const drag = useRef<{ x: number; y: number; el: HTMLElement; dx: number; side: boolean } | null>(null);
+  const startReply = (m: ArenaMsg) => {
+    setReply(m);
+    setMenu(null);
+    input.current?.focus();
+  };
+  const swipe = (m: ArenaMsg) => ({
+    onTouchStart: (e: { touches: ArrayLike<{ clientX: number; clientY: number }>; currentTarget: HTMLElement }) => {
+      drag.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, el: e.currentTarget, dx: 0, side: false };
+    },
+    onTouchMove: (e: { touches: ArrayLike<{ clientX: number; clientY: number }> }) => {
+      const d = drag.current;
+      if (!d) return;
+      const dx = e.touches[0].clientX - d.x;
+      const dy = Math.abs(e.touches[0].clientY - d.y);
+      if (!d.side) {
+        if (dy > 10) return void (drag.current = null); // scrolling the list
+        if (dx < 10) return;
+        d.side = true;
+      }
+      d.dx = Math.max(0, Math.min(72, dx));
+      d.el.style.transform = `translateX(${d.dx}px)`;
+    },
+    onTouchEnd: () => {
+      const d = drag.current;
+      drag.current = null;
+      if (!d) return;
+      d.el.style.transform = '';
+      if (d.dx > 52 && canWrite) {
+        haptic('move');
+        startReply(m);
+      }
+    },
+    onTouchCancel: () => {
+      if (drag.current) drag.current.el.style.transform = '';
+      drag.current = null;
+    },
+  });
+
   const invite = (m: ArenaMsg) => {
     setMenu(null);
     if (!m.userId) return;
@@ -218,10 +275,21 @@ export function ArenaChat() {
         </button>
       </div>
 
-      {!rules && (
+      {!rules && notice && (
         <div className="achat-notice">
           <LuInfo aria-hidden="true" />
           <span>{t('achat.notice')}</span>
+          <button
+            type="button"
+            className="achat-notice-x"
+            aria-label={t('common.close')}
+            onClick={() => {
+              writeString(NOTICE_KEY, '1');
+              setNotice(false);
+            }}
+          >
+            <LuX />
+          </button>
         </div>
       )}
       {rules && (
@@ -239,99 +307,119 @@ export function ArenaChat() {
       )}
 
       <div className="achat-list" ref={list} role="log" aria-live="polite">
-        {shown.map((m) => {
+        {shown.map((m, i) => {
+          const prev = shown[i - 1];
+          const newDay = !prev || dayOf(prev.at) !== dayOf(m.at);
+          const day = newDay && (
+            <div className="achat-day">
+              <span>{dayOf(m.at) === dayOf(Date.now()) ? t('achat.today') : dayOf(m.at) === dayOf(Date.now() - 86_400_000) ? t('achat.yesterday') : new Date(m.at).toLocaleDateString('ru-RU')}</span>
+            </div>
+          );
           if (m.kind === 'system')
             return (
-              <div key={m.id} className="achat-sys">
-                <LuTrophy aria-hidden="true" /> {t('achat.dayWinner', { name: m.body })}
-              </div>
+              <Fragment key={m.id}>
+                {day}
+                <div className="achat-sys">
+                  <LuTrophy aria-hidden="true" /> {t('achat.dayWinner', { name: m.body })}
+                </div>
+              </Fragment>
             );
           const mine = !!me && m.userId === me.id;
-          const lv = levelOf(m.rating).level;
-          const frame = mine ? myWorn.frame : m.userId ? sampleFrame(m.userId) : null;
-          const badge = mine ? myWorn.badge : m.userId ? sampleBadge(m.userId) : null;
+          /** continues the same player's previous message: no second avatar and name */
+          const more = !newDay && prev.kind === 'text' && prev.userId === m.userId && prev.name === m.name && m.at - prev.at < GROUP_MS;
+          const quote = m.replyTo && (
+            <span className="achat-quote">
+              <b>{m.replyTo.name}</b> {m.replyTo.body}
+            </span>
+          );
+          const time = <time className="achat-in-time">{hhmm(m.at)}</time>;
           if (mine)
             return (
-              <div key={m.id} className="achat-row achat-mine">
-                <span className="achat-time">{hhmm(m.at)}</span>
-                <div className="achat-bubble achat-bubble-mine">
-                  {m.replyTo && (
-                    <span className="achat-quote">
-                      <b>{m.replyTo.name}</b> {m.replyTo.body}
-                    </span>
-                  )}
-                  {m.body}
-                </div>
-              </div>
-            );
-          return (
-            <div key={m.id} className={`achat-row ${menu === m.id ? 'achat-row-menu' : ''}`}>
-              <button className="achat-av" onClick={() => m.userId && navigate(`/profile/${m.userId}`)} aria-label={m.name}>
-                <PassFrame id={frame} size={34}>
-                  <Avatar name={m.name} seed={m.avatar} size={34} />
-                </PassFrame>
-              </button>
-              <div className="achat-main">
-                <div className="achat-meta">
-                  <span className="achat-name">{m.name}</span>
-                  <WeekKing userId={m.userId} />
-                  <span className="achat-lv">LV {lv}</span>
-                  {badge && <BadgeArt id={badge} size={18} />}
-                  <span className="achat-time">{hhmm(m.at)}</span>
-                </div>
-                <div className="achat-bubble-wrap">
-                  <div
-                    className="achat-bubble"
-                    onContextMenu={(e: { preventDefault: () => void; currentTarget: Element }) => {
-                      e.preventDefault();
-                      setMenu(m.id, e.currentTarget);
-                    }}
-                  >
+              <Fragment key={m.id}>
+                {day}
+                <div className={`achat-row achat-mine ${more ? 'is-more' : ''}`}>
+                  <div className="achat-bubble achat-bubble-mine">
+                    {quote}
                     {m.body}
+                    {time}
                   </div>
-                  <button
-                    className="achat-more"
-                    aria-label={t('achat.actions')}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMenu(menu === m.id ? null : m.id, e.currentTarget.parentElement);
-                    }}
-                  >
-                    <LuEllipsisVertical />
-                  </button>
-                  {menu === m.id && (
-                    <div className={`achat-menu ${menuUp ? 'achat-menu-up' : ''}`} role="menu" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        role="menuitem"
-                        onClick={() => {
-                          setReply(m);
-                          setMenu(null);
-                          input.current?.focus();
-                        }}
-                      >
-                        <LuCornerUpLeft /> {t('achat.reply')}
-                      </button>
-                      <button role="menuitem" onClick={() => invite(m)}>
-                        <LuSwords /> {t('achat.invite')}
-                      </button>
-                      <button role="menuitem" className="achat-menu-bad" onClick={() => report(m)}>
-                        <LuTriangleAlert /> {t('achat.report')}
-                      </button>
-                    </div>
-                  )}
                 </div>
-                {m.invite && (
-                  <button className="achat-play" onClick={() => invite(m)}>
-                    <LuSwords aria-hidden="true" /> {t('achat.playQ')}
+              </Fragment>
+            );
+          const lv = levelOf(m.rating).level;
+          const badge = !more && m.userId ? sampleBadge(m.userId) : null;
+          return (
+            <Fragment key={m.id}>
+              {day}
+              <div className={`achat-row ${more ? 'is-more' : ''} ${menu === m.id ? 'achat-row-menu' : ''}`}>
+                {more ? (
+                  <span className="achat-av" />
+                ) : (
+                  <button className="achat-av" onClick={() => m.userId && navigate(`/profile/${m.userId}`)} aria-label={m.name}>
+                    <PassFrame id={m.userId ? sampleFrame(m.userId) : null} size={34}>
+                      <Avatar name={m.name} seed={m.avatar} size={34} />
+                    </PassFrame>
                   </button>
                 )}
+                <div className="achat-main">
+                  {!more && (
+                    <div className="achat-meta">
+                      <span className="achat-name">{m.name}</span>
+                      <WeekKing userId={m.userId} small />
+                      <span className="achat-lv">LV {lv}</span>
+                      {badge && <BadgeArt id={badge} size={18} />}
+                    </div>
+                  )}
+                  <div className="achat-bubble-wrap" {...swipe(m)}>
+                    {/* a tap opens the actions: answer, invite to a game, report */}
+                    <button
+                      type="button"
+                      className="achat-bubble"
+                      aria-haspopup="menu"
+                      aria-expanded={menu === m.id}
+                      onContextMenu={(e: { preventDefault: () => void }) => e.preventDefault()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenu(menu === m.id ? null : m.id, e.currentTarget.parentElement);
+                      }}
+                    >
+                      {quote}
+                      {m.body}
+                      {time}
+                    </button>
+                    {menu === m.id && (
+                      <div className={`achat-menu ${menuUp ? 'achat-menu-up' : ''}`} role="menu" onClick={(e) => e.stopPropagation()}>
+                        <button role="menuitem" onClick={() => startReply(m)}>
+                          <LuCornerUpLeft /> {t('achat.reply')}
+                        </button>
+                        <button role="menuitem" onClick={() => invite(m)}>
+                          <LuSwords /> {t('achat.invite')}
+                        </button>
+                        <button role="menuitem" className="achat-menu-bad" onClick={() => report(m)}>
+                          <LuTriangleAlert /> {t('achat.report')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  {m.invite && (
+                    <button className="achat-play" onClick={() => invite(m)}>
+                      <LuSwords aria-hidden="true" /> {t('achat.playQ')}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            </Fragment>
           );
         })}
       </div>
 
       <div className="achat-compose">
+        {behind !== null && (
+          <button type="button" className="achat-down" onMouseDown={keep} onClick={toNewest} aria-label={t('achat.toNew')}>
+            {behind > 0 && <b>{behind > 99 ? '99+' : behind}</b>}
+            <LuChevronDown aria-hidden="true" />
+          </button>
+        )}
         {reply && (
           <div className="achat-replying">
             <LuCornerUpLeft aria-hidden="true" />
@@ -341,6 +429,15 @@ export function ArenaChat() {
             <button className="icon-btn" onMouseDown={keep} onClick={() => setReply(null)} aria-label={t('common.close')}>
               <LuX />
             </button>
+          </div>
+        )}
+        {emoji && (
+          <div className="achat-quick">
+            {QUICK_TEXT.map((k) => (
+              <button key={k} type="button" onMouseDown={keep} onClick={() => setText((s) => `${s}${s && !s.endsWith(' ') ? ' ' : ''}${t(k)}`.slice(0, MAX_LEN))}>
+                {t(k)}
+              </button>
+            ))}
           </div>
         )}
         {emoji && (
