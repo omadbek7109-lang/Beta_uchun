@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isIceFire } from '../services/season.ts';
 import { LuArrowDownLeft, LuArrowUpRight, LuCheck, LuLoader, LuStar, LuWallet } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { CoinBadge } from '../components/ShopParts.tsx';
@@ -111,7 +112,7 @@ export function Wallet() {
         <span className="muted small">DAMEO Coins</span>
       </div>
       <Link to="/referral" className="card ref-promo">
-        <span className="ref-promo-ico" aria-hidden="true">🎁</span>
+        <span className="ref-promo-ico" aria-hidden="true">{isIceFire() ? <img src="s3/menu/invite.webp" alt="" width={52} height={52} /> : '🎁'}</span>
         <span className="ref-promo-text">
           <strong>{t('ref.promoTitle')}</strong>
           <span className="muted small">{t('ref.promoSub')}</span>
@@ -134,7 +135,15 @@ export function Wallet() {
               const busy = pay?.pkg === p.id && pay.phase !== 'done' && pay.phase !== 'failed';
               return (
                 <button key={p.id} className={`pkg ${idx === pkgs.length - 1 ? 'pkg-best' : ''}`} onClick={() => buy(p)} disabled={!!pay && pay.phase !== 'done' && pay.phase !== 'failed'}>
-                  <span className="pkg-coins">🪙 {coins(p.coins)}</span>
+                  {isIceFire() ? (
+                    <>
+                      {/* the pile grows with the pack: 8 drawings spread over however many packs there are */}
+                      <img className="pkg-art" src={`s3/coins/${1 + Math.round((idx * 7) / Math.max(1, pkgs.length - 1))}.webp`} alt="" width={170} height={148} decoding="async" />
+                      <span className="pkg-coins">{coins(p.coins)}</span>
+                    </>
+                  ) : (
+                    <span className="pkg-coins">🪙 {coins(p.coins)}</span>
+                  )}
                   {p.bonus_coins > 0 && <span className="pkg-bonus">+{coins(p.bonus_coins)}</span>}
                   <span className="pkg-price">
                     {busy ? <LuLoader className="spin" /> : <LuStar />} {p.stars}

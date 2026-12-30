@@ -1,4 +1,5 @@
 import { WeekKing } from '../components/WeekKing.tsx';
+import { isIceFire } from '../services/season.ts';
 import { useWeekTitle } from '../services/eventWeek.ts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
@@ -210,7 +211,7 @@ function ProfileView({ view }: { view: View }) {
       <section className="pf2-strip-card" aria-label={t('common.rating')}>
       <div className="pf2-strip">
         <div className="pf2-strip-cell">
-          <img className="pf2-strip-ico" src="boards/v6/trophy.webp" alt="" width={24} height={24} />
+          <img className="pf2-strip-ico" src={isIceFire() ? 's3/profile/ach.webp' : 'boards/v6/trophy.webp'} alt="" width={24} height={24} />
           <span className="pf2-strip-main">
             <span className="pf2-strip-val">{num(p.rating)}</span>
             <span className="pf2-strip-lbl">
@@ -219,7 +220,7 @@ function ProfileView({ view }: { view: View }) {
           </span>
         </div>
         <div className="pf2-strip-cell">
-          <LuChartColumn className="pf2-strip-ico pf2-violet" />
+          {isIceFire() ? <img className="pf2-strip-ico" src="s3/profile/stats.webp" alt="" width={24} height={24} /> : <LuChartColumn className="pf2-strip-ico pf2-violet" />}
           <span className="pf2-strip-main">
             <span className="pf2-strip-val">{rank ? `#${num(rank)}` : '—'}</span>
             <span className="pf2-strip-lbl">{t('common.rank')}</span>
@@ -235,7 +236,7 @@ function ProfileView({ view }: { view: View }) {
         <nav className="pf2-tiles" aria-label={t('nav.profile')}>
           {tiles.map((x) => (
             <button key={x.key} type="button" className={`pf2-tile ${x.key === 'stats' ? 'is-hi' : ''}`} onClick={x.go}>
-              <x.icon className="pf2-tile-ico" />
+              {isIceFire() ? <img className="pf2-tile-art" src={`s3/profile/${x.key}.webp`} alt="" width={40} height={40} decoding="async" /> : <x.icon className="pf2-tile-ico" />}
               <span>{x.label}</span>
             </button>
           ))}
