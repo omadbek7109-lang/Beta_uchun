@@ -20,6 +20,7 @@ cpSync('public/badges', 'docs/badges', { recursive: true }); // MAX + Prestige I
 cpSync('public/gifts', 'docs/gifts', { recursive: true }); // Telegram Gifts artwork (shop)
 cpSync('public/pass', 'docs/pass', { recursive: true });
 cpSync('public/quti', 'docs/quti', { recursive: true }); // New Year box scene (layers of the owner's drawing)
+cpSync('public/yil', 'docs/yil', { recursive: true }); // 2026-yil yakuni art + the beta's sample story pictures
 cpSync('public/winter', 'docs/winter', { recursive: true }); // Winter Season 02 theme art
 cpSync('public/s3', 'docs/s3', { recursive: true }); // Season 03 "Muz va Olov" art
 cpSync('public/promo', 'docs/promo', { recursive: true }); // home carousel ad art (Premium Pass) // DAMEO Pass reward artwork (one file per reward)

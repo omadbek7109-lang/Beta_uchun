@@ -1,0 +1,295 @@
+/**
+ * "2026-yil yakuni": the player's own year in numbers (page #/yil) and the picture they put in their Telegram story.
+ * Numbers: SQL function year_recap() (supabase/migrations/0095_year_recap.sql), only about the signed-in player.
+ */
+import { levelOf } from './levels.ts';
+import { readJSON, writeJSON } from './localStore.ts';
+import { SUPABASE_URL } from './config.ts';
+import { db, storageUpload } from './supabase.ts';
+import { botUsername, DAMEO_BOT, openTelegramUrl, tg } from './telegram.ts';
+
+const TASHKENT = 5 * 3600_000;
+/** it opens by itself from 31 December (owner: sent to the players that day) until 10 January, when winter ends */
+export const YR_FROM = Date.UTC(2026, 11, 30) - TASHKENT; // BETA: a day earlier than main, to look at
+export const YR_TILL = Date.UTC(2027, 0, 11) - TASHKENT;
+export const recapSeason = (now = Date.now()) => now >= YR_FROM && now < YR_TILL;
+/** the smallest year worth a page of numbers */
+export const YR_MIN_GAMES = 3;
+
+export type DayPart = 'morning' | 'day' | 'evening' | 'night';
+export interface YearRecap {
+  name: string;
+  rating: number;
+  legend: boolean;
+  games: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  moves: number;
+  minutes: number;
+  days: number;
+  opponents: number;
+  part: DayPart | null;
+  streak: number;
+  peak: number;
+  /** percent of the players who have fewer wins; null: no rated games yet */
+  better: number | null;
+  rival: { name: string; games: number; wins: number; losses: number } | null;
+}
+
+export async function loadRecap(): Promise<YearRecap> {
+  const r = await db.rpc<any>('year_recap', {}, { timeoutMs: 15_000 });
+  if (!r || typeof r.name !== 'string') throw new Error('no-data');
+  const n = (v: unknown) => Number(v ?? 0) || 0;
+  return {
+    name: r.name, rating: n(r.rating), legend: r.legend === true, games: n(r.games), wins: n(r.wins), losses: n(r.losses), draws: n(r.draws),
+    moves: n(r.moves), minutes: n(r.minutes), days: n(r.days), opponents: n(r.opponents), part: r.part ?? null, streak: n(r.streak), peak: n(r.peak),
+    better: r.better == null ? null : n(r.better),
+    rival: r.rival ? { name: String(r.rival.name), games: n(r.rival.games), wins: n(r.rival.wins), losses: n(r.rival.losses) } : null,
+  };
+}
+
+/** the page opens by itself once on this phone */
+const SEEN_KEY = 'dameo.yil.2026';
+export const recapSeen = () => readJSON<boolean>(SEEN_KEY, false) === true;
+export const markRecapSeen = (): void => {
+  writeJSON(SEEN_KEY, true);
+};
+/** t.me/<bot>?startapp=yil */
+export const startRecap = (param = tg?.initDataUnsafe?.start_param ?? '') => /^yil$/i.test(param);
+
+/* ------------------------------------------------------------------ what the numbers say */
+export const winPct = (r: Pick<YearRecap, 'games' | 'wins'>) => (r.games ? Math.round((r.wins / r.games) * 100) : 0);
+export const peakLevel = (r: Pick<YearRecap, 'peak' | 'legend'>) => levelOf(r.peak, { legend: r.legend }).level;
+
+export type RecapTitle = 'legend' | 'streak' | 'new' | 'master' | 'tireless' | 'night' | 'morning' | 'traveller' | 'calm' | 'iron';
+/** One title for the year: the rarest thing that is true about the player goes first. Every title is a compliment. */
+export function titleOf(r: YearRecap): RecapTitle {
+  if (r.legend) return 'legend';
+  if (r.streak >= 10) return 'streak';
+  if (r.games < 10) return 'new';
+  if (r.games >= 20 && winPct(r) >= 65) return 'master';
+  if (r.games >= 300) return 'tireless';
+  if (r.part === 'night') return 'night';
+  if (r.part === 'morning') return 'morning';
+  if (r.opponents >= 40) return 'traveller';
+  return winPct(r) >= 50 ? 'calm' : 'iron';
+}
+
+export type StatKey = 'top' | 'pct' | 'streak' | 'peak' | 'wins' | 'hours' | 'opponents' | 'days' | 'moves';
+/** the owner's drawings: night sky over a snowy board, and an emblem for each title */
+export const YR_BG = 'yil/bg.webp';
+export const YR_FRAME = 'yil/frame.webp';
+export const iconOf = (k: StatKey | 'games') => `yil/i-${k === 'top' ? 'wins' : k}.webp`;
+export const emblemOf = (r: YearRecap) => `yil/${titleOf(r)}.webp`;
+/** Three numbers for the picture. People share what they are proud of, so weak ones give way to the next in line. */
+export function storyStats(r: YearRecap): Array<{ key: StatKey; value: number }> {
+  const all: Array<{ key: StatKey; value: number; ok: boolean }> = [
+    // "TOP 8%": how few players have as many wins
+    { key: 'top', value: Math.max(1, 100 - (r.better ?? 0)), ok: (r.better ?? 0) >= 70 },
+    { key: 'pct', value: winPct(r), ok: winPct(r) >= 50 && r.games >= 5 },
+    { key: 'streak', value: r.streak, ok: r.streak >= 3 },
+    { key: 'peak', value: r.peak, ok: r.peak > 1200 },
+    { key: 'wins', value: r.wins, ok: r.wins >= 3 },
+    { key: 'hours', value: Math.round(r.minutes / 60), ok: r.minutes >= 120 },
+    { key: 'opponents', value: r.opponents, ok: r.opponents >= 3 },
+    { key: 'moves', value: r.moves, ok: true },
+    { key: 'days', value: r.days, ok: true },
+  ];
+  return all.filter((s) => s.ok).slice(0, 3).map(({ key, value }) => ({ key, value }));
+}
+
+/* ------------------------------------------------------------------ the story picture (1080 × 1920, drawn on the phone) */
+export interface StoryText {
+  head: string;
+  games: string;
+  title: string;
+  stats: Array<{ key: StatKey; value: string; label: string }>;
+  ask: string;
+}
+const W = 1080;
+const H = 1920;
+const SERIF = "'DAMEO Serif', Georgia, serif";
+const LORA = "'DAMEO Lora', Georgia, serif";
+const image = (src: string) =>
+  new Promise<HTMLImageElement>((ok, no) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => no(new Error(`image ${src}`));
+    i.src = src;
+  });
+
+/** Telegram draws its own header over the top ~200 px of a story and the caption over the bottom ~230 px: nothing important goes there. */
+export async function drawStory(r: YearRecap, x: StoryText, gamesText: string): Promise<Blob> {
+  const fonts = Promise.all(["800 60px 'DAMEO Logo'", "700 60px 'DAMEO Serif'", "italic 700 60px 'DAMEO Lora'", "600 60px 'DAMEO Lora'"].map((f) => document.fonts?.load(f, 'DAMEO 2026'))).catch(() => undefined);
+  const [bg, frame, emblem, ...icons] = await Promise.all([YR_BG, YR_FRAME, emblemOf(r), iconOf('games'), ...x.stats.map((s) => iconOf(s.key))].map(image));
+  await Promise.race([fonts, new Promise((ok) => setTimeout(ok, 4000))]);
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const c = cv.getContext('2d')!;
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+
+  // the board and its pieces stand 105 px lower than on the pages, so the line under the card does not cover them
+  c.drawImage(bg, 0, 0, W, 700, 0, 0, W, 700);
+  c.drawImage(bg, 0, 700, W, 360, 0, 700, W, 465);
+  c.drawImage(bg, 0, 1060, W, H - 1165, 0, 1165, W, H - 1165);
+  const gold = (y: number, size: number) => {
+    const g = c.createLinearGradient(0, y - size * 0.78, 0, y + size * 0.12);
+    g.addColorStop(0, '#fff6dc');
+    g.addColorStop(0.55, '#f3d28f');
+    g.addColorStop(1, '#d9a350');
+    return g;
+  };
+  /** one centred line that shrinks until it fits */
+  const line = (s: string, cx: number, y: number, size: number, max: number, font: (px: number) => string, fill: string | 'gold') => {
+    c.font = font(size);
+    while (size > 24 && c.measureText(s).width > max) c.font = font((size -= 2));
+    c.shadowColor = 'rgba(3,8,24,.85)';
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 3;
+    c.fillStyle = fill === 'gold' ? gold(y, size) : fill;
+    c.fillText(s, cx, y);
+    c.shadowColor = 'transparent';
+    c.shadowBlur = c.shadowOffsetY = 0;
+  };
+  const serif = (px: number) => `700 ${px}px ${SERIF}`;
+  const lora = (px: number) => `600 ${px}px ${LORA}`;
+  const italic = (px: number) => `italic 700 ${px}px ${LORA}`;
+
+  const box = (bx: number, by: number, bw: number, bh: number, rad: number) => {
+    c.beginPath();
+    (c as any).roundRect ? (c as any).roundRect(bx, by, bw, bh, rad) : c.rect(bx, by, bw, bh);
+  };
+
+  // the card: frosted dark glass inside the ice-and-gold frame (its inner edge is at x 149–929, y 290–1428)
+  box(132, 268, 816, 1178, 74);
+  const glass = c.createLinearGradient(0, 268, 0, 1446);
+  glass.addColorStop(0, 'rgba(17,38,84,.93)');
+  glass.addColorStop(0.45, 'rgba(8,22,58,.94)');
+  glass.addColorStop(1, 'rgba(10,28,70,.95)');
+  c.fillStyle = glass;
+  c.fill();
+  const glow = c.createRadialGradient(W / 2, 608, 40, W / 2, 608, 370);
+  glow.addColorStop(0, 'rgba(255,170,70,.3)');
+  glow.addColorStop(1, 'rgba(255,170,70,0)');
+  c.fillStyle = glow;
+  c.globalCompositeOperation = 'lighter';
+  c.fillRect(150, 290, 780, 700);
+  c.globalCompositeOperation = 'source-over';
+  c.drawImage(frame, 60, 140, 960, 1470);
+
+  (c as any).letterSpacing = '12px';
+  line('DAMEO', W / 2 + 6, 366, 54, 600, (px) => `800 ${px}px 'DAMEO Logo', Georgia, serif`, '#f4f6ff');
+  (c as any).letterSpacing = '0px';
+  line(x.head, W / 2, 438, 60, 660, italic, 'gold');
+  c.drawImage(emblem, W / 2 - 170, 462, 340, 340);
+  line(r.name, W / 2, 846, 46, 640, lora, '#e6ecff');
+  line(x.title, W / 2, 930, 86, 690, italic, 'gold');
+
+  // the number of games on a gold plate, then three rows
+  const L = 186;
+  const RW = W - L * 2;
+  box(L, 970, RW, 118, 26);
+  const plate = c.createLinearGradient(0, 970, 0, 1088);
+  plate.addColorStop(0, '#f9e8bc');
+  plate.addColorStop(0.5, '#e0ba70');
+  plate.addColorStop(1, '#c5974a');
+  c.fillStyle = plate;
+  c.fill();
+  c.drawImage(icons[0], L + 22, 979, 100, 100);
+  /** the number and its word, one after the other, left-aligned; both shrink together when the row is full */
+  const pair = (value: string, label: string, y: number, vs: number, ls: number, ink: string | null) => {
+    const from = L + 146;
+    const room = RW - 146 - 24;
+    let k = 1;
+    let vw = 0;
+    for (; k > 0.5; k -= 0.03) {
+      c.font = serif(vs * k);
+      vw = c.measureText(value).width;
+      c.font = lora(ls * k);
+      if (vw + 16 + c.measureText(label).width <= room) break;
+    }
+    c.textAlign = 'left';
+    c.font = serif(vs * k);
+    c.fillStyle = ink ?? gold(y, vs * k);
+    c.fillText(value, from, y);
+    c.font = lora(ls * k);
+    c.fillStyle = ink ?? '#e9eefc';
+    c.fillText(label, from + vw + 16, y);
+    c.textAlign = 'center';
+  };
+  pair(gamesText, x.games, 1057, 92, 52, '#2b1b05');
+  x.stats.forEach((s, i) => {
+    const y = 1102 + i * 88;
+    box(L, y, RW, 78, 20);
+    c.fillStyle = 'rgba(140,172,235,.15)';
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = 'rgba(190,212,255,.4)';
+    c.stroke();
+    c.drawImage(icons[i + 1], L + 37, y + 4, 70, 70);
+    pair(s.value, s.label, y + 56, 54, 38, null);
+  });
+
+  // the call to play hangs under the card
+  box(W / 2 - 330, 1622, 660, 92, 46);
+  c.fillStyle = 'rgba(6,16,43,.88)';
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = '#e9c074';
+  c.stroke();
+  line(x.ask, W / 2, 1683, 44, 600, lora, 'gold');
+
+  // Telegram takes JPEG for stories; the storage folder takes files up to 500 KB
+  for (const q of [0.9, 0.82, 0.72, 0.6]) {
+    const b = await new Promise<Blob | null>((ok) => cv.toBlob(ok, 'image/jpeg', q));
+    if (b && b.size < 490_000) return b;
+  }
+  throw new Error('encode');
+}
+
+/* ------------------------------------------------------------------ BETA: no accounts, so sample players, one for each title */
+const demo = (p: Partial<YearRecap>): YearRecap => ({
+  name: 'Omadbek', rating: 1790, legend: false, games: 147, wins: 89, losses: 51, draws: 7, moves: 3862, minutes: 742, days: 31, opponents: 38, part: 'night', streak: 9, peak: 1840, better: 92,
+  rival: { name: 'Sardor_77', games: 12, wins: 7, losses: 5 }, ...p,
+});
+export const DEMOS: YearRecap[] = [
+  demo({}),
+  demo({ name: 'Malika', part: 'day', games: 96, wins: 41, losses: 52, draws: 3, minutes: 460, opponents: 27, streak: 4, peak: 1430, better: 63, rival: { name: 'Jasur', games: 6, wins: 2, losses: 4 } }),
+  demo({ name: 'Mercury', legend: true, games: 1204, wins: 981, losses: 190, draws: 33, moves: 30410, minutes: 5230, streak: 34, peak: 11350, better: 100 }),
+  demo({ name: 'Aziz_07', games: 118, wins: 80, losses: 35, draws: 3, streak: 14, peak: 2210, better: 90 }),
+  demo({ name: 'Dilnoza', games: 7, wins: 4, losses: 3, draws: 0, moves: 160, minutes: 38, days: 2, opponents: 6, streak: 2, peak: 1238, better: 34, rival: null }),
+  demo({ name: 'Bobur', games: 82, wins: 58, losses: 22, draws: 2, minutes: 410, streak: 8, peak: 2050, better: 86 }),
+  demo({ name: 'Shahzod', games: 412, wins: 218, losses: 180, draws: 14, moves: 10240, minutes: 1980, streak: 7, peak: 2320, better: 95 }),
+  demo({ name: 'Kamola', part: 'morning', games: 54, wins: 30, losses: 23, draws: 1, minutes: 260, opponents: 19, streak: 5, peak: 1510, better: 71 }),
+  demo({ name: 'Temur', part: 'evening', games: 133, wins: 70, losses: 59, draws: 4, opponents: 74, streak: 6, peak: 1690, better: 84, rival: { name: 'Nodir_uz', games: 4, wins: 2, losses: 2 } }),
+  demo({ name: 'Sevara', part: 'evening', games: 48, wins: 27, losses: 19, draws: 2, minutes: 240, opponents: 21, streak: 5, peak: 1470, better: 66 }),
+];
+/** Telegram takes a story picture only from a public address: the same ten cards lie ready on the beta site (made from drawStory). */
+export const demoPicture = (r: YearRecap) => new URL(`yil/namuna-${titleOf(r)}.jpg?v=2`, window.location.href.split('#')[0]).href;
+
+/* ------------------------------------------------------------------ sending it out */
+/** Into the player's own public folder (the same one as profile photos, its rules let nobody write to another's). */
+export async function uploadStory(userId: string, blob: Blob): Promise<string> {
+  const path = `${userId}/yil-2026.jpg`;
+  await storageUpload('avatars', path, blob);
+  return `${SUPABASE_URL}/storage/v1/object/public/avatars/${path}?v=${Date.now()}`;
+}
+const atLeast = (v: string) => !!tg && tg.isVersionAtLeast?.(v) !== false;
+/** Stories can be posted only from the phone apps */
+export const canStory = () => !!(tg as any)?.shareToStory && atLeast('7.8') && /android|ios/.test(tg!.platform);
+export const canDownload = () => !!(tg as any)?.downloadFile && atLeast('8.0');
+
+/** Telegram's own story editor opens with the picture; the player posts it (or not) there. */
+export function openStory(url: string, text: string, link: string, linkName: string): void {
+  const premium = (tg?.initDataUnsafe?.user as any)?.is_premium === true; // only Premium stories can carry a link
+  (tg as any).shareToStory(url, { text: text.slice(0, 200), ...(premium ? { widget_link: { url: link, name: linkName.slice(0, 48) } } : {}) });
+}
+export const downloadStory = (url: string) => (tg as any).downloadFile({ url: `${url}&download=dameo-2026.jpg`, file_name: 'dameo-2026.jpg' });
+export const recapLink = () => `https://t.me/${botUsername() || DAMEO_BOT}`;
+export function shareRecap(link: string, text: string): void {
+  const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`\n${text}`)}`;
+  if (!openTelegramUrl(url)) window.open(url, '_blank', 'noopener,noreferrer');
+}

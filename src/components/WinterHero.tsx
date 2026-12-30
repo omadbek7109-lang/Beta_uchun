@@ -4,6 +4,7 @@ import { useI18n, type TKey } from '../i18n/index.tsx';
 import { navigate } from '../router.tsx';
 import { appActive, openTelegramUrl } from '../services/telegram.ts';
 import { nyBoxSeason } from '../services/newYearBox.ts';
+import { recapSeason } from '../services/yearRecap.ts';
 import { isIceFire } from '../services/season.ts';
 import { FLECT_STARS_BOT } from './FlectBanner.tsx';
 
@@ -30,6 +31,7 @@ const openBot = (url: string) => {
 };
 
 const ALL_SLIDES: Slide[] = [
+  { id: 'yil', bg: 'winter/hero-yil.webp', badge: 'yr.badge', t1: 'yr.h1', t2: 'yr.h2', sub: 'yr.hs', btn: 'yr.hb', go: () => navigate('/yil') },
   { id: 'quti', bg: 'winter/hero-quti.webp', badge: 'nyb.badge', t1: 'nyb.t1', t2: 'nyb.t2', sub: 'nyb.sub', btn: 'nyb.btn', go: () => navigate('/quti') },
   { id: 'season', badge: 'wn.badge', t1: 'wn.title1', t2: 'wn.title2', sub: 'wn.sub', btn: 'wn.more', go: () => navigate('/pass') },
   { id: 'bookly', bg: 'winter/hero-bookly.webp', badge: 'wnb.booklyBadge', t1: 'wnb.bookly1', t2: 'wnb.bookly2', sub: 'wnb.booklySub', btn: 'wnb.booklyBtn', go: () => openBot('https://t.me/Booklym_app_Bot') },
@@ -42,7 +44,7 @@ const S3_LOOK: Record<string, Partial<Slide>> = {
   bookly: { bg: undefined, art: 's3/hero-bookly.webp', badge: 's3.bBadge', t1: 's3.b1', t2: 's3.b2', sub: 's3.bSub', btn: 's3.bBtn' },
   flect: { bg: undefined, art: 's3/hero-flect.webp', badge: 's3.fBadge', t1: 's3.f1', t2: 's3.f2', sub: 's3.fSub', btn: 's3.fBtn' },
 };
-const SLIDES = [...(S3 ? [S3_SLIDE] : []), ...ALL_SLIDES.map((x) => (S3 && S3_LOOK[x.id] ? { ...x, ...S3_LOOK[x.id] } : x))].filter((s) => (s.id !== 'quti' || nyBoxSeason()) && !(S3 && s.id === 'season'));
+const SLIDES = [...(S3 ? [S3_SLIDE] : []), ...ALL_SLIDES.map((x) => (S3 && S3_LOOK[x.id] ? { ...x, ...S3_LOOK[x.id] } : x))].filter((s) => (s.id !== 'quti' || nyBoxSeason()) && (s.id !== 'yil' || recapSeason()) && !(S3 && s.id === 'season'));
 
 /** Winter Arena banner: the season slide plus partner ads (Bookly, FLECT STARS) in the same look, sliding by themselves. */
 export function WinterHero() {

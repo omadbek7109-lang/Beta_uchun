@@ -12,6 +12,8 @@
 > `src/newyear`, data `src/services/newYearBox.ts`, art `public/quti`. Beta server: project dameo-beta, `supabase/beta/newyear_box.sql`.
 > Main DAMEO: done in the main repo as 0086 (`scripts/vps/newyear-box.sh`); the test
 > button and `ny_box_preview` exist only in the beta.
+> **2026-yil yakuni** (`#/yil`, `startapp=yil`): slides about the player's year and a story picture; same code as main (0095). The beta has no
+> accounts: ten sample players (`DEMOS`), the ↻ button on the last slide goes to the next one, stories use `public/yil/namuna-*.jpg`.
 > **Season 03 "Muz va Olov"** (30 Dec): Arena banner, search plate, Pass tile with the level, page background, bottom bar and Pass banner; art `public/s3`,
 > styles at the end of `app.css` (`html.theme-s3`), dates in `src/services/season.ts` (`isIceFire`). The Pass rewards are still Season 02's.
 
