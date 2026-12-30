@@ -45,7 +45,7 @@ const CATEGORIES = F.catalog.categories.filter((c) => c.id !== 'frames');
 const ALL_ITEMS = [...S3_ITEMS, ...NY_ITEMS, ...S2_ITEMS, ...FAIR_ITEMS, ...FAIR_PIECE_ITEMS, ...F.catalog.items];
 const items = () => ALL_ITEMS;
 const find = (slug: string) => items().find((i) => i.slug === slug);
-const limitedBase = (slug: string) => [...F.stones, ...F.boards].find((s) => s.slug === slug && s.supply !== null);
+const limitedBase = (slug: string) => [...F.stones, ...S3_BOARD_STOCK, ...F.boards].find((s) => s.slug === slug && s.supply !== null);
 
 function stockView(list: BoardStock[], s: State): BoardStock[] {
   return list.map((b) => {
@@ -145,7 +145,7 @@ export const demoPricing = () => F.pricing;
 
 export function demoCollection(): Collection {
   const s = load();
-  const all = [...F.boards];
+  const all = [...S3_BOARD_STOCK, ...F.boards];
   const mine = stockView(all, s).filter((b) => b.mine);
   return {
     visible: true,

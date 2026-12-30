@@ -934,7 +934,7 @@ export const en: Record<TKey, string> = {
   'lb.limitedN': "LIMITED — {n} COPIES",
   'lb.left': "{n} of {total} left",
   'lb.newTitle': 'New boards',
-  'lb.newSub': 'Always on sale, no edition limit. Buy once, keep it forever.',
+  'lb.newSub': 'Only 10–15 numbered copies of each. Once they are gone, they never come back.',
   'lb.always': 'Always on sale',
   'lb.noLimit': "Edition size not set yet",
   'lb.som': "≈ {n} UZS",

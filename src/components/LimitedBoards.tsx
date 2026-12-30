@@ -94,20 +94,20 @@ export function LimitedShop({ items, stock, starsPer1000, equippedSlug, onChange
   );
   return (
     <section className="ltd-shop" aria-label={t('lb.title')}>
-      {rows.some((s) => s.always) && (
+      {rows.some((s) => s.fresh) && (
         <>
           <div className="ltd-head">
             <h2 className="h2">{t('lb.newTitle')}</h2>
             <p className="muted small">{t('lb.newSub')}</p>
           </div>
-          <div className="ltd-grid ltd-grid-new">{rows.filter((s) => s.always).map(card)}</div>
+          <div className="ltd-grid ltd-grid-new">{rows.filter((s) => s.fresh).map(card)}</div>
         </>
       )}
       <div className="ltd-head">
         <h2 className="h2">{t('lb.title')}</h2>
         <p className="muted small">{t('lb.sub')}</p>
       </div>
-      <div className="ltd-grid">{rows.filter((s) => !s.always).map(card)}</div>
+      <div className="ltd-grid">{rows.filter((s) => !s.fresh).map(card)}</div>
       {cur && <LimitedModal item={bySlug.get(cur.slug)!} stock={cur} starsPer1000={starsPer1000} equipped={equippedSlug === cur.slug} onClose={() => setOpen(null)} onChanged={onChanged} />}
     </section>
   );
@@ -140,7 +140,7 @@ function LimitedCard({ item, stock, starsPer1000, equipped, onOpen }: { item: Sh
           ) : (
             <>
               <strong>🪙 {coins(price)}</strong>
-              {!stock.always && <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>}
+              {!stock.fresh && <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>}
             </>
           )}
         </div>
@@ -177,7 +177,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
       haptic('win');
       const on = await wearBought('board', item.slug);
       if (on) cos?.setEquipped('board', { slug: item.slug, style: item.style });
-      toast('success', on ? t('shop.boughtOn', { name }) : t('lb.bought', { name, serial: r.serial ? serialLabel(r.serial, r.supply ?? stock.supply) : '' }).replace(/ {2,}/g, ' '));
+      toast('success', on ? t('shop.boughtOn', { name: r.serial ? `${name} ${serialLabel(r.serial, r.supply ?? stock.supply)}` : name }) : t('lb.bought', { name, serial: r.serial ? serialLabel(r.serial, r.supply ?? stock.supply) : '' }).replace(/ {2,}/g, ' '));
       key.current = newKey();
       setConfirm(false);
       await onChanged();
@@ -279,7 +279,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
                 ) : (
                   <>
                     <strong>🪙 {coins(price)}</strong>
-                    {!stock.always && <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>}
+                    {!stock.fresh && <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>}
                   </>
                 )}
               </div>

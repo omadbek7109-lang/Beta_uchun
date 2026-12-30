@@ -932,7 +932,7 @@ export const uz = {
   'lb.limitedN': "LIMITED — {n} DONA",
   'lb.left': "Qoldi: {n} / {total}",
   'lb.newTitle': "Yangi doskalar",
-  'lb.newSub': "Doim sotuvda, soni cheklanmagan. Bir marta olasiz, doimiy sizniki.",
+  'lb.newSub': "Har biridan atigi 10–15 dona, o'z raqami bilan. Tugasa, boshqa chiqarilmaydi.",
   'lb.always': "Doim sotuvda",
   'lb.noLimit': "Nusxalar soni hali belgilanmagan",
   'lb.som': "≈ {n} so'm",
