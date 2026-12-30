@@ -63,6 +63,7 @@ export function EditionBadge({ stock }: { stock: Pick<BoardStock, 'supply' | 'so
 
 export function Remaining({ stock }: { stock: BoardStock }) {
   const { t, num } = useI18n();
+  if (stock.always) return <span className="ltd-left muted small">{t('lb.always')}</span>;
   if (stock.supply === null) return <span className="ltd-left muted small">{t('lb.noLimit')}</span>;
   const pct = Math.round((100 * (stock.remaining ?? 0)) / stock.supply);
   return (
@@ -88,17 +89,25 @@ export function LimitedShop({ items, stock, starsPer1000, equippedSlug, onChange
   const bySlug = new Map(items.map((i) => [i.slug, i]));
   const rows = stock.filter((s) => bySlug.has(s.slug));
   const cur = open ? rows.find((s) => s.slug === open) : null;
+  const card = (s: BoardStock) => (
+    <LimitedCard key={s.slug} item={bySlug.get(s.slug)!} stock={s} starsPer1000={starsPer1000} equipped={equippedSlug === s.slug} onOpen={() => setOpen(s.slug)} />
+  );
   return (
     <section className="ltd-shop" aria-label={t('lb.title')}>
+      {rows.some((s) => s.always) && (
+        <>
+          <div className="ltd-head">
+            <h2 className="h2">{t('lb.newTitle')}</h2>
+            <p className="muted small">{t('lb.newSub')}</p>
+          </div>
+          <div className="ltd-grid ltd-grid-new">{rows.filter((s) => s.always).map(card)}</div>
+        </>
+      )}
       <div className="ltd-head">
         <h2 className="h2">{t('lb.title')}</h2>
         <p className="muted small">{t('lb.sub')}</p>
       </div>
-      <div className="ltd-grid">
-        {rows.map((s) => (
-          <LimitedCard key={s.slug} item={bySlug.get(s.slug)!} stock={s} starsPer1000={starsPer1000} equipped={equippedSlug === s.slug} onOpen={() => setOpen(s.slug)} />
-        ))}
-      </div>
+      <div className="ltd-grid">{rows.filter((s) => !s.always).map(card)}</div>
       {cur && <LimitedModal item={bySlug.get(cur.slug)!} stock={cur} starsPer1000={starsPer1000} equipped={equippedSlug === cur.slug} onClose={() => setOpen(null)} onChanged={onChanged} />}
     </section>
   );
@@ -115,12 +124,12 @@ function LimitedCard({ item, stock, starsPer1000, equipped, onOpen }: { item: Sh
       <div className="ltd-card-body">
         <h3 className="ltd-name">{itemName(item, lang)}</h3>
         <div className="ltd-tags">
-          <EditionBadge stock={stock} />
+          {!stock.always && <EditionBadge stock={stock} />}
           <RarityBadge r={item.rarity} />
         </div>
         {stock.mine ? (
           <span className="ltd-mine">
-            <LuCheck /> {t('lb.yours', { serial: serialLabel(stock.mine.serial, stock.supply) })}
+            <LuCheck /> {stock.always ? t('shop.owned') : t('lb.yours', { serial: serialLabel(stock.mine.serial, stock.supply) })}
           </span>
         ) : (
           <Remaining stock={stock} />
@@ -131,7 +140,7 @@ function LimitedCard({ item, stock, starsPer1000, equipped, onOpen }: { item: Sh
           ) : (
             <>
               <strong>🪙 {coins(price)}</strong>
-              <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>
+              {!stock.always && <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>}
             </>
           )}
         </div>
@@ -166,7 +175,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
     try {
       const r = await shopBuy(item.slug, key.current) as { serial?: number; supply?: number | null };
       haptic('win');
-      toast('success', t('lb.bought', { name, serial: serialLabel(r.serial ?? 0, r.supply ?? stock.supply) }));
+      toast('success', stock.always ? `${name}: ${t('shop.owned')}` : t('lb.bought', { name, serial: serialLabel(r.serial ?? 0, r.supply ?? stock.supply) }));
       key.current = newKey();
       setConfirm(false);
       await onChanged();
@@ -208,20 +217,20 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
             </button>
           </div>
           {tab === 'art' ? <BoardArt url={item.image_url} size="lg" alt={name} className="ltd-detail-art" /> : <FullPreview item={item} />}
-          <EditionPlate serial={stock.mine?.serial ?? null} supply={stock.supply} />
+          {!stock.always && <EditionPlate serial={stock.mine?.serial ?? null} supply={stock.supply} />}
         </div>
         <div className="item-info">
           <div className="item-tags">
-            <EditionBadge stock={stock} />
+            {!stock.always && <EditionBadge stock={stock} />}
             <RarityBadge r={item.rarity} />
           </div>
           <p className="muted">{itemDesc(item, lang)}</p>
           {!stock.mine && <Remaining stock={stock} />}
-          <p className="muted small">{t('lb.serialNote')}</p>
+          {!stock.always && <p className="muted small">{t('lb.serialNote')}</p>}
           {stock.mine ? (
             <>
               <p className="ltd-mine ltd-mine-lg">
-                <LuCheck /> {t('lb.yours', { serial: serialLabel(stock.mine.serial, stock.supply) })}
+                <LuCheck /> {stock.always ? t('shop.owned') : t('lb.yours', { serial: serialLabel(stock.mine.serial, stock.supply) })}
               </p>
               {equipped ? (
                 <button className="btn btn-secondary btn-block" onClick={() => equip(false)} disabled={busy !== null}>
@@ -266,7 +275,7 @@ function LimitedModal({ item, stock, starsPer1000, equipped, onClose, onChanged 
                 ) : (
                   <>
                     <strong>🪙 {coins(price)}</strong>
-                    <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>
+                    {!stock.always && <span className="ltd-stars">⭐ {coins(starsFor(price, starsPer1000))}</span>}
                   </>
                 )}
               </div>

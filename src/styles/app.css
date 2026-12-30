@@ -11638,3 +11638,6 @@ html.theme-s3 .spw2-bar span { background: linear-gradient(90deg, #4fb2ff, #d7ef
 .pf2-strip-lbl .delta svg { display: none; }
 @media (max-width: 385px) { .pf2-card-head:has(.pf2-period) .pf2-card-title { font-size: 0.86rem; letter-spacing: -0.01em; } .pf2-card-head:has(.pf2-period) .pf2-card-ico { display: none; } .pf2-period button { padding: 0 9px; font-size: 0.74rem; } }
 :root.theme-s3.theme-winter[data-theme='dark'] .pf2-donut { background: conic-gradient(from -90deg, #4fb2ff 0, #ff8a3a calc(var(--pct) * 1%), rgba(120, 150, 200, 0.22) 0); }
+
+/* always-on-sale boards above the Limited Collection */
+.ltd-grid-new { margin-bottom: 26px; }

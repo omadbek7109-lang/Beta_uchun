@@ -123,6 +123,8 @@ export interface BoardStock {
   remaining: number | null;
   sold_out: boolean;
   mine: { serial: number; acquired_at: string } | null;
+  /** always on sale: no edition, no serial number */
+  always?: boolean;
   name_uz: string;
   name_en: string;
   rarity: Rarity;

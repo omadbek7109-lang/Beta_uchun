@@ -8,6 +8,7 @@
 import fixture from './fixtures/shopCatalog.ts';
 import { NY_ITEMS } from './newYear.ts';
 import { S2_ITEMS } from './passS2.ts';
+import { S3_BOARD_STOCK, S3_ITEMS } from './s3Shop.ts';
 import { FAIR_ITEMS, FAIR_PIECE_ITEMS, fairOpen, fairStars, fairTryBoard } from './fair.ts';
 import { demoWalletApply } from './demoWallet.ts';
 import { readJSON, writeJSON } from './localStore.ts';
@@ -41,7 +42,7 @@ const F = fixture as unknown as {
 /** Profile frames need the server (they are tied to the public profile), so the beta shop leaves that tab out. */
 /** Same tabs as main DAMEO (no New Year tab); the NY / Season 02 items stay known so Pass rewards can grant them. */
 const CATEGORIES = F.catalog.categories.filter((c) => c.id !== 'frames');
-const ALL_ITEMS = [...NY_ITEMS, ...S2_ITEMS, ...FAIR_ITEMS, ...FAIR_PIECE_ITEMS, ...F.catalog.items];
+const ALL_ITEMS = [...S3_ITEMS, ...NY_ITEMS, ...S2_ITEMS, ...FAIR_ITEMS, ...FAIR_PIECE_ITEMS, ...F.catalog.items];
 const items = () => ALL_ITEMS;
 const find = (slug: string) => items().find((i) => i.slug === slug);
 const limitedBase = (slug: string) => [...F.stones, ...F.boards].find((s) => s.slug === slug && s.supply !== null);
@@ -138,7 +139,7 @@ export function demoCosmetics(userId: string): { piece: Cosmetic | null; board: 
   return { piece: pick(s.equipped.piece), board: pick(s.equipped.board), effect: pick(s.equipped.effect) };
 }
 
-export const demoStock = (slot: 'board' | 'piece') => stockView(slot === 'piece' ? F.stones : F.boards, load());
+export const demoStock = (slot: 'board' | 'piece') => stockView(slot === 'piece' ? F.stones : [...S3_BOARD_STOCK, ...F.boards], load());
 export const demoPackages = () => F.packages;
 export const demoPricing = () => F.pricing;
 
