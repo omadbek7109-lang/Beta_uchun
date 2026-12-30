@@ -31,6 +31,13 @@ const ART: ArtBoard[] = [
     light: '#e8e0df', dark: '#da878d', edge: '#8a4a3c', hl: '#7be0c0', coord: '#5a2531',
     fi: [0.1172, 0.1144, 0.8828, 0.8905],
   },
+  {
+    n: 'qoplon', uz: "Qor qoploni", en: 'Snow Leopard', rarity: 'legendary',
+    duz: "Qorli tog'lar, ko'k yoqutlar va doskani qo'riqlayotgan to'rtta qor qoploni.",
+    den: 'Snowy peaks, blue sapphires and four snow leopards guarding the board.',
+    light: '#dfcbb9', dark: '#3c628e', edge: '#1c2b45', hl: '#ffd36b', coord: '#ffffff',
+    fi: [0.1376, 0.1257, 0.8632, 0.8655],
+  },
 ];
 
 export const S3_ITEMS: ShopItem[] = ART.map(
