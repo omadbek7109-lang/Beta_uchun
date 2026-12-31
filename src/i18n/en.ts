@@ -1295,7 +1295,7 @@ export const en: Record<TKey, string> = {
   'lg.locked': 'Reach Level 100 to join the Legends — {n} rating to go.',
   'lg.closest': 'Closest to Legend',
   'lg.closestHint': 'Level 100 — 11 100 rating',
-  'pass.premiumPerksS3': "20 fire rewards: Wings of Ice and Fire frame, lava background, phoenix and dragon emoji, 1,600+ coins, 40 Event tickets, rating +30%",
+  'pass.premiumPerksS3': "20 fire rewards: Wings of Ice and Fire frame, ice and lava stones, lava background, phoenix and dragon emoji, 1,600+ coins, 40 Event tickets, rating +30%",
   'pass.premiumPerksS2': "20 winter rewards: Winter Castle board, ice crystal stones, Snow King frame, fireworks victory, 2 backgrounds, XP +50%",
   "pf.all": "All",
   "pf.share": "Share profile",

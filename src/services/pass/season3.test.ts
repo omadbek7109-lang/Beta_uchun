@@ -12,6 +12,9 @@ const { COSMETIC_ART, EMOJI_ART, FRAME_FIT, FRAME_MASK, MAX_LEVEL, trackCoins } 
 const { S3_REWARDS, rewardsOf } = await import('./season3.ts');
 const { demoBuyElite, demoPass, demoPassClaim, demoBoosters } = await import('./demo.ts');
 const { ticketBalance } = await import('../eventTickets.ts');
+const { demoOwns } = await import('../demoShop.ts');
+const { skinCss } = await import('../skins.ts');
+const { S3_PASS_ITEMS } = await import('../passS3.ts');
 const NOW = Date.UTC(2026, 11, 31, 5);
 
 describe('Season 03 "Muz va Olov"', () => {
@@ -28,6 +31,14 @@ describe('Season 03 "Muz va Olov"', () => {
     expect(rewardsOf(3)).toBe(S3_REWARDS);
     expect(rewardsOf(2)).not.toBe(S3_REWARDS);
   });
+  test('the piece set: every face exists, a king shows his own face instead of the drawn crown', () => {
+    const css = skinCss({ slug: S3_PASS_ITEMS[0].slug, slot: 'piece', style: S3_PASS_ITEMS[0].style });
+    for (const k of ['w', 'wk', 'b', 'bk']) {
+      expect(css).toContain(`stones/s3-ice-fire-${k}.webp`);
+      expect(existsSync(`public/stones/s3-ice-fire-${k}.webp`)).toBe(true);
+    }
+    expect(css).toContain('.piece-w.piece-king .piece-crown{display:none;}');
+  });
   test('claiming everything: 50 tickets, 6 boosters, cosmetics owned, nothing twice', () => {
     mem.clear();
     expect(demoPass(NOW).season.n).toBe(3);
@@ -41,6 +52,7 @@ describe('Season 03 "Muz va Olov"', () => {
     expect(demoBoosters(NOW).stored.length).toBe(6);
     const p = demoPass(NOW);
     expect(p.balance - b0).toBe(trackCoins(S3_REWARDS, 'free') + trackCoins(S3_REWARDS, 'elite'));
+    expect(demoOwns('s3-ice-fire-stones')).toBe(true);
     for (const id of ['f-s3-ice', 'f-s3-lava', 'f-s3-wings', 'bg-s3-lava', 'em-s3-dragon', 't-s3-fire']) expect(p.owned.some((o) => o.id === id)).toBe(true);
   });
 });

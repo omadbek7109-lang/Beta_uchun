@@ -32,13 +32,13 @@ import { Link } from '../router.tsx';
 import { isIceFire } from '../services/season.ts';
 import { backendConfigured } from '../services/config.ts';
 import { readString, writeString } from '../services/localStore.ts';
-import { demoItemName } from '../services/demoShop.ts';
+import { demoItemLook, demoItemName } from '../services/demoShop.ts';
 import { useCosmetics } from '../cosmetics/CosmeticsProvider.tsx';
 import { DEFAULT_RULES, LEVEL_XP, MAX_LEVEL, PASS_ADMIN_USERNAME, priceDiscount, type CosmeticKind, type RewardView, type Track, type XpSource } from '../services/pass/core.ts';
 import { addPassTest, demoBuyElite, demoRevokeElite, demoSetAllOpen, resetPassSeason, type PassTestEvent } from '../services/pass/demo.ts';
 import { buyElite, claimPass, equipCosmetic, getPass, passCheckin, type PassState } from '../services/pass/index.ts';
 import { MissionsHomeCard } from './Missions.tsx';
-import { coins } from '../services/shop.ts';
+import { coins, wearBought } from '../services/shop.ts';
 import { haptic, openTelegramUrl } from '../services/telegram.ts';
 
 const img = (p: string) => new URL(p, document.baseURI).href;
@@ -61,6 +61,7 @@ export function Pass() {
   const { t, lang } = useI18n();
   const { signedIn, me } = useAuth();
   const { toast } = useToast();
+  const cos = useCosmetics();
   const [data, setData] = useState<PassState | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -117,6 +118,9 @@ export function Pass() {
       }
       return false;
     }
+    // a won board or piece set is worn at once, like a bought one
+    const look = r.kind === 'item' && res.item ? demoItemLook(res.item) : null;
+    if (look && (await wearBought(look.slot, look.slug))) cos?.setEquipped(look.slot, { slug: look.slug, style: look.style } as never);
     if (!silent) {
       haptic('win');
       const sub =

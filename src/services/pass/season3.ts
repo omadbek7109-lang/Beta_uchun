@@ -3,8 +3,7 @@
  * track is fire. Emoji, frames and the lava background are the owner's art (public/pass/s3-*); coins and tickets reuse the
  * season's shop art; the booster bolts, title plates and the Premium emblem are composed from the same pictures.
  *
- * WAITING FOR ART (owner): the ice background (free 15), the ice/lava pieces (elite 15) and the board (elite 19).
- * Until it comes those three levels give coins; see WAIT below.
+ * WAITING FOR ART (owner): the ice background (free 15) and the board (elite 19). Until it comes those two levels give coins; see WAIT below.
  */
 import { DEFAULT_REWARDS, type Rarity, type Reward, type Track } from './core.ts';
 
@@ -77,7 +76,7 @@ export const S3_REWARDS: Reward[] = [
   P(12, tickets(10, true, 'epic')),
   P(13, emoji('dragon', 'legendary', 'Olov ajdar', 'Fire Dragon')),
   P(14, boost(30, 6, true, 'epic')),
-  P(15, WAIT(100, 'coins-2', 'Muz va Olov donalari', 'the Ice and Fire pieces')),
+  P(15, { kind: 'item', value: 's3-ice-fire-stones', fallbackCoins: 1000, rarity: 'legendary', art: A('stones'), label_uz: 'Muz va Olov donalari', label_en: 'Ice and Fire Stones', note_uz: "O'yin donalari: oqlar muz, qoralar lava, damkada katta toj. Olganingizda o'zi taqiladi", note_en: 'Game pieces: white is ice, black is lava, a big crown on kings. Put on at once' }),
   P(16, coin(500, 'coins-5', 'epic')),
   P(17, tickets(15, true, 'legendary')),
   P(18, { kind: 'title', value: 't-s3-fire', days: 30, rarity: 'legendary', art: A('t-fire'), label_uz: 'Olov hukmdori', label_en: 'Lord of Fire', note_uz: '30 kunlik maxsus unvon', note_en: '30-day special title' }),

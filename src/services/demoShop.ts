@@ -8,6 +8,7 @@
 import fixture from './fixtures/shopCatalog.ts';
 import { NY_ITEMS } from './newYear.ts';
 import { S2_ITEMS } from './passS2.ts';
+import { S3_PASS_ITEMS } from './passS3.ts';
 import { S3_BOARD_STOCK, S3_ITEMS } from './s3Shop.ts';
 import { FAIR_ITEMS, FAIR_PIECE_ITEMS, fairOpen, fairStars, fairTryBoard } from './fair.ts';
 import { demoWalletApply } from './demoWallet.ts';
@@ -42,7 +43,7 @@ const F = fixture as unknown as {
 /** Profile frames need the server (they are tied to the public profile), so the beta shop leaves that tab out. */
 /** Same tabs as main DAMEO (no New Year tab); the NY / Season 02 items stay known so Pass rewards can grant them. */
 const CATEGORIES = F.catalog.categories.filter((c) => c.id !== 'frames');
-const ALL_ITEMS = [...S3_ITEMS, ...NY_ITEMS, ...S2_ITEMS, ...FAIR_ITEMS, ...FAIR_PIECE_ITEMS, ...F.catalog.items];
+const ALL_ITEMS = [...S3_ITEMS, ...NY_ITEMS, ...S2_ITEMS, ...S3_PASS_ITEMS, ...FAIR_ITEMS, ...FAIR_PIECE_ITEMS, ...F.catalog.items];
 const items = () => ALL_ITEMS;
 const find = (slug: string) => items().find((i) => i.slug === slug);
 const limitedBase = (slug: string) => [...F.stones, ...S3_BOARD_STOCK, ...F.boards].find((s) => s.slug === slug && s.supply !== null);
@@ -219,6 +220,12 @@ export function demoRevokePass(): Slot[] {
   }
   save(s);
   return freed;
+}
+
+/** slot + look of an item, to wear it at once after it was won */
+export function demoItemLook(slug: string): { slug: string; slot: Slot; style: unknown } | null {
+  const it = find(slug);
+  return it ? { slug: it.slug, slot: it.slot as Slot, style: it.style } : null;
 }
 
 /** Name of a shop item (for messages such as "from the chest: …"). */

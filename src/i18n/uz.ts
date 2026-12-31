@@ -1293,7 +1293,7 @@ export const uz = {
   'lg.locked': "Afsonalar safiga qo'shilish uchun Level 100 ga yeting — yana {n} reyting.",
   'lg.closest': 'Afsonaga eng yaqinlar',
   'lg.closestHint': 'Level 100 — 11 100 reyting',
-  'pass.premiumPerksS3': "20 ta olovli mukofot: Muz va Olov qanotlari ramkasi, lava foni, feniks va ajdar emojilari, 1 600+ coin, 40 ta Event chiptasi, reyting +30%",
+  'pass.premiumPerksS3': "20 ta olovli mukofot: Muz va Olov qanotlari ramkasi, muz va lava donalari, lava foni, feniks va ajdar emojilari, 1 600+ coin, 40 ta Event chiptasi, reyting +30%",
   'pass.premiumPerksS2': "20 ta qishki mukofot: Winter Castle doskasi, muz billur donalar, Qor qiroli ramkasi, fişeyerk g'alabasi, 2 ta fon, XP +50%",
   "pf.all": "Barchasi",
   "pf.share": "Profilni ulashish",
