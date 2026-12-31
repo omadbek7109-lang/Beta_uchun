@@ -48,7 +48,11 @@ function load(): State {
 }
 function save(s: State) {
   writeJSON(KEY, s);
-  window.dispatchEvent(new Event(TICKETS_EVENT));
+  try {
+    window.dispatchEvent(new Event(TICKETS_EVENT));
+  } catch {
+    /* not in a browser (tests) */
+  }
 }
 
 export const ticketBalance = () => load().tickets;
@@ -78,6 +82,16 @@ export function enterWithPass(mode: TicketMode, pass: string): boolean {
   if (!spendTickets(mode)) return false;
   writeJSON(USED_KEY, [pass, ...used].slice(0, 50));
   return true;
+}
+
+/** tickets won (DAMEO Pass rewards) */
+export function addTickets(n: number): number {
+  const s = load();
+  if (n > 0) {
+    s.tickets += Math.floor(n);
+    save(s);
+  }
+  return s.tickets;
 }
 
 /** beta test purchase: adds the pack's tickets */

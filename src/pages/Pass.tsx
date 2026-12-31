@@ -259,7 +259,7 @@ export function Pass() {
   ];
 
   // Season 02 "Winter City": its own banner and page background (the castle art)
-  // Season 03 "Muz va Olov": the same ice glass with the warriors; the rewards are still Season 02's until the new art is drawn
+  // Season 03 "Muz va Olov": the same ice glass with the warriors; rewards in services/pass/season3.ts
   const s3 = isIceFire();
   const winter = data.season.n === 2 || s3;
   return (
@@ -406,7 +406,7 @@ export function Pass() {
                 <LuShield aria-hidden /> FREE PASS
               </span>
               <span className="pv-tag pv-tag-prem">
-                {winter ? <img className="pv-tag-emblem" src={img('pass/s2-premium-emblem-sm.webp')} alt="" aria-hidden /> : <LuCrown aria-hidden />} PREMIUM PASS
+                {winter ? <img className="pv-tag-emblem" src={img(s3 ? 'pass/s3-premium-emblem-sm.webp' : 'pass/s2-premium-emblem-sm.webp')} alt="" aria-hidden /> : <LuCrown aria-hidden />} PREMIUM PASS
               </span>
               {!data.elite && (
                 <button className="pv-buy-mini" onClick={() => premium()} disabled={busy !== null}>
@@ -456,11 +456,11 @@ export function Pass() {
 
           {!data.elite && (
             <section className="ps-elite-card">
-              <img className={`ps-elite-art ${winter ? 'ps-elite-emblem' : ''}`} src={img(winter ? 'pass/s2-premium-emblem.webp' : 'pass/frame-prem-royal.webp')} alt="" aria-hidden />
+              <img className={`ps-elite-art ${winter ? 'ps-elite-emblem' : ''}`} src={img(s3 ? 'pass/s3-premium-emblem.webp' : winter ? 'pass/s2-premium-emblem.webp' : 'pass/frame-prem-royal.webp')} alt="" aria-hidden />
               <div className="ps-elite-top">
                 <div>
                   <div className="ps-elite-title">PREMIUM PASS</div>
-                  <div className="ps-elite-sub">{t(winter ? 'pass.premiumPerksS2' : 'pass.premiumPerks')}</div>
+                  <div className="ps-elite-sub">{t(s3 ? 'pass.premiumPerksS3' : winter ? 'pass.premiumPerksS2' : 'pass.premiumPerks')}</div>
                 </div>
               </div>
               {priceDiscount(data.price) > 0 && (

@@ -6,7 +6,6 @@
 import { backendConfigured } from '../config.ts';
 import { db } from '../supabase.ts';
 import {
-  DEFAULT_REWARDS,
   DEFAULT_RULES,
   buildPass,
   claimKey,
@@ -21,6 +20,7 @@ import {
   type XpResult,
 } from './core.ts';
 import { PASS_EVENT, demoBoosters, demoBuyElite, demoCheckin, demoEquip, demoPass, demoPassClaim, demoUseBooster, demoWorn, type Owned, type Perk, type StoredBooster } from './demo.ts';
+import { rewardsOf } from './season3.ts';
 import { tg } from '../telegram.ts';
 
 export type { PassBoard, Track, Reward, Owned, CosmeticKind, Perk };
@@ -102,7 +102,7 @@ export async function getPass(): Promise<PassState> {
   const done = new Set(r.claims);
   const lv = levelOf(r.xp);
   // rewards come from the server (pass_rewards); XP, level and claims were decided there too
-  const rows = r.rewards?.length ? r.rewards.map(fromServerReward) : DEFAULT_REWARDS;
+  const rows = r.rewards?.length ? r.rewards.map(fromServerReward) : rewardsOf(r.season);
   const season = { ...seasonAt(now), n: r.season, end: r.season_end ?? seasonAt(now).end };
   const b = buildPass(season, { games: [], checkins: [], missions: {}, missionBonus: [], referrals: [] }, DEFAULT_RULES, rows, r.claims, r.elite, r.price, now);
   const rewards = b.rewards.map((x) => ({

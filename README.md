@@ -15,7 +15,9 @@
 > **2026-yil yakuni** (`#/yil`, `startapp=yil`): slides about the player's year and a story picture; same code as main (0095). The beta has no
 > accounts: ten sample players (`DEMOS`), the ↻ button on the last slide goes to the next one, stories use `public/yil/namuna-*.jpg`.
 > **Season 03 "Muz va Olov"** (30 Dec): Arena banner, search plate, Pass tile with the level, page background, bottom bar and Pass banner; art `public/s3`,
-> styles at the end of `app.css` (`html.theme-s3`), dates in `src/services/season.ts` (`isIceFire`). The Pass rewards are still Season 02's.
+> styles at the end of `app.css` (`html.theme-s3`), dates in `src/services/season.ts` (`isIceFire`). Pass rewards: `src/services/pass/season3.ts` (Free = ice,
+> Premium = fire), art `public/pass/s3-*`. Three levels still give coins until their art is drawn (free 15 background, Premium 15 pieces, Premium 19 board).
+> For main DAMEO: `pass_rewards` rows, and `pass_claim` must add `currency: ticket` to the Event ticket balance.
 
 # DAMEO — Every Move Matters.
 

@@ -16,7 +16,6 @@ import { readJSON, writeJSON } from '../localStore.ts';
 import {
   DAY_MS,
   DEFAULT_PRICE,
-  DEFAULT_REWARDS,
   DEFAULT_RULES,
   buildPass,
   checkPassClaim,
@@ -34,6 +33,8 @@ import {
   type Track,
   type XpBoost,
 } from './core.ts';
+import { rewardsOf } from './season3.ts';
+import { addTickets } from '../eventTickets.ts';
 
 const KEY = 'dameobeta.pass.v5'; // v5: fresh start with the Premium list of 4.5
 const MISSIONS_KEY = 'dameobeta.missions.v1';
@@ -84,6 +85,8 @@ interface State {
   /** beta switch: every level + Premium open (showcase) — off = the real progress rules */
   allOpen: boolean;
 }
+/** Season 03 was open in the beta with Season 02's rewards for a week: its real rewards start with a clean page ('3.1'). */
+const seasonKey = (n: number): string => (n === 3 ? '3.1' : String(n));
 const blank = (): SeasonState => ({ claims: [], elite: false, checkins: [], missions: {}, missionBonus: [], testGames: [], testReferrals: [] });
 const load = (): State => {
   const s = readJSON<Partial<State> | null>(KEY, null) ?? {};
@@ -103,8 +106,8 @@ let backfilled = false;
 function backfillItems(s: State) {
   if (backfilled) return;
   backfilled = true;
-  const claimed = new Set(Object.values(s.seasons).flatMap((ss) => ss.claims));
-  for (const rw of DEFAULT_REWARDS) if (rw.kind === 'item' && claimed.has(claimKey(rw.level, rw.track)) && !demoOwns(rw.value)) demoGrant(rw.value);
+  for (const [n, ss] of Object.entries(s.seasons))
+    for (const rw of rewardsOf(Math.floor(Number(n)))) if (rw.kind === 'item' && ss.claims.includes(claimKey(rw.level, rw.track)) && !demoOwns(rw.value)) demoGrant(rw.value);
 }
 const save = (s: State) => {
   const seasons = Object.fromEntries(Object.entries(s.seasons).sort(([a], [b]) => Number(b) - Number(a)).slice(0, 4));
@@ -138,11 +141,11 @@ function withSeason<T>(now: number, fn: (s: State, ss: SeasonState, n: number) =
   const s = load();
   backfillItems(s);
   const n = seasonAt(now).n;
-  const ss = { ...blank(), ...(s.seasons[n] ?? {}) };
+  const ss = { ...blank(), ...(s.seasons[seasonKey(n)] ?? {}) };
   syncMissions(ss);
   const out = fn(s, ss, n);
   if (write) {
-    s.seasons[n] = ss;
+    s.seasons[seasonKey(n)] = ss;
     save(s);
   }
   return out;
@@ -155,7 +158,7 @@ function activity(ss: SeasonState): SeasonActivity {
   return { games: [...games, ...ss.testGames], checkins: ss.checkins, missions: ss.missions, missionBonus: ss.missionBonus, referrals: ss.testReferrals };
 }
 const board = (s: State, ss: SeasonState, now: number) =>
-  buildPass(seasonAt(now), activity(ss), DEFAULT_RULES, DEFAULT_REWARDS, ss.claims, ss.elite, DEFAULT_PRICE, now, s.boosts.filter((b) => b.target !== 'rating'), s.allOpen);
+  buildPass(seasonAt(now), activity(ss), DEFAULT_RULES, rewardsOf(seasonAt(now).n), ss.claims, ss.elite, DEFAULT_PRICE, now, s.boosts.filter((b) => b.target !== 'rating'), s.allOpen);
 /** BETA: switch between the showcase (everything open) and the real progress rules. */
 export function demoSetAllOpen(on: boolean) {
   const s = load();
@@ -242,14 +245,16 @@ export function demoPassClaim(level: number, track: Track, now = Date.now(), rol
       if (!s.equipped[rw.kind]) s.equipped[rw.kind] = rw.value.split(',')[0];
     } else if (rw.kind === 'currency') {
       const c = rw.value as Currency;
-      s.wallet[c] = (s.wallet[c] ?? 0) + (rw.amount ?? 0);
+      // tickets are the Event tickets: straight to that balance
+      if (c === 'ticket') addTickets(rw.amount ?? 0);
+      else s.wallet[c] = (s.wallet[c] ?? 0) + (rw.amount ?? 0);
     } else if (rw.kind === 'perk') {
       s.perks.push({ id: rw.value, amount: rw.amount ?? 1, until: now + (rw.days ?? 1) * DAY_MS });
     } else if (rw.kind === 'xp_boost') {
       boost = Number(rw.value) || 0;
       if (rw.keepDays && rw.hours) {
         // goes to the inventory; the player turns it on later (see demoUseBooster)
-        s.stored.push({ id: `${n}:${claimKey(level, track)}`, pct: boost, target: rw.target, hours: rw.hours, expires: now + rw.keepDays * DAY_MS, label_uz: rw.label_uz, label_en: rw.label_en });
+        s.stored.push({ id: `${seasonKey(n)}:${claimKey(level, track)}`, pct: boost, target: rw.target, hours: rw.hours, expires: now + rw.keepDays * DAY_MS, label_uz: rw.label_uz, label_en: rw.label_en });
       } else s.boosts.push({ pct: boost, target: rw.target, from: now, until: now + (rw.hours ? rw.hours * 3_600_000 : (rw.days ?? 1) * DAY_MS) });
       s.boosts = s.boosts.filter((b) => b.until > now - 30 * DAY_MS);
       s.stored = s.stored.filter((b) => b.expires > now);
@@ -265,7 +270,7 @@ export function demoPassClaim(level: number, track: Track, now = Date.now(), rol
       }
     }
     ss.claims.push(claimKey(level, track));
-    if (coins > 0) demoWalletApply(coins, 'reward', 'pass', claimKey(level, track), `season ${n}`, `pass:${n}:${claimKey(level, track)}`);
+    if (coins > 0) demoWalletApply(coins, 'reward', 'pass', claimKey(level, track), `season ${n}`, `pass:${seasonKey(n)}:${claimKey(level, track)}`);
     return { ok: true, coins, item, cosmetic, boost, balance: demoBalance() };
   });
 }
@@ -367,7 +372,7 @@ export function resetPassSeason(now = Date.now()): Slot[] {
   const freed = demoRevokePass();
   const s = load();
   const n = seasonAt(now).n;
-  delete s.seasons[n];
+  delete s.seasons[seasonKey(n)];
   s.owned = s.owned.filter((o) => o.season !== n);
   s.equipped = {};
   s.boosts = [];
