@@ -4,7 +4,7 @@ import { useWeekTitle } from '../services/eventWeek.ts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { backendConfigured } from '../services/config.ts';
 import { BadgeArt, NameEmoji, PassFrame, ProfileBg, TitleTag, useWorn } from '../components/PassArt.tsx';
-import { LuCamera, LuChartColumn, LuCheck, LuChevronRight, LuCopy, LuCrown, LuGamepad2, LuHistory, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuShield, LuSwords, LuTrophy, LuX, LuFootprints } from 'react-icons/lu';
+import { LuCamera, LuChartColumn, LuCheck, LuChevronRight, LuCrown, LuGamepad2, LuHistory, LuLayers, LuLoader, LuPencil, LuSettings, LuShare2, LuShield, LuSwords, LuTrophy, LuX, LuFootprints } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar, LevelBadge, isPhoto } from '../components/Avatar.tsx';
 import { Modal } from '../components/Modal.tsx';
@@ -26,7 +26,7 @@ import { levelOf } from '../services/levels.ts';
 import { legendOf } from '../services/legends.ts';
 import { LegendChip, PrestigeCard } from '../components/Legend.tsx';
 import { prepareAvatar, uploadAvatar } from '../services/profiles.ts';
-import { botUsername, haptic, openTelegramUrl, tg } from '../services/telegram.ts';
+import { botUsername, openTelegramUrl, tg } from '../services/telegram.ts';
 import { loadPublicProfile } from '../services/profiles.ts';
 import { SbError } from '../services/supabase.ts';
 import type { MatchSummary, Player, RatingPoint } from '../types/models.ts';
@@ -99,7 +99,6 @@ function ProfileView({ view }: { view: View }) {
   const lv = levelOf(p.rating, { legend: !!legend });
   // DAMEO Pass cosmetics: in the beta only this device's own profile has them
   const worn = useWorn(p.id, own || backendConfigured);
-  const shortId = p.id === 'local' ? 'LOCAL' : p.id.replace(/-/g, '').slice(0, 8).toUpperCase();
   const delta = weekDelta(p.rating, history) ?? p.lastDelta;
   const pct = topPercent(rank, total);
 
@@ -112,15 +111,6 @@ function ProfileView({ view }: { view: View }) {
   const rate = winRate(st.wins, st.losses, st.draws);
   const avgMoves = recent.length ? Math.round(recent.reduce((a, m) => a + m.moves, 0) / recent.length) : null;
 
-  const copyId = async () => {
-    try {
-      await navigator.clipboard.writeText(shortId);
-      haptic('move');
-      toast('success', t('pf.idCopied'));
-    } catch {
-      toast('error', shortId);
-    }
-  };
   const share = async () => {
     const bot = botUsername();
     const link = bot ? `https://t.me/${bot}` : window.location.href.split('#')[0];
@@ -163,7 +153,7 @@ function ProfileView({ view }: { view: View }) {
               <Avatar name={p.username} seed={p.avatar} size={worn.frame ? 78 : 84} online={online} ring={rank === 1 ? 'gold' : undefined} userId={p.id} />
             </PassFrame>
           </div>
-          {/* mockup: three compact rows — name (+ emoji, badge) · ID + level · online + title */}
+          {/* mockup: three compact rows — name (+ emoji, badge) · level · online + title */}
           <div className="pf2-id">
             <h1 className="pf2-name">
               <span className="pf2-name-text">{p.username}</span>
@@ -171,9 +161,6 @@ function ProfileView({ view }: { view: View }) {
               {p.demo && !own && <span className="badge badge-demo">{t('demo.badge')}</span>}
             </h1>
             <div className="pf2-chips">
-              <button type="button" className="pf2-chip pf2-idchip" onClick={copyId} aria-label={t('pf.copyId')}>
-                ID: {shortId} <LuCopy />
-              </button>
               <LevelBadge rating={p.rating} legend={!!legend} userId={p.id} label={(n) => t('level.short', { n })} />
               {worn.badge && (
                 <span className="pf2-chip pf2-badge-chip">

@@ -1296,8 +1296,6 @@ export const uz = {
   'pass.premiumPerksS3': "20 ta olovli mukofot: Muz va Olov qanotlari ramkasi, lava foni, feniks va ajdar emojilari, 1 600+ coin, 40 ta Event chiptasi, reyting +30%",
   'pass.premiumPerksS2': "20 ta qishki mukofot: Winter Castle doskasi, muz billur donalar, Qor qiroli ramkasi, fişeyerk g'alabasi, 2 ta fon, XP +50%",
   "pf.all": "Barchasi",
-  "pf.idCopied": "ID nusxalandi",
-  "pf.copyId": "ID'ni nusxalash",
   "pf.share": "Profilni ulashish",
   "pf.shareText": "DAMEO'da men bilan shashka o'ynang! {name} — reyting {rating} ♟",
   "pf.linkCopied": "Havola nusxalandi",

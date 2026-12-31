@@ -1298,8 +1298,6 @@ export const en: Record<TKey, string> = {
   'pass.premiumPerksS3': "20 fire rewards: Wings of Ice and Fire frame, lava background, phoenix and dragon emoji, 1,600+ coins, 40 Event tickets, rating +30%",
   'pass.premiumPerksS2': "20 winter rewards: Winter Castle board, ice crystal stones, Snow King frame, fireworks victory, 2 backgrounds, XP +50%",
   "pf.all": "All",
-  "pf.idCopied": "ID copied",
-  "pf.copyId": "Copy ID",
   "pf.share": "Share profile",
   "pf.shareText": "Play checkers with me on DAMEO! {name} — rating {rating} ♟",
   "pf.linkCopied": "Link copied",
