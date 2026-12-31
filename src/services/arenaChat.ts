@@ -102,6 +102,11 @@ export function saveMessages(list: ArenaMsg[]): ArenaMsg[] {
 /** a sample player writes something (called on a timer while the chat is open) */
 export const sampleMessage = (now = Date.now()) => fromPlayer(pickPlayer(), now);
 
+/** a sample player does not finish the message (stops writing) now and then */
+export const sampleGivesUp = () => Math.random() < 0.15;
+/** how long a sample player writes this text (shown as "… yozmoqda") */
+export const typingTime = (text: string) => Math.min(6_000, 1_600 + text.length * 70);
+
 export function onlineCount(): number {
   return DEMO_PLAYERS.filter((p) => isOnline(p)).length * 6 + 17;
 }
