@@ -1,7 +1,7 @@
 import { WeekKing } from '../components/WeekKing.tsx';
 import { createPortal } from 'react-dom';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { LuChevronDown, LuCornerUpLeft, LuInfo, LuKeyboard, LuSend, LuSmile, LuSwords, LuTriangleAlert, LuTrophy, LuX } from 'react-icons/lu';
+import { LuCheck, LuChevronDown, LuCornerUpLeft, LuInfo, LuKeyboard, LuPencil, LuSend, LuSmile, LuSwords, LuTrash2, LuTriangleAlert, LuTrophy, LuX } from 'react-icons/lu';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { BadgeArt, PassFrame } from '../components/PassArt.tsx';
@@ -45,6 +45,9 @@ export function ArenaChat() {
   const [blocked, setBlocked] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [reply, setReply] = useState<ArenaMsg | null>(null);
+  /** my message being edited, and the text that was in the input before it */
+  const [editing, setEditing] = useState<ArenaMsg | null>(null);
+  const draft = useRef('');
   const [menu, setMenuId] = useState<string | null>(null);
   const [menuUp, setMenuUp] = useState(false);
   const [emoji, setEmoji] = useState(false);
@@ -345,10 +348,34 @@ export function ArenaChat() {
     setMenuId(id);
   };
 
+  const startEdit = (m: ArenaMsg) => {
+    setMenu(null);
+    setReply(null);
+    if (!editing) draft.current = textNow.current;
+    setEditing(m);
+    setBlocked(null);
+    setText(m.body);
+    caret.current = m.body.length;
+    input.current?.focus();
+  };
+  const stopEdit = () => {
+    setEditing(null);
+    setBlocked(null);
+    setText(draft.current);
+    caret.current = draft.current.length;
+    draft.current = '';
+  };
+  const remove = (m: ArenaMsg) => {
+    setMenu(null);
+    if (editing?.id === m.id) stopEdit();
+    setMsgs((l) => saveMessages(l.filter((x) => x.id !== m.id)));
+    toast('info', t('achat.deleted'));
+  };
+
   const send = () => {
     const body = text.trim();
     if (!body || !me) return;
-    if (Date.now() - lastSent.current < SLOW_MS) {
+    if (!editing && Date.now() - lastSent.current < SLOW_MS) {
       setWait(SLOW_MS - (Date.now() - lastSent.current));
       return;
     }
@@ -358,6 +385,11 @@ export function ArenaChat() {
       setBlocked(why);
       setShake((n) => n + 1);
       haptic('error');
+      return;
+    }
+    if (editing) {
+      if (body !== editing.body) setMsgs((l) => saveMessages(l.map((x) => (x.id === editing.id ? { ...x, body: body.slice(0, MAX_LEN), edited: true } : x))));
+      stopEdit();
       return;
     }
     const m: ArenaMsg = {
@@ -383,6 +415,7 @@ export function ArenaChat() {
   // swipe a message to the right to answer it
   const drag = useRef<{ x: number; y: number; el: HTMLElement; dx: number; side: boolean } | null>(null);
   const startReply = (m: ArenaMsg) => {
+    if (editing) stopEdit();
     setReply(m);
     setMenu(null);
     input.current?.focus();
@@ -434,7 +467,7 @@ export function ArenaChat() {
   };
 
   const canWrite = signedIn && !!me;
-  const canSend = !!text.trim() && wait <= 0;
+  const canSend = !!text.trim() && (!!editing || wait <= 0);
   /** the messages are drawn again only when they change, not on every typed letter */
   const rows = useMemo(() => {
     const shown = msgs.filter((m) => !hidden.has(m.id));
@@ -463,17 +496,37 @@ export function ArenaChat() {
               <b>{m.replyTo.name}</b> {m.replyTo.body}
             </span>
           );
-          const time = <time className="achat-in-time">{hhmm(m.at)}</time>;
+          const time = <time className="achat-in-time">{m.edited && `${t('achat.edited')} `}{hhmm(m.at)}</time>;
           if (mine)
             return (
               <Fragment key={m.id}>
                 {day}
-                <div className={`achat-row achat-mine ${more ? 'is-more' : ''}`}>
-                  <div className="achat-bubble achat-bubble-mine">
+                <div className={`achat-row achat-mine ${more ? 'is-more' : ''} ${menu === m.id ? 'achat-row-menu' : ''}`}>
+                  <button
+                    type="button"
+                    className={`achat-bubble achat-bubble-mine ${editing?.id === m.id ? 'is-editing' : ''}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menu === m.id}
+                    onContextMenu={(e: { preventDefault: () => void }) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenu(menu === m.id ? null : m.id, e.currentTarget);
+                    }}
+                  >
                     {quote}
                     {m.body}
                     {time}
-                  </div>
+                  </button>
+                  {menu === m.id && (
+                    <div className={`achat-menu achat-menu-mine ${menuUp ? 'achat-menu-up' : ''}`} role="menu" onClick={(e) => e.stopPropagation()}>
+                      <button role="menuitem" onClick={() => startEdit(m)}>
+                        <LuPencil /> {t('achat.edit')}
+                      </button>
+                      <button role="menuitem" className="achat-menu-bad" onClick={() => remove(m)}>
+                        <LuTrash2 /> {t('achat.delete')}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </Fragment>
             );
@@ -542,7 +595,7 @@ export function ArenaChat() {
             </Fragment>
           );
         });
-  }, [msgs, hidden, menu, menuUp, me, canWrite, t]);
+  }, [msgs, hidden, menu, menuUp, me, canWrite, editing, t]);
   const status = typers.length === 0 ? null
     : typers.length === 1 ? t('achat.typing1', { a: typers[0].name })
     : typers.length === 2 ? t('achat.typing2', { a: typers[0].name, b: typers[1].name })
@@ -611,6 +664,17 @@ export function ArenaChat() {
             {behind > 0 && <b>{behind > 99 ? '99+' : behind}</b>}
             <LuChevronDown aria-hidden="true" />
           </button>
+        )}
+        {editing && (
+          <div className="achat-replying">
+            <LuPencil aria-hidden="true" />
+            <span>
+              <b>{t('achat.editing')}</b> {editing.body}
+            </span>
+            <button className="icon-btn" onMouseDown={keep} onClick={stopEdit} aria-label={t('common.close')}>
+              <LuX />
+            </button>
+          </div>
         )}
         {reply && (
           <div className="achat-replying">
@@ -685,8 +749,8 @@ export function ArenaChat() {
                 <LuKeyboard />
               </button>
             )}
-            <button type="submit" className="achat-send" onMouseDown={keep} disabled={!canSend} aria-label={t('achat.send')}>
-              {wait > 0 ? <span className="achat-send-n">{Math.ceil(wait / 1000)}</span> : <LuSend />}
+            <button type="submit" className="achat-send" onMouseDown={keep} disabled={!canSend} aria-label={editing ? t('common.save') : t('achat.send')}>
+              {editing ? <LuCheck /> : wait > 0 ? <span className="achat-send-n">{Math.ceil(wait / 1000)}</span> : <LuSend />}
             </button>
           </form>
         ) : (
@@ -701,6 +765,7 @@ export function ArenaChat() {
           setPage={setKbPage}
           capital={capital}
           canSend={canSend}
+          saving={!!editing}
           phrases={QUICK_TEXT.map((k) => t(k))}
           onText={(x) => edit((v, from, to) => insertAt(v, from, to, x, MAX_LEN))}
           onPhrase={(x) => edit((v, from, to) => insertAt(v, from, to, from > 0 && v[from - 1] !== ' ' ? ` ${x}` : x, MAX_LEN))}

@@ -21,6 +21,8 @@ export interface ArenaMsg {
   replyTo?: { name: string; body: string } | null;
   /** an invite to play attached by the author (sample players looking for a game) */
   invite?: boolean;
+  /** the author changed the text later */
+  edited?: boolean;
 }
 
 export const SLOW_MS = 10_000;

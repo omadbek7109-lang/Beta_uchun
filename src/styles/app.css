@@ -11812,3 +11812,7 @@ html.theme-winter.theme-winter.theme-winter body:has(.page-achat) .header::befor
 .gk-emoji-grid { flex: 4; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(8, 1fr); align-content: start; scrollbar-width: none; }
 .gk-emoji-grid button { height: 46px; padding: 0; border: 0; background: none; font-size: 1.55rem; border-radius: 12px; }
 .gk-emoji-grid button:active { background: rgba(110, 180, 240, 0.25); }
+/* my own message: a tap opens edit / delete */
+.achat-mine .achat-bubble-mine { font: inherit; font-size: 0.97rem; text-align: left; cursor: pointer; }
+.achat-bubble-mine.is-editing { outline: 2px solid #ffb067; outline-offset: 2px; }
+.achat-mine .achat-menu-mine { left: auto; right: 0; }

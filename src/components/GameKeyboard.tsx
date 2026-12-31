@@ -3,7 +3,7 @@
  * messages; the phone's keyboard resizes the whole Mini App in one jump. Keys work on touch-down.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LuArrowBigUp, LuChevronDown, LuDelete, LuSend, LuSmartphone } from 'react-icons/lu';
+import { LuArrowBigUp, LuCheck, LuChevronDown, LuDelete, LuSend, LuSmartphone } from 'react-icons/lu';
 import { useI18n } from '../i18n/index.tsx';
 import { EMOJI, LAYOUT, type KbPage, type Key } from '../services/gameKeys.ts';
 import { haptic } from '../services/telegram.ts';
@@ -15,6 +15,8 @@ interface Props {
   /** the next letter starts a sentence */
   capital: boolean;
   canSend: boolean;
+  /** a message is being edited: the send key saves it */
+  saving: boolean;
   phrases: string[];
   onText: (s: string) => void;
   onPhrase: (s: string) => void;
@@ -105,7 +107,7 @@ export function GameKeyboard(p: Props) {
           className={`gk-key ${act ? 'gk-act' : ''} ${k === '#send' ? `gk-send ${p.canSend ? '' : 'is-off'}` : ''} ${k === '#shift' && shift ? (shift === 2 ? 'is-on is-lock' : 'is-on') : ''}`}
           style={{ flexGrow: w }}
         >
-          {k === '#back' ? <LuDelete /> : k === '#shift' ? <LuArrowBigUp /> : k === '#send' ? <LuSend /> : k === ' ' ? <i>DAMEO</i> : act ? LABEL[k] : letter}
+          {k === '#back' ? <LuDelete /> : k === '#shift' ? <LuArrowBigUp /> : k === '#send' ? (p.saving ? <LuCheck /> : <LuSend />) : k === ' ' ? <i>DAMEO</i> : act ? LABEL[k] : letter}
         </button>
       );
     };
@@ -114,7 +116,7 @@ export function GameKeyboard(p: Props) {
         {row.map(one)}
       </div>
     ));
-  }, [p.page, shift, up, p.canSend, t]);
+  }, [p.page, shift, up, p.canSend, p.saving, t]);
 
   return (
     <div
@@ -154,7 +156,7 @@ export function GameKeyboard(p: Props) {
             <button type="button" tabIndex={-1} data-k="#abc" className="gk-key gk-act" style={{ flexGrow: 1.6 }}>ABC</button>
             <button type="button" tabIndex={-1} data-k=" " className="gk-key" style={{ flexGrow: 5 }} aria-label={t('gk.space')}><i>DAMEO</i></button>
             <button type="button" tabIndex={-1} data-k="#back" className="gk-key gk-act" style={{ flexGrow: 1.5 }} aria-label={t('gk.back')}><LuDelete /></button>
-            <button type="button" tabIndex={-1} data-k="#send" className={`gk-key gk-act gk-send ${p.canSend ? '' : 'is-off'}`} style={{ flexGrow: 1.8 }} aria-label={t('achat.send')}><LuSend /></button>
+            <button type="button" tabIndex={-1} data-k="#send" className={`gk-key gk-act gk-send ${p.canSend ? '' : 'is-off'}`} style={{ flexGrow: 1.8 }} aria-label={t('achat.send')}>{p.saving ? <LuCheck /> : <LuSend />}</button>
           </div>
         </div>
       ) : (
