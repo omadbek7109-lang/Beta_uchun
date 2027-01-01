@@ -18,6 +18,8 @@
 > styles at the end of `app.css` (`html.theme-s3`), dates in `src/services/season.ts` (`isIceFire`). Pass rewards: `src/services/pass/season3.ts` (Free = ice,
 > Premium = fire), art `public/pass/s3-*`. Two levels still give coins until their art is drawn (free 15 background, Premium 19 board). Piece set: `src/services/passS3.ts`, kings use `ktex`.
 > For main DAMEO: `pass_rewards` rows, and `pass_claim` must add `currency: ticket` to the Event ticket balance.
+> **Avatar** (`#/avatar`, 1 Jan 2027): ready-made profile pictures sold for Stars or coins, `src/services/avatars.ts` (tested), page `src/pages/Avatars.tsx`,
+> art `public/ava` (512 px + `-s` 144 px). Main DAMEO: ownership and price on the server, and giving the second picture of a couple to another player.
 
 # DAMEO — Every Move Matters.
 

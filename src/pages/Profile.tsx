@@ -152,6 +152,11 @@ function ProfileView({ view }: { view: View }) {
             <PassFrame id={worn.frame} size={worn.frame ? 78 : 84}>
               <Avatar name={p.username} seed={p.avatar} size={worn.frame ? 78 : 84} online={online} ring={rank === 1 ? 'gold' : undefined} userId={p.id} />
             </PassFrame>
+            {own && (
+              <button type="button" className="pf2-ava-btn" onClick={() => navigate('/avatar')} aria-label={t('ava.title')}>
+                <LuCamera />
+              </button>
+            )}
           </div>
           {/* mockup: three compact rows — name (+ emoji, badge) · level · online + title */}
           <div className="pf2-id">
@@ -408,6 +413,9 @@ function EditProfile({ open, onClose, player }: { open: boolean; onClose: () => 
         <div className="edit-photo">
           <Avatar name={name || '?'} seed={shown} size={88} />
           <div className="edit-photo-actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => (onClose(), navigate('/avatar'))}>
+              {t('ava.choose')}
+            </button>
             <label className="btn btn-secondary btn-sm file-btn">
               <LuCamera /> {t('profile.uploadPhoto')}
               <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />

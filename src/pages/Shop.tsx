@@ -98,6 +98,18 @@ export function Shop() {
 
       {!backendConfigured && cat !== 'fair' && <p className="beta-note">{t('shop.betaNote')}</p>}
 
+      {!backendConfigured && cat !== 'fair' && (
+        <button type="button" className="ava-promo" onClick={() => navigate('/avatar')}>
+          {['ice', 'boss', 'shade', 'fire'].map((id) => (
+            <img key={id} src={`ava/${id}-s.webp`} alt="" />
+          ))}
+          <span>
+            <b>{t('ava.promo')}</b>
+            <small>{t('ava.promoSub')}</small>
+          </span>
+        </button>
+      )}
+
       <div className="chip-tabs" role="tablist" aria-label={t('shop.categories')}>
         {fairOn && (
           <button role="tab" aria-selected={cat === 'fair'} className={`chip-tab chip-tab-fair ${cat === 'fair' ? 'chip-tab-on' : ''}`} onClick={() => setCat('fair')}>
